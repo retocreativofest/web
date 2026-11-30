@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
+# Páginas internas del equipo y capturas de trabajo: no van en Google
+Disallow: /equipo/
+Disallow: /docs/
 Sitemap: https://retocreativofest.com/sitemap.xml
