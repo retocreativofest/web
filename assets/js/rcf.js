@@ -11,7 +11,8 @@ const CONFIG = {
   padletCalentamiento: 'https://padlet.com/retocreativofest/retomentemilenial-calentamiento-de-la-app-diciembre-2026-s025gs38bxms3dtfy067',   // 14 nov 2026: retos de calentamiento (1–15 dic)
   autorizacion: 'https://docs.google.com/forms/d/e/1FAIpQLSeTf_vZNjg5LU_mMs1X9tqmrgBddUGMDKuzvqV9U7NuXeXW7A/viewform', // Google Forms «Autorización del representante»
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
-  app: '',                                  // enlace de la app (PWA). Vacío = «Llega en diciembre». Al lanzarla, pega aquí la URL y la web cambia sola a «Instálala».
+  app: 'https://retocreativofest.com/app/', // enlace de la app (PWA). Se usa desde CONFIG.appDesde (antes, la web dice «Llega en diciembre»).
+  appDesde: '2026-12-01T00:00:00-04:00',    // 30 nov: la app abre sola a medianoche y la web cambia sola a «Instálala» (igual que APP_APERTURA del servidor).
   preventaFin: '2026-11-30T00:00:00-04:00',   // 21 nov 2026 (Diego): desde el lunes 30 nov no se vende la Ruta creativa en línea ni hay inscripción en línea al concurso; se consulta la disponibilidad en el evento
   inventarioCSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_TQkWfk9iNvpJMbwrqfF5sJjWUHHTVbR_Z7uu3LcHF7i1UBXWO2GzcV1QWpabtnPQP-Qe3RC9nyHg/pub?gid=1751465250&single=true&output=csv',                        // 22 nov 2026 (Diego): pestaña «Inventario» del Sheet de pedidos publicada como CSV (columnas id · quedan). Vacío = se usan los números fijos de PRODUCTOS
   premiacionesEdad: true,                   // 28 nov 2026: true = la página Premiaciones muestra la edad de cada ganador (Diego confirmó que tiene autorización). En false no se ve (hay menores: LOPNNA)
@@ -22,6 +23,8 @@ const CONFIG = {
 };
 if (CONFIG.premiacionesEdad) document.documentElement.classList.add('con-edad');
 const POST_EVENTO = Date.now() >= Date.parse(CONFIG.postEvento);
+if (Date.now() < Date.parse(CONFIG.appDesde)) CONFIG.app = '';   // antes de la apertura no hay enlace a la app
+const APP_ABIERTA = !!CONFIG.app;
 /* 11 nov 2026 (Stefany): desde el 6 dic la página del concurso lleva directo al Inicio (el concurso es de cada edición). */
 if (POST_EVENTO && /(^|\/)concurso(\.html)?$/.test(location.pathname)) location.replace('index.html');
 /* 28 nov 2026 (Diego): la página Premiaciones aparece el 6 dic; antes, su enlace directo lleva al Inicio (menú, pie y botón usan data-desde). */
@@ -415,6 +418,18 @@ function wireClics(){
 /* ---------- después del festival (CONFIG.postEvento) ----------
    Menú y pie de página iguales en todas las páginas: se quita el concurso, «Bazar creativo» pasa a «Patrocinio»
    y aparece «Descarga la app». El contenido de cada página cambia con data-hasta / data-desde. */
+/* 30 nov 2026 (Stefany): del 1 al 5 dic la web sigue en modo festival, pero ya anuncia la app:
+   «Descarga la app» en el menú y la franja amarilla arriba en todas las páginas (también en el Inicio). */
+function wireAppAbierta(){
+  if (!APP_ABIERTA || POST_EVENTO) return;
+  const enApp = /la-app/.test(location.pathname);
+  const ini = $('.nav a[href="index.html"]');
+  if (ini) ini.insertAdjacentHTML('afterend', `<a class="nav-app" href="la-app.html"${enApp ? ' aria-current="page"' : ''}>Descarga la app</a>`);
+  const main = $('#main');
+  if (main && !enApp) main.insertAdjacentHTML('afterbegin',
+    '<a class="appband" href="la-app.html#instalar"><b>¡Ya está aquí la app del #RetoMenteMilenial!</b><span>Sube tu dibujo, cuida tu racha y vota. Descárgala gratis →</span></a>');
+}
+
 function wirePostEvento(){
   if (!POST_EVENTO) return;
   document.documentElement.classList.add('post-evento');
@@ -498,4 +513,4 @@ function wireTienda(){
   $$('.nav a[href="tienda.html"], .foot a[href="tienda.html"], .cartbtn, section[aria-label="Tienda"]').forEach(el => (el.closest('.foot li') || el).remove());
 }
 
-wirePlay(); wireTienda(); wirePostEvento(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireRedes(); renderAll();
+wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireRedes(); renderAll();
