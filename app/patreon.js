@@ -1,4 +1,4 @@
-/* #RetoMenteMilenial · regreso desde Patreon: confirma la vinculación del Club Estrella.
+/* #RetoMenteMilenial · regreso desde Patreon: confirma la vinculación de Estrella del reto.
    Esta página puede abrirse fuera de la app (en iPhone, en Safari), así que no usa la sesión:
    el Apps Script reconoce a la persona por el «state» de un solo uso que creó al empezar. */
 (function () {
@@ -9,7 +9,7 @@
   history.replaceState(null, '', location.pathname);   // el código no queda en el historial
 
   var VOLVER = '<a class="btn amarillo" href="./?ir=club">VOLVER A LA APP</a>' +
-    '<span class="nota">Si instalaste la app en tu iPhone, cierra esta pestaña y ábrela desde su ícono. Tu Club ya aparece ahí.</span>';
+    '<span class="nota">Si instalaste la app en tu iPhone, cierra esta pestaña y ábrela desde su ícono. Tu membresía ya aparece ahí.</span>';
   var ERRORES = {
     patreon_vencido: 'El enlace venció o ya se usó. Vuelve a la app y toca otra vez «Vincular mi Patreon».',
     patreon_usado: 'Ese Patreon ya está vinculado con otra cuenta de la app. Cada membresía es para una sola persona. Si es un error, escríbenos a retocreativofest@gmail.com.',
@@ -28,7 +28,7 @@
   }
 
   if (negado) {
-    pintar('<div class="caja crema">No se vinculó tu Patreon porque no lo autorizaste. Puedes hacerlo cuando quieras desde la app, en Club Estrella.</div>' + VOLVER);
+    pintar('<div class="caja crema">No se vinculó tu Patreon porque no lo autorizaste. Puedes hacerlo cuando quieras desde la app, en Yo › Estrella del reto.</div>' + VOLVER);
     return;
   }
   if (!code || !state) { error('patreon_vencido'); return; }
@@ -45,10 +45,10 @@
     try { localStorage.setItem('rcf.club', JSON.stringify(c)); } catch (e) {}
     if (c.activo) {
       pintar('<div class="club-yo"><img src="img/estrella-' + (Number(c.estrella) || 1) + '.webp" alt="" width="54" height="54"><div>' +
-        '<b>✓ ¡Listo! Tu Club Estrella está activo</b><span>Hasta el ' + esc(fecha(c.hasta)) + ' · llevas ' + esc(c.meses) + ' ' + (c.meses === 1 ? 'mes' : 'meses') + '</span></div></div>' + VOLVER);
+        '<b>✓ ¡Listo! Tu membresía Estrella del reto está activa</b><span>Hasta el ' + esc(fecha(c.hasta)) + ' · llevas ' + esc(c.meses) + ' ' + (c.meses === 1 ? 'mes' : 'meses') + '</span></div></div>' + VOLVER);
     } else {
       pintar('<div class="caja crema"><strong class="t">Tu Patreon quedó vinculado</strong>' +
-        'Pero todavía no vemos una membresía activa del Club Estrella. Si acabas de unirte, Patreon puede tardar unos minutos: ' +
+        'Pero todavía no vemos una membresía activa de Estrella del reto. Si acabas de unirte, Patreon puede tardar unos minutos: ' +
         'vuelve a la app y toca «Revisar mi membresía».</div>' + VOLVER);
     }
   }).catch(function () { clearTimeout(t); error('red'); });

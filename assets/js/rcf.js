@@ -48,7 +48,7 @@ const vigente = p => !p.oculto && (!p.hasta || Date.now() < Date.parse(p.hasta))
 const TIENDA = PRODUCTOS.some(vigente);
 
 /* Modo Play (21 nov 2026): si la página se abrió desde la app de Google Play (la app añade ?play=1), se esconden el precio
-   del Club Estrella, Patreon y los otros medios de pago del Club: Google no permite mandar a pagar fuera de su tienda.
+   de Estrella del reto, Patreon y los otros medios de pago del Club: Google no permite mandar a pagar fuera de su tienda.
    Vale para toda la visita en esa pestaña. En la web normal no cambia nada. Marca lo que no va en Play con data-no-play
    y lo que solo va en Play con data-solo-play hidden. */
 const PLAY_WEB = (() => {
@@ -421,13 +421,13 @@ function wirePostEvento(){
   $$('.nav a[href="concurso.html"], .foot a[href="concurso.html"], .foot a[href="index.html#programa"], .foot a[href="index.html#prensa"]').forEach(a => (a.closest('li') || a).remove());
   $$('.nav a[href="bazar-creativo.html"]').forEach(a => a.textContent = 'Patrocinio');
   $$('.foot a[href="bazar-creativo.html"]').forEach(a => a.textContent = 'Planes de patrocinio');
-  /* 9 nov 2026 (Stefany): la Tienda sale del menú y en su lugar va la página de la app y el Club Estrella.
+  /* 9 nov 2026 (Stefany): la Tienda sale del menú y en su lugar va la página de la app y Estrella del reto.
      La tienda sigue en el pie mientras haya productos a la venta (ver TIENDA). */
   $$('.nav a[href="tienda.html"]').forEach(a => a.remove());
   const enApp = /la-app/.test(location.pathname);
   const ini = $('.nav a[href="index.html"]');
   if (ini) ini.insertAdjacentHTML('afterend', `<a class="nav-app" href="la-app.html"${enApp ? ' aria-current="page"' : ''}>Descarga la app</a>`);
-  $$('.foot a[data-link="canal"]').forEach(a => { const li = a.closest('li'); if (li) li.insertAdjacentHTML('beforebegin', '<li><a href="la-app.html">La app y el Club Estrella</a></li>'); });
+  $$('.foot a[data-link="canal"]').forEach(a => { const li = a.closest('li'); if (li) li.insertAdjacentHTML('beforebegin', '<li><a href="la-app.html">La app y Estrella del reto</a></li>'); });
   $$('.foot .fgrid > div:first-child p').forEach(p => p.innerHTML = 'Temporada 2027 del #RetoMenteMilenial<br>Descarga gratis la app del reto');
   if (/bazar-creativo/.test(location.pathname)) document.title = 'Planes de patrocinio · Reto Creativo Fest';
   if (/concurso/.test(location.pathname)) document.title = 'Concurso de dibujo · 4.ª edición · Reto Creativo Fest';
@@ -441,7 +441,7 @@ function wirePostEvento(){
 }
 
 /* ---------- reto de la semana (desde la 3.ª temporada) ----------
-   CONFIG.retoWeb devuelve solo el reto que ya es público (miércoles 8:00 p. m.): los del Club Estrella y los futuros nunca llegan a la web.
+   CONFIG.retoWeb devuelve solo el reto que ya es público (miércoles 8:00 p. m.): los de Estrella del reto y los futuros nunca llegan a la web.
    Se dibuja en cada [data-reto-web]. */
 const MESES_W = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS_W = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -462,12 +462,12 @@ function wireRetoWeb(){
     if (r && ahora < Date.parse(r.cierre)){
       const m = r.marca;
       html = `${m && m.logo ? `<img class="reto-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="110" height="110">` : ''}<span class="pill p-yellow">${cal ? 'Reto de calentamiento ' + esc(r.semana) + ' · no suma puntos' : 'Reto de la semana ' + esc(r.semana)}</span><h2>${esc(r.tema)}</h2><p class="reto-desc">${esc(r.descripcion)}</p>
-        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : cal ? '<p class="reto-premio">🎁 El 1.er lugar gana 1 mes del Club Estrella</p>' : ''}
+        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : cal ? '<p class="reto-premio">🎁 El 1.er lugar gana 1 mes de Estrella del reto</p>' : ''}
         <p class="reto-cierre">Sube tu dibujo desde la app antes del <b>${cuandoW(r.cierre)}</b>.</p>
         <div class="ctas">${appBtn}<a class="btn b-ghost" data-link="${cal ? 'padletCalentamiento' : 'padlet'}" href="#">Ver los dibujos en el Padlet</a></div>`;
     } else if (r && d.proximo){
       html = `<span class="pill p-yellow">${cal ? 'Calentamiento ' : 'Semana '}${esc(r.semana)} cerrada</span><h2>El próximo reto sale el ${cuandoW(d.proximo)}</h2>
-        <p class="reto-desc">Instala la app para enterarte primero. Los miembros del Club Estrella lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
+        <p class="reto-desc">Instala la app para enterarte primero. Quienes son Estrella del reto lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
     } else if (!r && d.proximo){
       html = `<span class="pill p-yellow">#RetoMenteMilenial · Temporada 2027</span><h2>El primer reto sale el ${cuandoW(d.proximo)}</h2>
         <p class="reto-desc">Descarga la app, crea tu cuenta y prepárate: desde ahí ves cada reto, subes tu dibujo y empiezas tu racha.</p><div class="ctas">${appBtn}</div>`;
