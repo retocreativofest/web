@@ -69,7 +69,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '116 · 1 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '117 · 1 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1075,7 +1075,7 @@ function dibujarHoy(h, error) {
         <div class="tiempo"><span id="cd">${cuenta(a.cierre)}</span><span>Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}</span></div>
         ${yaSubio()
           ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || CONFIG.padlet)}`
-          : bloqueado() ? cajaAutorizacion() : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
+          : bloqueado() ? '<p class="nota">' + CANDADO + ' Para subir tu dibujo falta la autorización de tu representante (arriba).</p>' : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
         ${!yaSubio() && E.progreso && E.progreso.enRiesgo ? (E.club && E.club.cumple && E.club.cumple.disponible
           ? `<button type="button" class="btn blanco chico" id="proteger">🎂 Usar tu protector de cumpleaños (vence el ${fechaCorta(E.club.cumple.hasta)})</button>`
           : E.club && E.club.activo
@@ -1125,12 +1125,20 @@ function dibujarHoy(h, error) {
   const solHtml = nSol ? `<div class="caja crema sol-rec"><span>👋 Tienes <b>${nSol} ${nSol === 1 ? 'solicitud' : 'solicitudes'} de amistad</b> sin responder.</span><button type="button" class="btn blanco chico mini" data-ir="amigos">VER</button></div>` : '';
   /* 12 nov 2026: «Mi recorrido creativo» también en Hoy cuando se abre (pedido de Stefany). */
   const recHtml = E.recorrido && E.recorrido.abierto && !recorridoVisto() ? recorridoHtml().replace('id="rc-abrir"', 'id="rc-hoy"') : '';
-  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${solHtml}${recHtml}${cuerpo}
+  /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
+     (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
+     (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
+  const autHtml = bloqueado() ? cajaAutorizacion() : '';
+  const avHtml = invitacionAvisos();
+  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${autHtml}${solHtml}${recHtml}${cuerpo}
+      ${avHtml}
       ${chispaAbajo ? tarjetaChispa() : ''}
     </main>`, root => {
     on('#re', 'click', vistaHoy);
     on('#rc-hoy', 'click', abrirMiRecorrido);
     on('#subir', 'click', () => ir('subir'));
+    activarAvisosEn(root, vistaHoy);
+    on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await api('protector', { sesion: E.sesion });
@@ -1833,6 +1841,14 @@ async function refrescarAvisos() {   // una vez por semana: el token del teléfo
     const r = await api('avisos', { sesion: E.sesion, token, tipos: A.tipos });
     if (r.ok) guardar('avisos', { token, tipos: r.tipos, fecha: Date.now() });
   } catch (e) {}
+}
+/* 1 dic 2026: invitación en Hoy a quien no tiene avisos. «Ahora no» la esconde 3 días. */
+function invitacionAvisos() {
+  const est = estadoAvisos(), no = Number(leer('avisosNo') || 0);
+  if ((est !== 'pedir' && est !== 'instalar') || Date.now() - no < 3 * 864e5) return '';
+  const ahoraNo = '<button type="button" class="enlace" id="av-no" style="font-size:13px;margin-top:6px">Ahora no</button>';
+  if (est === 'instalar') return `<div class="caja crema avisos-inv" style="text-align:center"><strong class="t">🔔 ¿Te avisamos cuando sale el reto?</strong>En iPhone, primero instala la app: botón <b>Compartir</b> → <b>«Agregar a inicio»</b>. Luego actívalos en&nbsp;<b>Yo</b>.${ahoraNo}</div>`;
+  return `<div class="caja crema avisos-inv" style="text-align:center"><strong class="t">🔔 Activa los avisos</strong>Te avisamos cuando sale el reto, si tu racha está en riesgo y cuando un amigo te saluda. Nada de&nbsp;spam.<button type="button" class="btn turquesa chico" id="av-on" style="margin-top:8px;width:100%">ACTIVAR AVISOS</button>${ahoraNo}</div>`;
 }
 /* Bloque de avisos para Yo (completo) y para la Celebración (solo invitación). */
 function avisosHtml(enCelebracion) {
