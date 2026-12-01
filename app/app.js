@@ -1041,12 +1041,17 @@ const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CAND
   <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante llene el formulario y confirme el correo que le llega, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
   <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
   <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
+/* 1 dic 2026 (pedido de Stefany): en Hoy, versión corta (2 líneas + botón). El estado va oculto, pero sigue consultándose
+   para desbloquear la cuenta sola cuando el representante confirme. La versión completa queda en Amigos. */
+const cajaAutorizacionCorta = () => `<div class="caja crema" style="text-align:center;font-size:14px;line-height:1.35"><span style="display:block;margin-bottom:8px">${CANDADO} <b>Para subir dibujos</b>, envía este permiso a tu representante, no al&nbsp;reto.</span>
+  <div data-aut-estado style="display:none"></div>
+  <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
 const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === semanaId(E.hoy.actual) && E.semana.subido);
 
 function dibujarHoy(h, error) {
   const nom = esc(nombreCorto());
   const votando = !!(h && h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto'));
-  let cuerpo;
+  let cuerpo, avBtn = '';
   if (!h) {
     cuerpo = error
       ? `<div class="error" role="alert">${esc(error)}</div><button type="button" class="btn blanco" id="re">Intentar otra vez</button>`
@@ -1089,20 +1094,23 @@ function dibujarHoy(h, error) {
     /* 20 nov 2026: si lo próximo es el calentamiento, en vez del reto «Próximamente» sale arriba la cuenta regresiva
        al calentamiento (pedido de Diego). Las fechas salen de la pestaña «Retos» (filas del calentamiento). */
     const calProx = !!(p && p.temporada === 'Calentamiento');
+    /* 1 dic 2026 (pedido de Stefany): junto a la cuenta regresiva, un botón corto «Avísame cuando salga» que activa los avisos.
+       Si sale aquí, no sale la tarjeta grande de avisos más abajo. */
+    avBtn = p && estadoAvisos() === 'pedir' ? '<button type="button" class="btn turquesa chico" id="av-on" style="width:auto;min-height:0;padding:5px 9px;font-size:12px;white-space:nowrap">Avísame cuando salga</button>' : '';
     const club = p && p.club ? `<p class="nota izq">★ Quienes son Estrella del reto lo reciben el ${fecha(p.club)} a las ${hora(p.club)}</p>` : '';
     const espera = calProx ? `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">${ICO.termometro}Reto de calentamiento ${esc(p.semana)}</span>
         <h2 id="reto-h">Cuenta regresiva al calentamiento</h2>
         <p>El primer reto sale el <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b> y no suma puntos: es para estrenar la app y calentar la&nbsp;mano.</p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el calentamiento</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el calentamiento</span>'}</div>
         ${club}
       </section>` : `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">Reto de la semana${p ? ' · ' + esc(p.temporada) : ''}</span>
         <h2 id="reto-h">Próximamente</h2>
         ${p ? `<p>Disponible a partir del <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b></p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el próximo reto</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el próximo reto</span>'}</div>
         ${club}` : '<p>Pronto anunciamos la fecha de la próxima temporada.</p>'}
         <a class="enlace" href="${CONFIG.padlet}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:13px">Mientras tanto, mira los dibujos de la comunidad en el Padlet ↗</a>
       </section>`;
@@ -1128,8 +1136,8 @@ function dibujarHoy(h, error) {
   /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
      (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
      (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
-  const autHtml = bloqueado() ? cajaAutorizacion() : '';
-  const avHtml = invitacionAvisos();
+  const autHtml = bloqueado() ? cajaAutorizacionCorta() : '';
+  const avHtml = avBtn ? '' : invitacionAvisos();
   conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${autHtml}${solHtml}${recHtml}${cuerpo}
       ${avHtml}
       ${chispaAbajo ? tarjetaChispa() : ''}
