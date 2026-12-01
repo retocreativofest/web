@@ -69,7 +69,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '116 · 1 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '117 · 1 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1041,12 +1041,17 @@ const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CAND
   <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante llene el formulario y confirme el correo que le llega, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
   <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
   <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
+/* 1 dic 2026 (pedido de Stefany): en Hoy, versión corta (2 líneas + botón), debajo del saludo de Tradi/Digi. El estado va oculto, pero sigue consultándose
+   para desbloquear la cuenta sola cuando el representante confirme. La versión completa queda en Amigos. */
+const cajaAutorizacionCorta = () => `<div class="caja crema" style="display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35"><span style="flex:1">${CANDADO} Para subir dibujos, envía este permiso a tu&nbsp;representante</span>
+  <div data-aut-estado style="display:none"></div>
+  <a class="btn chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener" style="width:auto;flex:none;padding:8px 16px;background:#F0479B;color:var(--ink)">Enviar</a></div>`;
 const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === semanaId(E.hoy.actual) && E.semana.subido);
 
 function dibujarHoy(h, error) {
   const nom = esc(nombreCorto());
   const votando = !!(h && h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto'));
-  let cuerpo;
+  let cuerpo, avBtn = '';
   if (!h) {
     cuerpo = error
       ? `<div class="error" role="alert">${esc(error)}</div><button type="button" class="btn blanco" id="re">Intentar otra vez</button>`
@@ -1055,7 +1060,7 @@ function dibujarHoy(h, error) {
     // Lunes 9:00 p. m. a martes 9:00 p. m.: la votación ocupa el lugar del reto (que ya cerró).
     cuerpo = `
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · las fechas son de ejemplo</div>' : ''}
-      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">${burbujaVoto(nom, h.votacion)}</div></div>
+      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">${burbujaVoto(nom, h.votacion)}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}`;
   } else if (h.actual) {
     const a = h.actual, total = h.total || 1, cal = a.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman)
@@ -1064,7 +1069,7 @@ function dibujarHoy(h, error) {
     cuerpo = `
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · las fechas son de ejemplo</div>' : ''}
       <div class="progreso"><div class="t">${cal ? `<span>Calentamiento · reto ${a.semana} de ${total}</span><span>No suma puntos</span>` : `<span>${esc(a.temporada)} · semana ${a.semana} de ${total - 1}</span><span>Premiación: ${premio}</span>`}</div><div class="b"><i style="width:${pct}%"></i></div></div>
-      <div class="saludo">${toqueNuevo() ? imgToque(toqueNuevo(), 112) : `<img src="${imgGuia(E.guia)}" alt="${E.guia === 'tradi' ? 'Tradi' : 'Digi'} dibujando" width="112" height="108">`}<div class="burbuja">${burbujaHoy(nom, a)}</div></div>
+      <div class="saludo">${toqueNuevo() ? imgToque(toqueNuevo(), 112) : `<img src="${imgGuia(E.guia)}" alt="${E.guia === 'tradi' ? 'Tradi' : 'Digi'} dibujando" width="112" height="108">`}<div class="burbuja">${burbujaHoy(nom, a)}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}
       <section class="reto${marcaReto(a) && marcaReto(a).logo ? ' con-logo' : ''}" aria-labelledby="reto-h">
         <span class="pill">${cal ? 'Reto de calentamiento ' + a.semana : 'Reto de la semana ' + a.semana}</span>${h.clubAnticipado ? '<span class="pill-club">★ Estrella del reto: lo ves 24 h antes</span>' : ''}
@@ -1075,7 +1080,7 @@ function dibujarHoy(h, error) {
         <div class="tiempo"><span id="cd">${cuenta(a.cierre)}</span><span>Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}</span></div>
         ${yaSubio()
           ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || CONFIG.padlet)}`
-          : bloqueado() ? cajaAutorizacion() : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
+          : bloqueado() ? '<p class="nota">' + CANDADO + ' Para subir tu dibujo falta la autorización de tu representante (arriba).</p>' : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
         ${!yaSubio() && E.progreso && E.progreso.enRiesgo ? (E.club && E.club.cumple && E.club.cumple.disponible
           ? `<button type="button" class="btn blanco chico" id="proteger">🎂 Usar tu protector de cumpleaños (vence el ${fechaCorta(E.club.cumple.hasta)})</button>`
           : E.club && E.club.activo
@@ -1089,25 +1094,28 @@ function dibujarHoy(h, error) {
     /* 20 nov 2026: si lo próximo es el calentamiento, en vez del reto «Próximamente» sale arriba la cuenta regresiva
        al calentamiento (pedido de Diego). Las fechas salen de la pestaña «Retos» (filas del calentamiento). */
     const calProx = !!(p && p.temporada === 'Calentamiento');
+    /* 1 dic 2026 (pedido de Stefany): junto a la cuenta regresiva, un botón corto «Avísame cuando salga» que activa los avisos.
+       Si sale aquí, no sale la tarjeta grande de avisos más abajo. */
+    avBtn = p && estadoAvisos() === 'pedir' ? '<button type="button" class="btn amarillo chico" id="av-on" style="width:auto;min-height:0;padding:5px 9px;font-size:12px;white-space:nowrap">Avísame cuando salga</button>' : '';
     const club = p && p.club ? `<p class="nota izq">★ Quienes son Estrella del reto lo reciben el ${fecha(p.club)} a las ${hora(p.club)}</p>` : '';
     const espera = calProx ? `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">${ICO.termometro}Reto de calentamiento ${esc(p.semana)}</span>
         <h2 id="reto-h">Cuenta regresiva al calentamiento</h2>
         <p>El primer reto sale el <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b> y no suma puntos: es para estrenar la app y calentar la&nbsp;mano.</p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el calentamiento</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el calentamiento</span>'}</div>
         ${club}
       </section>` : `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">Reto de la semana${p ? ' · ' + esc(p.temporada) : ''}</span>
         <h2 id="reto-h">Próximamente</h2>
         ${p ? `<p>Disponible a partir del <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b></p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el próximo reto</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el próximo reto</span>'}</div>
         ${club}` : '<p>Pronto anunciamos la fecha de la próxima temporada.</p>'}
         <a class="enlace" href="${CONFIG.padlet}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:13px">Mientras tanto, mira los dibujos de la comunidad en el Padlet ↗</a>
       </section>`;
     cuerpo = `
-      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">¡Hola${nom ? ', ' + nom : ''}! ✨ ${calProx && !hecha ? '¡Falta poco para el <b>calentamiento</b>! Mientras, practica con ' + (adv ? 'el <b>Adviento de Chispas</b> 🎄' : 'la <b>Chispa del día</b>') + '.' : hecha ? '¡Ya hiciste la chispa de hoy! Mañana sale otra.' : (adv ? 'Mientras llega el reto, calienta la mano con el <b>Adviento de Chispas</b> 🎄' : 'Mientras llega el reto, calienta la mano con la <b>Chispa del día</b>.')}</div></div>
+      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">¡Hola${nom ? ', ' + nom : ''}! ✨ ${calProx && !hecha ? '¡Falta poco para el <b>calentamiento</b>! Mientras, practica con ' + (adv ? 'el <b>Adviento de Chispas</b> 🎄' : 'la <b>Chispa del día</b>') + '.' : hecha ? '¡Ya hiciste la chispa de hoy! Mañana sale otra.' : (adv ? 'Mientras llega el reto, calienta la mano con el <b>Adviento de Chispas</b> 🎄' : 'Mientras llega el reto, calienta la mano con la <b>Chispa del día</b>.')}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}
       ${calProx ? espera : ''}
       <section class="reto chispa-hero${adv ? ' adviento' : ''}" aria-labelledby="chispa-h">
@@ -1125,12 +1133,20 @@ function dibujarHoy(h, error) {
   const solHtml = nSol ? `<div class="caja crema sol-rec"><span>👋 Tienes <b>${nSol} ${nSol === 1 ? 'solicitud' : 'solicitudes'} de amistad</b> sin responder.</span><button type="button" class="btn blanco chico mini" data-ir="amigos">VER</button></div>` : '';
   /* 12 nov 2026: «Mi recorrido creativo» también en Hoy cuando se abre (pedido de Stefany). */
   const recHtml = E.recorrido && E.recorrido.abierto && !recorridoVisto() ? recorridoHtml().replace('id="rc-abrir"', 'id="rc-hoy"') : '';
-  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${solHtml}${recHtml}${cuerpo}
+  /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
+     (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
+     (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
+  const autHtml = bloqueado() ? cajaAutorizacionCorta() : '';
+  const avHtml = avBtn ? '' : invitacionAvisos();
+  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml)}
+      ${avHtml}
       ${chispaAbajo ? tarjetaChispa() : ''}
     </main>`, root => {
     on('#re', 'click', vistaHoy);
     on('#rc-hoy', 'click', abrirMiRecorrido);
     on('#subir', 'click', () => ir('subir'));
+    activarAvisosEn(root, vistaHoy);
+    on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await api('protector', { sesion: E.sesion });
@@ -1833,6 +1849,14 @@ async function refrescarAvisos() {   // una vez por semana: el token del teléfo
     const r = await api('avisos', { sesion: E.sesion, token, tipos: A.tipos });
     if (r.ok) guardar('avisos', { token, tipos: r.tipos, fecha: Date.now() });
   } catch (e) {}
+}
+/* 1 dic 2026: invitación en Hoy a quien no tiene avisos. «Ahora no» la esconde 3 días. */
+function invitacionAvisos() {
+  const est = estadoAvisos(), no = Number(leer('avisosNo') || 0);
+  if ((est !== 'pedir' && est !== 'instalar') || Date.now() - no < 3 * 864e5) return '';
+  const ahoraNo = '<button type="button" class="enlace" id="av-no" style="font-size:13px;margin-top:6px">Ahora no</button>';
+  if (est === 'instalar') return `<div class="caja crema avisos-inv" style="text-align:center"><strong class="t">🔔 ¿Te avisamos cuando sale el reto?</strong>En iPhone, primero instala la app: botón <b>Compartir</b> → <b>«Agregar a inicio»</b>. Luego actívalos en&nbsp;<b>Yo</b>.${ahoraNo}</div>`;
+  return `<div class="caja crema avisos-inv" style="text-align:center"><strong class="t">🔔 Activa los avisos</strong>Te avisamos cuando sale el reto, si tu racha está en riesgo y cuando un amigo te saluda. Nada de&nbsp;spam.<button type="button" class="btn turquesa chico" id="av-on" style="margin-top:8px;width:100%">ACTIVAR AVISOS</button>${ahoraNo}</div>`;
 }
 /* Bloque de avisos para Yo (completo) y para la Celebración (solo invitación). */
 function avisosHtml(enCelebracion) {
