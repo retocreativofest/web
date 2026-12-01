@@ -1045,7 +1045,7 @@ const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CAND
    para desbloquear la cuenta sola cuando el representante confirme. La versión completa queda en Amigos. */
 const cajaAutorizacionCorta = () => `<div class="caja crema" style="display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35"><span style="flex:1">${CANDADO} Para subir dibujos, envía este permiso a tu&nbsp;representante</span>
   <div data-aut-estado style="display:none"></div>
-  <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener" style="width:auto;flex:none;padding:8px 16px">Enviar</a></div>`;
+  <a class="btn chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener" style="width:auto;flex:none;padding:8px 16px;background:#F0479B;color:var(--ink)">Enviar</a></div>`;
 const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === semanaId(E.hoy.actual) && E.semana.subido);
 
 function dibujarHoy(h, error) {
