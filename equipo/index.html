@@ -10,7 +10,8 @@
   input, select, textarea { font-size: max(16px, 1em); }
   .stat { overflow-wrap:anywhere; }
 }
-</style><main><h1>Acceso del equipo</h1><form id="login"><label>Correo autorizado<input required type="email" id="correo"></label><button>Recibir código</button></form><form id="verify" hidden><label>Código del correo<input required id="codigo" autocomplete="one-time-code"></label><button>Entrar</button></form><p role="status" id="msg"></p><nav id="mesas"></nav><p><a href="https://script.google.com/macros/s/AKfycbx6SlH-AWB8JslskTadSdz98mqIM251NDsyOFEx7SzpBhf7IyHcSjy8hwJieUZofgd4/exec">Coordinación · Ver participantes y enviar QR</a></p></main><script>window.RCF_EQUIPO_URL="https://script.google.com/macros/s/AKfycbxzGGG9zjmedNolosK-6HKLlGvIBc_245aUUneb2eIPKGkdg-gP7PZApLe6SMWrFpZ2/exec";const RCFEquipo = (() => {
+main{text-align:center}main form{max-width:420px;margin:0 auto}#mesas{justify-content:center}.nota{max-width:420px;margin:16px auto;line-height:1.5}
+</style><main><h1>Acceso del equipo</h1><form id="login"><label>Contraseña del equipo<input required type="password" id="clave" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label><button>Entrar</button></form><p class="nota">La contraseña te la da coordinación. Funciona solo hasta el 6 de diciembre.</p><p role="status" id="msg"></p><nav id="mesas"></nav><p><a href="https://script.google.com/macros/s/AKfycbx6SlH-AWB8JslskTadSdz98mqIM251NDsyOFEx7SzpBhf7IyHcSjy8hwJieUZofgd4/exec">Solo coordinación (desde la computadora) · Participantes y QR</a></p></main><script>window.RCF_EQUIPO_URL="https://script.google.com/macros/s/AKfycbxzGGG9zjmedNolosK-6HKLlGvIBc_245aUUneb2eIPKGkdg-gP7PZApLe6SMWrFpZ2/exec";const RCFEquipo = (() => {
   const url=window.RCF_EQUIPO_URL;
   async function post(payload){
     const res=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
@@ -25,6 +26,5 @@
 
 const names={concurso:'Concurso de dibujo','ruta-a':'Ruta Creativa',donaciones:'Donaciones y Acceso VIP'};
 function render(){mesas.replaceChildren();for(const d of RCFEquipo.session()?.desks||[]){const a=document.createElement('a');a.href='./mesa.html?mesa='+encodeURIComponent(d);a.textContent=names[d];const p=document.createElement('p');p.append(a);mesas.append(p);}}
-login.onsubmit=async e=>{e.preventDefault();try{await RCFEquipo.post({action:'codigo',email:correo.value});verify.hidden=false;msg.textContent='Si tu correo está autorizado recibirás un código.';}catch(err){msg.textContent=err.message;}};
-verify.onsubmit=async e=>{e.preventDefault();try{const s=await RCFEquipo.post({action:'entrar',email:correo.value,code:codigo.value});localStorage.setItem('rcf-sesion',JSON.stringify(s));msg.textContent='Elige tu mesa';render();}catch(err){msg.textContent=err.message;}};
+login.onsubmit=async e=>{e.preventDefault();msg.textContent='Entrando…';try{const s=await RCFEquipo.post({action:'clave',clave:clave.value});localStorage.setItem('rcf-sesion',JSON.stringify(s));clave.value='';msg.textContent='Elige tu mesa';render();}catch(err){msg.textContent='Contraseña incorrecta o vencida. Pídela de nuevo a coordinación.';}};
 render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');</script></html>
