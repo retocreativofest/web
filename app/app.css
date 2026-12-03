@@ -737,7 +737,8 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .onb-in{width:100%;min-height:52px;border:3px solid #fff;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #F0479B;font-family:var(--display);font-weight:800;font-size:17px;text-align:center;padding:8px 10px}
 .onb-in::placeholder{color:#8A8496}
 .onb-campo{display:flex;flex-direction:column;gap:8px;width:100%;font-family:var(--display);font-weight:800;font-size:15px}
-.onb-campo select{min-height:52px;border:3px solid #fff;border-radius:8px;background:#fff;color:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;text-align:center;padding:8px}
+.onb-sel,.onb-campo select{min-height:52px;border:3px solid #fff;border-radius:8px;background:#fff;color:var(--ink);font-family:var(--display);font-weight:800;font-size:16px;text-align:center;padding:8px}
+.onb-sel{width:100%;box-shadow:0 4px 0 #F0479B}
 .onb-tec{display:flex;gap:8px;width:100%}
 .onb-tec button{flex:1;background:#fff;border:3px solid #fff;border-radius:12px;box-shadow:0 4px 0 #F0479B;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--display);font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
 .onb-tec button[aria-pressed="true"]{background:#F0479B;border:4px solid var(--cian)}

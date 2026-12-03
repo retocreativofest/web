@@ -598,19 +598,30 @@ function onbPaso(paso, error) {
       <input class="onb-in" id="usr" type="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="31" placeholder="${menor ? '@lapiz.veloz' : '@tu.usuario'}" aria-label="Tu nombre de usuario" value="${b.usuario ? '@' + esc(b.usuario) : ''}">
       <p class="onb-s fuerte">¿Dónde vives?</p>
       <div class="onb-ops"><button type="button" class="onb-op" data-vz="Sí" aria-pressed="${b.venezuela === 'Sí'}">Venezuela</button><button type="button" class="onb-op" data-vz="No" aria-pressed="${b.venezuela === 'No'}">Otro país</button></div>
+      ${!menor && b.venezuela === 'Sí' ? `<select class="onb-sel" id="est" aria-label="¿En qué estado vives?"><option value="">¿En qué estado?</option>${ESTADOS.map(x => `<option ${b.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
+      ${!menor && b.venezuela === 'No' ? `<select class="onb-sel" id="pais" aria-label="¿En qué país vives?"><option value="">¿En qué país?</option>
+        <optgroup label="Más frecuentes">${PAISES_FRECUENTES.map(x => `<option ${b.pais === x ? 'selected' : ''}>${x}</option>`).join('')}</optgroup>
+        <optgroup label="Todos los países">${PAISES.filter(x => PAISES_FRECUENTES.indexOf(x) < 0).map(x => `<option ${b.pais === x ? 'selected' : ''}>${x}</option>`).join('')}<option ${b.pais === OTRO_PAIS ? 'selected' : ''}>${OTRO_PAIS}</option></optgroup></select>` : ''}
       ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
       <button type="button" class="onb-b" id="sig">SIGUIENTE</button>`, root => {
       const norm = u => u.trim().replace(/^@+/, '').toLowerCase();
       const leerCampos = () => {
         const n = root.querySelector('#nom'); if (n) b.nombre = n.value.trim().replace(/\s+/g, ' ');
         b.usuario = norm(root.querySelector('#usr').value);
+        const e = root.querySelector('#est'); if (e) b.estado = e.value;
+        const pa = root.querySelector('#pais'); if (pa) b.pais = pa.value;
       };
       root.querySelectorAll('[data-vz]').forEach(x => x.addEventListener('click', () => { leerCampos(); b.venezuela = x.dataset.vz; onbPaso('usuario'); }));
+      root.querySelectorAll('#est, #pais').forEach(x => x.addEventListener('change', () => { const e = root.querySelector('.error'); if (e) e.remove(); }));
       on('#sig', 'click', () => {
         leerCampos();
         if (pideNombre && (b.nombre || '').length < 2) return onbPaso('usuario', ERRORES.nombre);
         if (!/^[a-z0-9._]{3,30}$/.test(b.usuario)) return onbPaso('usuario', ERRORES.usuario_invalido);
         if (!b.venezuela) return onbPaso('usuario', 'Elige dónde vives.');
+        /* 3 dic 2026 (Stefany): el estado o el país de los mayores se pide aquí y no después del primer dibujo:
+           las marcas lo necesitan aunque la persona nunca suba. Los menores lo dan cuando su representante confirma. */
+        if (!menor && b.venezuela === 'Sí' && !b.estado) return onbPaso('usuario', ERRORES.estado);
+        if (!menor && b.venezuela === 'No' && !b.pais) return onbPaso('usuario', ERRORES.pais);
         if (b.nombre) guardar('nombreLocal', b.nombre.split(' ')[0]);   // solo en este teléfono (para el menor, después del permiso)
         onbPaso('tecnica');
       });
@@ -639,7 +650,8 @@ async function onbGuardar() {
   const r = await api('perfil_guardar', {
     sesion: E.sesion, correo: E.correo, nombre: b.nombre || '', usuario: b.usuario,   // de un menor sin permiso el servidor no guarda el nombre
     mayor: b.mayor, venezuela: b.venezuela, whatsapp: '', ofertas: 'No',
-    ...(b.mayor === 'Sí' && b.anio ? { anio: b.anio } : {})
+    ...(b.mayor === 'Sí' && b.anio ? { anio: b.anio } : {}),
+    ...(b.mayor === 'Sí' ? { estado: b.venezuela === 'Sí' ? b.estado || '' : '', pais: b.venezuela === 'No' ? b.pais || '' : '' } : {})
   });
   if (!r.ok) {
     if (r.error === 'sesion') return cerrarSesion(true);
@@ -748,7 +760,7 @@ function cajaCompletarDatos() {
   if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio()) return '';
   const falta = p.venezuela === 'Sí' ? !p.estado : !p.pais;
   if (!falta || Date.now() - Number(leer('datosLuego') || 0) < 3 * 864e5) return '';
-  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu estado o país y tu cumpleaños. Así sabemos dónde están los artistas del reto y te llega una sorpresa ese&nbsp;día.
+  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu estado o país y tu cumpleaños, para que te llegue una sorpresa ese&nbsp;día.
     <button type="button" class="btn turquesa chico" id="datos" style="margin-top:8px;width:100%">COMPLETAR</button>
     <button type="button" class="enlace" id="datos-no" style="font-size:13px;margin-top:6px">Ahora no</button></div>`;
 }
