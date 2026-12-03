@@ -555,7 +555,9 @@ function onbPaso(paso, error) {
     ${onbHeroe('xl')}
     <h1 class="onb-q">¡Este es tu&nbsp;<span class="y">guía</span>!</h1>
     <p class="onb-s">Lo cambias cuando quieras en&nbsp;Yo.</p>
-    <div class="onb-ops"><button type="button" class="onb-op" id="otro">${ICO_ONB.dado} Otro</button><button type="button" class="onb-op on" id="ok">¡Me gusta!</button></div>`, () => {
+    <div class="onb-ops"><button type="button" class="onb-op" id="otro">${ICO_ONB.dado} Otro</button><button type="button" class="onb-op on" id="ok">¡Me gusta!</button></div>
+    ${E.correo ? `<p class="onb-cuenta">${esc(E.correo)} · <button type="button" id="salir">Cambiar de cuenta</button></p>` : ''}`, () => {
+    on('#salir', 'click', () => cerrarSesion());
     on('#otro', 'click', () => { b.pj = PJ.limpiar(PJ.nuevo(), false); onbPaso('guia'); });
     on('#ok', 'click', () => onbPaso('edad'));
   });
@@ -709,7 +711,7 @@ async function onbMision(h) {
         <span class="onb-reloj">${cuenta(a.cierre)}</span>
         <button type="button" class="onb-b" id="subir">SUBIR MI DIBUJO</button>
       </section>
-      <div class="onb-pista"><b>Empieza aquí:</b> foto y título</div>
+      <div class="onb-pista"><b>Empieza aquí:</b> la foto de tu dibujo</div>
       <button type="button" class="onb-lk" id="luego">Subir después</button>`, () => {
       on('#subir', 'click', () => ir('subir'));
       on('#luego', 'click', onbDespues);
@@ -773,9 +775,10 @@ function onbAutorizado() {
 function cajaCompletarDatos() {
   const p = E.perfil;
   if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio()) return '';
-  const falta = p.venezuela === 'Sí' ? !p.estado : !p.pais;
+  /* El estado o país ya se pide al registrarse; aquí van el cumpleaños (protector de cumpleaños), el WhatsApp y las ofertas. */
+  const falta = !p.cumple || (p.venezuela === 'Sí' ? !p.estado : !p.pais) || (!p.whatsapp && p.ofertas !== 'Sí');
   if (!falta || Date.now() - Number(leer('datosLuego') || 0) < 3 * 864e5) return '';
-  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu estado o país y tu cumpleaños, para que te llegue una sorpresa ese&nbsp;día.
+  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu cumpleaños, para que te llegue una sorpresa ese día, y tu WhatsApp si quieres enterarte de&nbsp;ofertas.
     <button type="button" class="btn turquesa chico" id="datos" style="margin-top:8px;width:100%">COMPLETAR</button>
     <button type="button" class="enlace" id="datos-no" style="font-size:13px;margin-top:6px">Ahora no</button></div>`;
 }
@@ -1434,7 +1437,7 @@ function dibujarHoy(h, error) {
     on('#subir', 'click', () => ir('subir'));
     activarAvisosEn(root, vistaHoy);
     on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
-    on('#datos', 'click', () => { E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; vistaEdad(); });
+    on('#datos', 'click', () => { guardar('datosLuego', Date.now() + 365 * 864e5); E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; vistaEdad(); });   // se ofrece una sola vez
     on('#datos-no', 'click', () => { guardar('datosLuego', Date.now()); vistaHoy(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
@@ -2323,7 +2326,7 @@ function vistaYo() {
 async function cerrarSesion(vencida) {
   const s = E.sesion;
   E.sesion = E.correo = E.perfil = E.hoy = E.semana = E.progreso = E.ranking = E.amigos = E.novedades = E.club = E.recorrido = null; E.recorridoPedido = false; E.borrador = {}; E.subida = {};
-  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente'].forEach(k => guardar(k, null)); E.pj = null; E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
+  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosLuego', 'nombreLocal'].forEach(k => guardar(k, null)); E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
   const A = leer('avisos');
   if (A && A.token) { if (s && vencida !== true) api('avisos', { sesion: s, token: A.token, quitar: true }); desactivarAvisos(true); }
   if (s && vencida !== true) api('salir', { sesion: s });
