@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '118 · 3 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '120 · 3 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1642,6 +1642,17 @@ function vistaSubir(error) {
   if (!a) return ir('hoy');
   const S = E.subida, p = E.perfil || {};
   if (S.id !== semanaId(a)) { Object.keys(S).forEach(k => delete S[k]); S.id = semanaId(a); S.tecnica = leer('tecnica') || (E.guia === 'tradi' ? 'Tradicional' : ''); }
+  /* 3 dic 2026: borrador guardado en el teléfono (técnica, descripción y casilla) por si el teléfono cierra la app
+     mientras se elige la foto. La foto no se puede recuperar: se pide elegirla otra vez. */
+  const B = leer('subidaBorrador');
+  if (B && B.id === S.id && !S.vista && !S.restaurado) {
+    if (B.tecnica) S.tecnica = B.tecnica;
+    if (B.descripcion && !S.descripcion) S.descripcion = B.descripcion;
+    if (B.propio) S.propio = true;
+    if (B.eligiendo && !error) { guardar('subidaBorrador', Object.assign(B, { eligiendo: false })); error = 'Tu teléfono cerró la app mientras elegías la foto. Lo que escribiste quedó guardado: toca el recuadro y elige la foto otra vez.'; }
+  }
+  S.restaurado = true;   // solo se mira al primer dibujo de la pantalla después de abrir la app
+  const guardarBorrador = eligiendo => guardar('subidaBorrador', { id: S.id, tecnica: S.tecnica || '', descripcion: S.descripcion || '', propio: !!S.propio, eligiendo: !!eligiendo });
   const titulo = (p.nombre || '').split(' ')[0] + ' · @' + (p.usuario || '');
   cargarBanner(a);
   pintar(`
@@ -1673,14 +1684,17 @@ function vistaSubir(error) {
       <span class="nota">Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}. Una participación por semana.</span>
     </form>`, root => {
     const des = root.querySelector('#des'), pro = root.querySelector('#pro'), cnt = root.querySelector('#cnt');
-    const leerCampos = () => { S.descripcion = des.value; S.propio = pro.checked; };
-    des.addEventListener('input', () => { cnt.textContent = des.value.length + ' / 500'; });
+    const leerCampos = () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(false); };
+    des.addEventListener('input', () => { cnt.textContent = des.value.length + ' / 500'; S.descripcion = des.value; guardarBorrador(false); });
+    pro.addEventListener('change', () => { S.propio = pro.checked; guardarBorrador(false); });
+    root.querySelector('#archivo').addEventListener('click', () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(true); });
     on('#v', 'click', () => { leerCampos(); ir('hoy'); });
     on('#cambiar', 'click', () => root.querySelector('#archivo').click());
-    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { leerCampos(); S.tecnica = b.dataset.t; vistaSubir(); }));
+    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { leerCampos(); S.tecnica = b.dataset.t; guardarBorrador(false); vistaSubir(); }));
     on('#archivo', 'change', async ev => {
       leerCampos();
       const f = ev.target.files && ev.target.files[0];
+      guardarBorrador(false);
       if (!f) return;
       const caja = root.querySelector('.foto'); caja.innerHTML = '<span class="spin" aria-hidden="true"></span><b>Preparando la foto…</b>';
       try { const c = await comprimir(f); S.base64 = c.base64; S.vista = c.vista; vistaSubir(); }
@@ -1706,6 +1720,7 @@ function vistaSubir(error) {
       const ban = bannerListo(a), finBanner = ban ? mostrarBanner(ban) : mostrarCarga();
       const r = await api('subir', { sesion: E.sesion, imagen: S.base64, tecnica: S.tecnica, descripcion: S.descripcion.trim(), propio: true });
       const alClub = await finBanner(r.ok);
+      if (r.ok || r.error === 'ya_subiste') guardar('subidaBorrador', null);
       if (alClub === true && r.ok) { E.semana = { id: semanaId(a), subido: true, padlet: r.padlet || '' }; guardar('semana', E.semana); if (S.vista) URL.revokeObjectURL(S.vista); Object.keys(S).forEach(k => delete S[k]); return ir('club'); }
       if (r.ok || r.error === 'ya_subiste') {
         E.semana = { id: semanaId(a), subido: true, padlet: r.padlet || '' }; guardar('semana', E.semana);
@@ -2374,7 +2389,7 @@ function ir(donde) {
   if (donde === 'subir' && bloqueado()) { aviso(ERRORES.autorizacion); estaEn = 'hoy'; donde = 'hoy'; }
   if (donde === 'subir' && !(E.hoy && E.hoy.actual && !yaSubio())) { if (yaSubio()) aviso(ERRORES.ya_subiste); estaEn = 'hoy'; donde = 'hoy'; }
   /* 8 nov 2026: la sección queda en la dirección (#ranking, #amigos…) para que al recargar no vuelva a Hoy. */
-  if (RUTAS.indexOf(donde) >= 0) { try { history.replaceState(null, '', location.pathname + location.search + (donde === 'hoy' ? '' : '#' + donde)); } catch (x) {} }
+  if (RUTAS.indexOf(donde) >= 0 || donde === 'subir') { try { history.replaceState(null, '', location.pathname + location.search + (donde === 'hoy' ? '' : '#' + donde)); } catch (x) {} }
   mostrar(donde);
   setTimeout(() => tutorial(donde), 700);
   if (donde === 'hoy' && leer('invitacion')) setTimeout(ventanaInvitacion, 1400);   // la primera vez en cada sección, el guía la explica
@@ -2418,7 +2433,9 @@ async function iniciar() {
   if (pedido || params.has('amigo')) history.replaceState(null, '', location.pathname);
   if (!E.sesion) return vistaBienvenida();
   const enHash = location.hash.slice(1);
-  ir(RUTAS.indexOf(pedido) >= 0 ? pedido : RUTAS.indexOf(enHash) >= 0 ? enHash : 'hoy');
+  /* 3 dic 2026: «subir» también se recuerda: en Android el teléfono a veces cierra la app mientras eliges la foto en la galería
+     y, al volver, la app arrancaba en Hoy. Ahora vuelve a «Subir mi dibujo» con lo que habías escrito. */
+  ir(RUTAS.indexOf(pedido) >= 0 ? pedido : RUTAS.indexOf(enHash) >= 0 || enHash === 'subir' ? enHash : 'hoy');
   refrescarAvisos();
   const r = await api('perfil', { sesion: E.sesion });   // refresca los datos guardados en el teléfono
   if (r.ok) {
