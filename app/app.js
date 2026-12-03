@@ -562,6 +562,10 @@ function onbPaso(paso, error) {
 
   if (paso === 'edad') {
     const anioHoy = new Date(ahora() - 4 * 36e5).getUTCFullYear();
+    /* 3 dic 2026 (revisión): quien nació en el año que hoy cumple 18 (p. ej. 2008 en 2026) solo es mayor si ya pasó su
+       cumpleaños. Sin la fecha, el servidor supone el 31 de diciembre y lo rechazaba: se pide día y mes solo en ese caso. */
+    const justo = b.mayor === 'Sí' && String(b.anio) === String(anioHoy - 18);
+    const [cm, cd] = String(b.cumple || '').split('-');
     return onbPintar(`
       ${onbTop(2, true)}
       ${onbHeroe()}
@@ -569,6 +573,8 @@ function onbPaso(paso, error) {
       <div class="onb-ops"><button type="button" class="onb-op" data-m="Sí" aria-pressed="${b.mayor === 'Sí'}">18 o más</button><button type="button" class="onb-op" data-m="No" aria-pressed="${b.mayor === 'No'}">Menos de 18</button></div>
       ${b.mayor === 'Sí' ? `<label class="onb-campo" for="anio">¿En qué año naciste?
         <select id="anio"><option value="">Elige el año</option>${Array.from({ length: 83 }, (_, i) => anioHoy - 18 - i).map(y => `<option ${String(b.anio) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+        ${justo ? `<label class="onb-campo">¿Cuándo es tu cumpleaños?
+          <span class="onb-ops"><select class="onb-sel" id="cd" aria-label="Día"><option value="">Día</option>${Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')).map(d => `<option value="${d}" ${cd === d ? 'selected' : ''}>${Number(d)}</option>`).join('')}</select><select class="onb-sel" id="cm" aria-label="Mes"><option value="">Mes</option>${MESES.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${cm === String(i + 1).padStart(2, '0') ? 'selected' : ''}>${m}</option>`).join('')}</select></span></label>` : ''}
         ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
         <button type="button" class="onb-b" id="sig">SIGUIENTE</button>` : ''}`, root => {
       root.querySelectorAll('[data-m]').forEach(x => x.addEventListener('click', () => {
@@ -577,10 +583,18 @@ function onbPaso(paso, error) {
         onbPaso('edad');
         const s = $app.querySelector('#anio'); if (s) s.focus();
       }));
-      on('#anio', 'change', ev => { b.anio = ev.target.value; });
+      const leerCumple = () => { const d = root.querySelector('#cd'), m = root.querySelector('#cm'); if (d && m) b.cumple = d.value && m.value ? m.value + '-' + d.value : ''; };
+      root.querySelectorAll('#cd, #cm').forEach(x => x.addEventListener('change', () => { const e = root.querySelector('.error'); if (e) e.remove(); }));
+      on('#anio', 'change', ev => { leerCumple(); b.anio = ev.target.value; if (String(b.anio) !== String(anioHoy - 18)) b.cumple = ''; onbPaso('edad'); });
       on('#sig', 'click', () => {
+        leerCumple();
         b.anio = ($app.querySelector('#anio') || {}).value || '';
         if (!b.anio) return onbPaso('edad', ERRORES.anio);
+        if (String(b.anio) === String(anioHoy - 18)) {
+          if (!b.cumple || !fechaValida(b.cumple)) return onbPaso('edad', 'Elige el día y el mes de tu cumpleaños.');
+          const hoy = new Date(ahora() - 4 * 36e5).toISOString().slice(5, 10);
+          if (hoy < b.cumple) return onbPaso('edad', 'Con esa fecha todavía no tienes 18. Elige «Menos de 18».');
+        } else b.cumple = '';
         onbPaso('usuario');
       });
     });
@@ -651,6 +665,7 @@ async function onbGuardar() {
     sesion: E.sesion, correo: E.correo, nombre: b.nombre || '', usuario: b.usuario,   // de un menor sin permiso el servidor no guarda el nombre
     mayor: b.mayor, venezuela: b.venezuela, whatsapp: '', ofertas: 'No',
     ...(b.mayor === 'Sí' && b.anio ? { anio: b.anio } : {}),
+    ...(b.mayor === 'Sí' && b.cumple ? { cumple: b.cumple } : {}),
     ...(b.mayor === 'Sí' ? { estado: b.venezuela === 'Sí' ? b.estado || '' : '', pais: b.venezuela === 'No' ? b.pais || '' : '' } : {})
   });
   if (!r.ok) {
