@@ -705,7 +705,7 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .onb-d{position:absolute;z-index:0;width:14px;height:14px;background:var(--amarillo);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .onb-c>*:not(.onb-top){position:relative;z-index:1}
 .onb-d.rosa{width:11px;height:11px;background:#F0479B}
-.onb-top{position:absolute;top:calc(16px + var(--safe-t));left:16px;right:16px;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;font-family:var(--display);font-weight:800;font-size:12px;color:#fff}
+.onb-top{position:absolute;top:calc(16px + var(--safe-t));left:16px;right:16px;z-index:2;min-height:44px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;font-family:var(--display);font-weight:800;font-size:12px;color:#fff}
 .onb-top>span:nth-child(2){text-align:center}
 .onb-dots{display:flex;gap:4px;justify-content:flex-end}
 .onb-dots i{width:6px;height:6px;border-radius:9px;background:#fff;opacity:.3}
