@@ -7,6 +7,7 @@ const CONFIG = {
   padlet: 'https://padlet.com/retocreativofest/retomentemilenial-de-ilustracion-semanal-fase-i-3ra-temporad-s024nmvzl4iygc78wdeu',
   padletCalentamiento: 'https://padlet.com/retocreativofest/retomentemilenial-calentamiento-de-la-app-diciembre-2026-s025gs38bxms3dtfy067',   // 14 nov 2026: retos de calentamiento (1–15 dic)
   autorizacion: 'https://docs.google.com/forms/d/e/1FAIpQLSeTf_vZNjg5LU_mMs1X9tqmrgBddUGMDKuzvqV9U7NuXeXW7A/viewform',
+  autorizacionUsuario: 'entry.383680071',   // 3 dic 2026: pregunta «Usuario del menor en el Padlet y en redes» (enlace prellenado). Nunca cambiar su título en el Form.
   web: 'https://retocreativofest.com',
   whatsapp: '584120390423',   // pagos del Club por Pago Móvil, Binance o Zinli
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
@@ -69,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '117 · 1 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '118 · 3 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -442,6 +443,7 @@ function avisoNavInterno() {
 
 /* ---------- bienvenida ---------- */
 function vistaBienvenida(error) {
+  if (ONB) return onbBienvenida(error);
   const d = E.guia !== 'tradi';
   pintar(`
     <div class="hero">
@@ -497,7 +499,258 @@ function despuesDeEntrar(r) {
   guardar('sesion', E.sesion); guardar('correo', E.correo); guardar('perfil', E.perfil);
   if (r.perfil.completo) return ir('hoy');
   E.borrador = { nombre: r.perfil.nombre || r.perfil.sugerido || '', usuario: r.perfil.usuario || '' };
+  if (ONB) return onbPaso('guia');
   vistaPerfil();
+}
+
+/* ---------- bienvenida nueva (3 dic 2026, maqueta v14 aprobada por Stefany) ----------
+   Fondo oscuro, una pregunta por pantalla y el personaje al azar como guía:
+   1 guía → 2 edad → 3 @usuario y dónde vives → 4 técnica → «Tu primera misión» (mayores) o «Falta tu representante» (menores).
+   Estado o país, cumpleaños, WhatsApp y ofertas se piden después del primer dibujo (tarjeta en Hoy).
+   Si algo falla, ONB = false vuelve al registro anterior (vistaBienvenida, vistaPerfil y vistaEdad siguen aquí). */
+const ONB = true;
+const ICO_ONB = {
+  dado: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#fff" stroke="#0B0B0F" stroke-width="2.2"/><circle cx="8.6" cy="8.6" r="1.7" fill="#0B0B0F"/><circle cx="12" cy="12" r="1.7" fill="#0B0B0F"/><circle cx="15.4" cy="15.4" r="1.7" fill="#0B0B0F"/></svg>',
+  enviar: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2L21 3l-6.8 18-3.1-7.1z" fill="#fff" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><path d="M11.1 13.9L21 3" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  campana: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.6V11.2a6 6 0 0 1 12 0v5.4l1.8 2.2H4.2z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="20.6" r="1.9" fill="#F0479B" stroke="#0B0B0F" stroke-width="1.6"/><circle cx="12" cy="4.4" r="1.3" fill="#0B0B0F"/></svg>',
+  chispa: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3l2.1 5.8 5.8 2.1-5.8 2.1-2.1 5.8-2.1-5.8-5.8-2.1 5.8-2.1z" fill="#FFD60A" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M18.5 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#F0479B" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"/></svg>'
+};
+/* Destellos de 4 puntas, lejos de los bordes y de los textos (pedido del 2 dic). */
+const ONB_DESTELLOS = '<span class="onb-d" style="top:14%;left:12%"></span><span class="onb-d rosa" style="top:20%;right:14%"></span>';
+const onbPj = () => { const b = E.borrador; if (!b.pj) b.pj = E.pj && !E.pjTemporal ? E.pj : PJ.limpiar(PJ.nuevo(), false); return b.pj; };
+const onbHeroe = (tam) => `<div class="onb-heroe ${tam || ''}" aria-hidden="true">${PJ.svg(onbPj())}</div>`;
+const onbTop = (n, volver) => `<div class="onb-top">${volver ? `<button type="button" class="onb-volver" id="onb-v" aria-label="Volver">${ICO.volver}</button>` : '<span></span>'}<span>${n} de 4</span><span class="onb-dots" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+function onbPintar(html, alPintar, vista) {
+  pintar(`<main class="onb">${ONB_DESTELLOS}<div class="onb-c">${html}</div></main>`, root => {
+    on('#onb-v', 'click', () => onbPaso(({ edad: 'guia', usuario: 'edad', tecnica: 'usuario' })[E.onbPaso] || 'guia'));
+    if (alPintar) alPintar(root);
+  }, vista || 'onb-' + (E.onbPaso || ''));
+}
+
+function onbBienvenida(error) {
+  onbPintar(`
+    <span class="onb-tag">#RetoMenteMilenial</span>
+    <h1 class="onb-tit3"><span>Dibuja</span><span>cada</span><span class="y">semana</span></h1>
+    <div class="onb-guias"><img src="img/digi.webp" alt="Digi dibujando en su tableta" width="120" height="116"><img src="img/tradi.webp" alt="Tradi dibujando en papel" width="113" height="116"></div>
+    ${leer('invitacion') ? `<p class="onb-s">@${esc(leer('invitacion'))} te invitó al reto.</p>` : ''}
+    ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+    ${avisoNavInterno()}
+    <button type="button" class="onb-b blanco google" id="g">${ICO.google} Continuar con Google</button>
+    <button type="button" class="onb-lk" id="c">Entrar con mi correo</button>
+    <a class="onb-priv" href="${web(CONFIG.web + '/privacidad.html')}" target="_blank" rel="noopener">Privacidad</a>`, () => {
+    on('#g', 'click', entrarGoogle);
+    on('#c', 'click', () => vistaCorreo());
+    on('#nav-copiar', 'click', async () => {
+      try { await navigator.clipboard.writeText('https://' + location.host + location.pathname); aviso('Enlace copiado. Pégalo en Chrome o Safari.'); }
+      catch (e) { aviso('Escribe retocreativofest.com/app en Chrome o Safari.'); }
+    });
+  }, 'onb-bienvenida');
+}
+
+function onbPaso(paso, error) {
+  E.onbPaso = paso;
+  const b = E.borrador || (E.borrador = {});
+  if (paso === 'guia') return onbPintar(`
+    ${onbTop(1)}
+    ${onbHeroe('xl')}
+    <h1 class="onb-q">¡Este es tu&nbsp;<span class="y">guía</span>!</h1>
+    <p class="onb-s">Lo cambias cuando quieras en&nbsp;Yo.</p>
+    <div class="onb-ops"><button type="button" class="onb-op" id="otro">${ICO_ONB.dado} Otro</button><button type="button" class="onb-op on" id="ok">¡Me gusta!</button></div>`, () => {
+    on('#otro', 'click', () => { b.pj = PJ.limpiar(PJ.nuevo(), false); onbPaso('guia'); });
+    on('#ok', 'click', () => onbPaso('edad'));
+  });
+
+  if (paso === 'edad') {
+    const anioHoy = new Date(ahora() - 4 * 36e5).getUTCFullYear();
+    return onbPintar(`
+      ${onbTop(2, true)}
+      ${onbHeroe()}
+      <h1 class="onb-q">¿Cuántos <span class="y">años</span> tienes?</h1>
+      <div class="onb-ops"><button type="button" class="onb-op" data-m="Sí" aria-pressed="${b.mayor === 'Sí'}">18 o más</button><button type="button" class="onb-op" data-m="No" aria-pressed="${b.mayor === 'No'}">Menos de 18</button></div>
+      ${b.mayor === 'Sí' ? `<label class="onb-campo" for="anio">¿En qué año naciste?
+        <select id="anio"><option value="">Elige el año</option>${Array.from({ length: 83 }, (_, i) => anioHoy - 18 - i).map(y => `<option ${String(b.anio) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+        ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+        <button type="button" class="onb-b" id="sig">SIGUIENTE</button>` : ''}`, root => {
+      root.querySelectorAll('[data-m]').forEach(x => x.addEventListener('click', () => {
+        b.mayor = x.dataset.m;
+        if (b.mayor === 'No') { b.anio = ''; return onbPaso('usuario'); }
+        onbPaso('edad');
+        const s = $app.querySelector('#anio'); if (s) s.focus();
+      }));
+      on('#anio', 'change', ev => { b.anio = ev.target.value; });
+      on('#sig', 'click', () => {
+        b.anio = ($app.querySelector('#anio') || {}).value || '';
+        if (!b.anio) return onbPaso('edad', ERRORES.anio);
+        onbPaso('usuario');
+      });
+    });
+  }
+
+  if (paso === 'usuario') {
+    const menor = b.mayor === 'No';
+    const pideNombre = (!menor || b.pedirNombre) && (b.nombre || '').trim().length < 2;   // con Google ya viene; con el correo, no
+    return onbPintar(`
+      ${onbTop(3, true)}
+      ${onbHeroe('s')}
+      <h1 class="onb-q">${menor ? 'Inventa' : 'Elige'} tu <span class="y">@usuario</span></h1>
+      ${menor ? '<p class="onb-s">Ni tu nombre ni tu Instagram.</p>' : ''}
+      ${pideNombre ? `<input class="onb-in" id="nom" type="text" autocomplete="name" maxlength="60" placeholder="${menor ? 'Tu nombre' : 'Tu nombre y apellido'}" aria-label="Tu nombre" value="${esc(b.nombre || '')}">` : ''}
+      <input class="onb-in" id="usr" type="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="31" placeholder="${menor ? '@lapiz.veloz' : '@tu.usuario'}" aria-label="Tu nombre de usuario" value="${b.usuario ? '@' + esc(b.usuario) : ''}">
+      <p class="onb-s fuerte">¿Dónde vives?</p>
+      <div class="onb-ops"><button type="button" class="onb-op" data-vz="Sí" aria-pressed="${b.venezuela === 'Sí'}">Venezuela</button><button type="button" class="onb-op" data-vz="No" aria-pressed="${b.venezuela === 'No'}">Otro país</button></div>
+      ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+      <button type="button" class="onb-b" id="sig">SIGUIENTE</button>`, root => {
+      const norm = u => u.trim().replace(/^@+/, '').toLowerCase();
+      const leerCampos = () => {
+        const n = root.querySelector('#nom'); if (n) b.nombre = n.value.trim().replace(/\s+/g, ' ');
+        b.usuario = norm(root.querySelector('#usr').value);
+      };
+      root.querySelectorAll('[data-vz]').forEach(x => x.addEventListener('click', () => { leerCampos(); b.venezuela = x.dataset.vz; onbPaso('usuario'); }));
+      on('#sig', 'click', () => {
+        leerCampos();
+        if (pideNombre && (b.nombre || '').length < 2) return onbPaso('usuario', ERRORES.nombre);
+        if (!/^[a-z0-9._]{3,30}$/.test(b.usuario)) return onbPaso('usuario', ERRORES.usuario_invalido);
+        if (!b.venezuela) return onbPaso('usuario', 'Elige dónde vives.');
+        if (b.nombre) guardar('nombreLocal', b.nombre.split(' ')[0]);   // solo en este teléfono (para el menor, después del permiso)
+        onbPaso('tecnica');
+      });
+    });
+  }
+
+  if (paso === 'tecnica') return onbPintar(`
+    ${onbTop(4, true)}
+    ${onbHeroe()}
+    <h1 class="onb-q">¿Qué <span class="y">técnica</span> usas más?</h1>
+    <p class="onb-s">La marcamos sola cuando subas tu&nbsp;dibujo.</p>
+    <div class="onb-tec"><button type="button" data-t="Digital" aria-pressed="${b.tecnica === 'Digital'}"><img src="img/digi.webp" alt="" width="84" height="81">Digital</button><button type="button" data-t="Tradicional" aria-pressed="${b.tecnica === 'Tradicional'}"><img src="img/tradi.webp" alt="" width="80" height="81">Tradicional</button></div>
+    ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}`, root => {
+    root.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => {
+      b.tecnica = x.dataset.t;
+      root.querySelectorAll('[data-t]').forEach(y => { y.setAttribute('aria-pressed', String(y === x)); y.disabled = true; });
+      onbGuardar();
+    }));
+  });
+  return onbPaso('guia');
+}
+
+/* Guarda la cuenta con lo mínimo. El servidor ya acepta que falten el estado, el país y el cumpleaños. */
+async function onbGuardar() {
+  const b = E.borrador;
+  const r = await api('perfil_guardar', {
+    sesion: E.sesion, correo: E.correo, nombre: b.nombre || '', usuario: b.usuario,   // de un menor sin permiso el servidor no guarda el nombre
+    mayor: b.mayor, venezuela: b.venezuela, whatsapp: '', ofertas: 'No',
+    ...(b.mayor === 'Sí' && b.anio ? { anio: b.anio } : {})
+  });
+  if (!r.ok) {
+    if (r.error === 'sesion') return cerrarSesion(true);
+    if (r.error === 'nombre') b.pedirNombre = true;   // menor cuyo usuario ya estaba autorizado: el servidor pide su nombre de pila
+    if (/^usuario|nombre/.test(r.error)) return onbPaso('usuario', textoError(r.error));
+    if (/^anio|edad/.test(r.error)) return onbPaso('edad', textoError(r.error));
+    return onbPaso('tecnica', textoError(r.error));
+  }
+  E.perfil = r.perfil; guardar('perfil', E.perfil);
+  /* La técnica elige también la guía de la app (Digi o Tradi) y queda marcada en «Subir». */
+  E.guia = b.tecnica === 'Tradicional' ? 'tradi' : 'digi'; guardar('guia', E.guia); guardar('tecnica', b.tecnica);
+  /* El personaje: los mayores lo guardan ya; el de un menor sin permiso queda solo en este teléfono
+     (antes del permiso solo se guarda el usuario y si vive en Venezuela) y sube solo cuando lo autorizan. */
+  E.pjTemporal = false;
+  pjGuardar(b.pj || onbPj());
+  E.borrador = {}; E.onbPaso = '';
+  if (E.perfil.mayor === 'No' && bloqueado()) return onbRepresentante();
+  onbMision();
+}
+
+/* «Tu primera misión»: el reto abierto con un solo botón, o la cuenta regresiva si el reto está en pausa. */
+async function onbMision(h) {
+  if (!h) {
+    onbPintar('<div class="cargando" role="status"><span class="spin" aria-hidden="true"></span>Buscando tu primera misión…</div>', null, 'onb-mision-cargando');
+    const t = await api('inicio', { sesion: E.sesion });
+    h = t.ok && t.hoy ? t.hoy : (await api('hoy', { sesion: E.sesion }));
+    if (!h || !h.ok) return ir('hoy');
+    E.hoy = h; guardar('hoy', h);
+  }
+  const votando = !!(h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto')) && !h.clubAnticipado;
+  const a = votando ? null : h.actual, p = h.proximo;
+  if (a) {
+    const cal = a.temporada === 'Calentamiento';
+    return onbPintar(`
+      ${onbHeroe('s')}
+      <h1 class="onb-q">Tu primera <span class="y">misión</span></h1>
+      <section class="onb-reto">
+        <span class="onb-pill">${cal ? 'Reto de calentamiento ' + esc(a.semana) : 'Semana ' + esc(a.semana)}</span>
+        <h2>${esc(a.tema || 'Reto de la semana')}</h2>
+        <span class="onb-reloj">${cuenta(a.cierre)}</span>
+        <button type="button" class="onb-b" id="subir">SUBIR MI DIBUJO</button>
+      </section>
+      <div class="onb-pista"><b>Empieza aquí:</b> foto y título</div>
+      <button type="button" class="onb-lk" id="luego">Subir después</button>`, () => {
+      on('#subir', 'click', () => ir('subir'));
+      on('#luego', 'click', onbDespues);
+    }, 'onb-mision');
+  }
+  return onbPintar(`
+    ${onbHeroe()}
+    <h1 class="onb-q">¡Ya casi sale <span class="y">el reto</span>!</h1>
+    ${p ? `<p class="onb-s">${esc(sinViuda(fecha(p.publica) + ' a las ' + hora(p.publica)))}</p><span class="onb-reloj claro">${cuenta(p.publica)}</span>` : '<p class="onb-s">El próximo reto sale el miércoles a las 8:00&nbsp;p.&nbsp;m.</p>'}
+    ${estadoAvisos() === 'pedir' ? `<button type="button" class="onb-b blanco" id="av">${ICO_ONB.campana} AVÍSAME</button>` : '<button type="button" class="onb-b" id="hoy">IR A HOY</button>'}
+    <button type="button" class="onb-lk" id="chispa">${ICO_ONB.chispa} Mientras, haz la Chispa</button>`, () => {
+    on('#av', 'click', async ev => {
+      ev.currentTarget.disabled = true;
+      const r = await activarAvisos();
+      aviso(r.ok ? '🔔 ¡Listo! Te avisamos cuando salga.' : textoError(r.error));
+      ir('hoy');
+    });
+    on('#hoy', 'click', () => ir('hoy'));
+    on('#chispa', 'click', () => ir('chispa'));
+  }, 'onb-pausa');
+}
+/* «Subir después»: va a Hoy, donde el reto sigue esperando. Si no tiene avisos, los ofrece una vez. */
+async function onbDespues(ev) {
+  if (estadoAvisos() === 'pedir') {
+    ev.currentTarget.disabled = true;
+    const r = await activarAvisos();
+    if (r.ok) aviso('🔔 Listo: te avisamos antes de que cierre el reto.');
+  }
+  ir('hoy');
+}
+
+/* Menor sin permiso: el mensaje de WhatsApp lleva su @usuario, para que el representante lo escriba igual en el formulario. */
+function onbRepresentante() {
+  const u = (E.perfil && E.perfil.usuario) || '';
+  onbPintar(`
+    ${onbHeroe()}
+    <h1 class="onb-q">Falta tu <span class="y">representante</span></h1>
+    <p class="onb-s">Tu usuario va escrito en el&nbsp;mensaje.</p>
+    <div class="onb-usr">@${esc(u)}</div>
+    <a class="onb-b cian" id="mandar" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">${ICO_ONB.enviar} MANDÁRSELO</a>
+    <p class="onb-s">Elige el chat de tu mamá, papá o&nbsp;representante.</p>
+    <button type="button" class="onb-lk" id="seguir">Seguir a la app</button>`, () => {
+    on('#mandar', 'click', () => guardar('autEnviada', Date.now()));
+    on('#seguir', 'click', () => ir('hoy'));
+  }, 'onb-representante');
+}
+
+/* Menor recién autorizado: primero la buena noticia, después sus datos (nombre de pila, estado o país, cumpleaños). */
+function onbAutorizado() {
+  E.onbAutorizadoVisto = true;
+  onbPintar(`
+    ${onbHeroe('xl')}
+    <h1 class="onb-q">¡Ya te <span class="y">autorizaron</span>!</h1>
+    <p class="onb-s">Ya puedes subir tu dibujo.</p>
+    <button type="button" class="onb-b" id="ok">VAMOS AL RETO</button>`, () => {
+    on('#ok', 'click', () => ir('hoy'));
+  }, 'onb-autorizado');
+}
+
+/* Después del primer dibujo: los datos que antes se pedían al registrarse (estado o país, cumpleaños, WhatsApp). */
+function cajaCompletarDatos() {
+  const p = E.perfil;
+  if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio()) return '';
+  const falta = p.venezuela === 'Sí' ? !p.estado : !p.pais;
+  if (!falta || Date.now() - Number(leer('datosLuego') || 0) < 3 * 864e5) return '';
+  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu estado o país y tu cumpleaños. Así sabemos dónde están los artistas del reto y te llega una sorpresa ese&nbsp;día.
+    <button type="button" class="btn turquesa chico" id="datos" style="margin-top:8px;width:100%">COMPLETAR</button>
+    <button type="button" class="enlace" id="datos-no" style="font-size:13px;margin-top:6px">Ahora no</button></div>`;
 }
 
 /* ---------- entrar con correo ---------- */
@@ -799,6 +1052,9 @@ function pjGuardar(x) {
   if (E.perfil && E.perfil.usuario) E.pjs[pjUsuario(E.perfil.usuario)] = x;
   /* 13 nov 2026: si el servidor no lo recibe (sin conexión, o todavía no conoce los ojos y bocas nuevos), queda pendiente y se reintenta al abrir la app */
   guardar('pjPendiente', true);
+  /* 3 dic 2026: de un menor sin permiso solo se guarda el usuario y si vive en Venezuela. Su personaje queda en el teléfono
+     y sube solo cuando el representante confirma (pjRevisar lo reintenta). */
+  if (bloqueado()) return Promise.resolve({ ok: true, local: true });
   return extra('personaje_guardar', { p: x }).then(r => { if (r.ok) guardar('pjPendiente', null); return r; });
 }
 /* Pide los personajes que faltan (una vez por usuario) y vuelve a pintar la pantalla si llegan. */
@@ -830,6 +1086,7 @@ function pjRevisar() {
   }
   /* 8 nov 2026: quien armó su personaje cuando el servidor todavía no lo guardaba lo tenía SOLO en su teléfono
      (Mentecita): nadie más lo veía. Una vez por sesión se revisa y, si falta en el servidor, se sube. */
+  if (bloqueado()) return;   // 3 dic 2026: nada sube al servidor antes del permiso
   if (E.pj && !E.pjTemporal && !E.pjSync) {
     E.pjSync = true;
     extra('personajes', { usuarios: [yo] }).then(r => { if (r.ok && r.p && !r.p[yo] && E.pj) pjGuardar(E.pj); });
@@ -1035,7 +1292,10 @@ function calendarioAdviento(adv) {
 }
 /* Menores de 18 sin autorización confirmada (LOPNNA): ven el reto y la Chispa, pero no publican ni tienen amigos. */
 const bloqueado = () => !!(E.perfil && E.perfil.bloqueado);
-const MSJ_AUTORIZACION = () => encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización. Es este formulario: ' + CONFIG.autorizacion + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
+/* 3 dic 2026: el mensaje lleva el @usuario y el formulario sale con ese usuario ya escrito (enlace prellenado):
+   antes muchos representantes escribían el Instagram del menor y la autorización no coincidía. */
+const urlAutorizacion = () => { const u = pjUsuario(E.perfil && E.perfil.usuario); return u && CONFIG.autorizacionUsuario ? CONFIG.autorizacion + '?usp=pp_url&' + CONFIG.autorizacionUsuario + '=' + encodeURIComponent(u) : CONFIG.autorizacion; };
+const MSJ_AUTORIZACION = () => encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización.' + (E.perfil && E.perfil.usuario ? ' Mi usuario en el reto es @' + pjUsuario(E.perfil.usuario) + ' (ya viene escrito en el formulario: déjalo igual).' : '') + ' Es este formulario: ' + urlAutorizacion() + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
 const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CANDADO} Falta la autorización de tu representante</strong>
   <div data-aut-estado></div>
   <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante llene el formulario y confirme el correo que le llega, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
@@ -1137,7 +1397,7 @@ function dibujarHoy(h, error) {
      (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
      (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
   const autHtml = bloqueado() ? cajaAutorizacionCorta() : '';
-  const avHtml = avBtn ? '' : invitacionAvisos();
+  const avHtml = (avBtn ? '' : invitacionAvisos()) + cajaCompletarDatos();
   conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml)}
       ${avHtml}
       ${chispaAbajo ? tarjetaChispa() : ''}
@@ -1147,6 +1407,8 @@ function dibujarHoy(h, error) {
     on('#subir', 'click', () => ir('subir'));
     activarAvisosEn(root, vistaHoy);
     on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
+    on('#datos', 'click', () => { E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; vistaEdad(); });
+    on('#datos-no', 'click', () => { guardar('datosLuego', Date.now()); vistaHoy(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await api('protector', { sesion: E.sesion });
@@ -1367,7 +1629,7 @@ function vistaSubir(error) {
   const h = E.hoy, a = h && h.actual;
   if (!a) return ir('hoy');
   const S = E.subida, p = E.perfil || {};
-  if (S.id !== semanaId(a)) { Object.keys(S).forEach(k => delete S[k]); S.id = semanaId(a); S.tecnica = E.guia === 'tradi' ? 'Tradicional' : ''; }
+  if (S.id !== semanaId(a)) { Object.keys(S).forEach(k => delete S[k]); S.id = semanaId(a); S.tecnica = leer('tecnica') || (E.guia === 'tradi' ? 'Tradicional' : ''); }
   const titulo = (p.nombre || '').split(' ')[0] + ' · @' + (p.usuario || '');
   cargarBanner(a);
   pintar(`
@@ -2084,8 +2346,13 @@ let estaEn = '';
 function ir(donde) {
   if (E.recargar && (donde === 'hoy' || donde === 'yo')) { E.recargar = false; location.reload(); return; }
   if (!E.sesion) return vistaBienvenida();
-  if (!E.perfil || !E.perfil.completo) { E.borrador = { nombre: (E.perfil || {}).nombre || '', usuario: (E.perfil || {}).usuario || '' }; return vistaPerfil(); }
+  if (!E.perfil || !E.perfil.completo) {
+    if (ONB && E.onbPaso && E.borrador && E.borrador.usuario !== undefined) return onbPaso(E.onbPaso);
+    E.borrador = { nombre: (E.perfil || {}).nombre || (ONB && (E.perfil || {}).sugerido) || '', usuario: (E.perfil || {}).usuario || '' };
+    return ONB ? onbPaso('guia') : vistaPerfil();
+  }
   if (E.perfil.mayor === 'No' && E.perfil.bloqueado === false && !E.perfil.nombre && !E.completando) {   // menor con permiso nuevo: completa sus datos
+    if (ONB && !E.onbAutorizadoVisto) return onbAutorizado();   // 3 dic 2026: primero «¡Ya te autorizaron!»
     E.completando = true; E.borrador = { nombre: leer('nombreLocal') || '', usuario: E.perfil.usuario || '', mayor: 'No', venezuela: E.perfil.venezuela };
     return vistaPerfil();
   }
