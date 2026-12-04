@@ -67,6 +67,8 @@ const LIMITE = 180, ANCHO = 648, ALTO = 700;
    (se suma solo el tiempo en que el dedo o el lápiz se mueve sobre el lienzo). Un garabato rápido ya no la termina. */
 const MIN_DIBUJO = 10;
 /* Candado dibujado con el mismo trazo negro y relleno amarillo que la estrella de la chispa y el fuego de la racha (reemplaza al emoji). */
+/* 4 dic 2026: arbolito dibujado (trazo negro + relleno), en vez del emoji del teléfono. */
+export const ARBOL = '<svg class="ico ico-arbol" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.4" y="18.2" width="3.2" height="3.6" rx="0.8" fill="#6B3FA0" stroke="#0B0B0F" stroke-width="1.6"/><path d="M12 4.6l4.4 5.6h-2.3l4 5.2h-2.4l3.4 3.6H4.9l3.4-3.6H5.9l4-5.2H7.6z" fill="#34B27D" stroke="#0B0B0F" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 1.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10.4" cy="12.6" r="1.1" fill="#F0479B"/><circle cx="14" cy="16.2" r="1.1" fill="#FFD60A"/></svg>';
 export const CANDADO = '<svg class="ico-candado" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 10.5V7.4a4.4 4.4 0 0 1 8.8 0v3.1" fill="none" stroke="#0B0B0F" stroke-width="2.4" stroke-linecap="round"/><rect x="4.4" y="10.3" width="15.2" height="11.2" rx="3.2" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="15.9" r="1.7" fill="#0B0B0F"/></svg>';
 const trazo = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 /* Herramientas dibujadas (12 nov 2026): mismo trazo negro y rellenos del reto, en vez de emojis. */
@@ -173,7 +175,7 @@ export function abrirChispa(ctx) {
       <span class="reloj-ch" id="ch-reloj" role="timer" aria-live="off">3:00</span>
     </header>
     <main class="cont ch">
-      <div class="ch-tit"><span class="pill-ch">${adviento() ? '🎄 ADVIENTO · DÍA ' + adviento().dia + ' DE ' + adviento().total + ' · TU CHISPA ES…' : hoy.fiesta ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><h2 id="ch-t">${esc(sinViuda('Dibuja ' + S.chispa))}</h2><p class="ch-falta" id="ch-falta" role="status"></p></div>
+      <div class="ch-tit"><span class="pill-ch">${adviento() ? ARBOL + 'ADVIENTO · DÍA ' + adviento().dia + ' DE ' + adviento().total + ' · TU CHISPA ES…' : hoy.fiesta ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><h2 id="ch-t">${esc(sinViuda('Dibuja ' + S.chispa))}</h2><p class="ch-falta" id="ch-falta" role="status"></p></div>
       <div class="lienzo"><canvas id="ch-c" width="${ANCHO}" height="${ALTO}" aria-label="Lienzo para dibujar"></canvas><canvas id="ch-capa" class="ch-capa" width="${ANCHO}" height="${ALTO}" aria-hidden="true"></canvas><div class="ch-empezar" id="ch-emp">Toca el lienzo para empezar ✏️</div></div>
       <img class="ch-prev" id="ch-prev" alt="Tu chispa con el marco" hidden>
       <div class="ch-tools" id="ch-tools">
@@ -225,7 +227,7 @@ export function abrirChispa(ctx) {
     S.fase = 'sorteo'; t.setAttribute('aria-busy', 'true'); t.textContent = 'Sorteando…'; aviso.textContent = 'Sorteando tu chispa… 🎲'; pintarAbajo();
     const ov = document.createElement('div');
     ov.className = 'ch-sorteo'; ov.setAttribute('aria-hidden', 'true');
-    ov.innerHTML = `<div class="ch-sorteo-caja"><span class="pill-ch">${adviento() ? '🎄 DÍA ' + adviento().dia + ' DE ' + adviento().total : hoy.fiesta && !S.cambiada ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><b class="girando"></b><span class="ch-sorteo-dado">🎲</span></div>`;
+    ov.innerHTML = `<div class="ch-sorteo-caja"><span class="pill-ch">${adviento() ? ARBOL + 'DÍA ' + adviento().dia + ' DE ' + adviento().total : hoy.fiesta && !S.cambiada ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><b class="girando"></b><span class="ch-sorteo-dado">🎲</span></div>`;
     document.body.appendChild(ov);
     centrarEnLienzo(ov.querySelector('.ch-sorteo-caja'));
     const b = ov.querySelector('b');
@@ -543,7 +545,7 @@ export function abrirChispa(ctx) {
     const adv = adviento();
     ab.innerHTML = `
       ${S.video ? '<div class="caja agua" style="text-align:center">🎬 Grabando el video acelerado…</div>' : ''}
-      ${adv && navidadGanada() ? '<div class="caja crema ch-insignia">🎄 <b>Insignia del Adviento ganada.</b> Tu marco ahora es verde navideño.</div>' : ''}
+      ${adv && navidadGanada() ? '<div class="caja crema ch-insignia">' + ARBOL + ' <b>Insignia del Adviento ganada.</b> Tu marco ahora es verde navideño.</div>' : ''}
       <div class="compartir ch-fila">
         <button type="button" class="btn blanco chico cp-chico" id="ch-video" ${S.video ? 'disabled' : ''}>${ICO_VIDEO}<span>Video acelerado</span>${club ? '' : CANDADO}</button>
         <button type="button" class="btn blanco chico cp-chico" id="ch-marco" ${S.video ? 'disabled' : ''}>${ICO_MARCO}<span>Cambiar marco</span>${club ? '' : CANDADO}</button>
