@@ -774,13 +774,12 @@ function onbAutorizado() {
 /* Después del primer dibujo: los datos que antes se pedían al registrarse (estado o país, cumpleaños, WhatsApp). */
 function cajaCompletarDatos() {
   const p = E.perfil;
-  if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio()) return '';
-  /* El estado o país ya se pide al registrarse; aquí van el cumpleaños (protector de cumpleaños), el WhatsApp y las ofertas. */
-  const falta = !p.cumple || (p.venezuela === 'Sí' ? !p.estado : !p.pais) || (!p.whatsapp && p.ofertas !== 'Sí');
-  if (!falta || Date.now() - Number(leer('datosLuego') || 0) < 3 * 864e5) return '';
-  return `<div class="caja crema" style="text-align:center"><strong class="t">Completa tus datos</strong>Tu cumpleaños, para que te llegue una sorpresa ese día, y tu WhatsApp si quieres enterarte de&nbsp;ofertas.
-    <button type="button" class="btn turquesa chico" id="datos" style="margin-top:8px;width:100%">COMPLETAR</button>
-    <button type="button" class="enlace" id="datos-no" style="font-size:13px;margin-top:6px">Ahora no</button></div>`;
+  if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio() || leer('datosHechos')) return '';
+  /* 4 dic 2026 (Stefany): franja corta arriba del reto, como la de la autorización, y sin «Ahora no».
+     Se va cuando la persona guarda sus datos. El estado o país ya se pidió al registrarse. */
+  if (p.cumple && (p.whatsapp || p.ofertas === 'Sí')) return '';
+  return `<div class="caja crema" style="display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35"><span style="flex:1">Agrega tu cumpleaños y tu WhatsApp para recibir sorpresas y&nbsp;ofertas</span>
+  <button type="button" class="btn chico" id="datos" style="width:auto;flex:none;padding:8px 16px;background:#F0479B;color:var(--ink)">Agregar</button></div>`;
 }
 
 /* ---------- entrar con correo ---------- */
@@ -1002,6 +1001,7 @@ function vistaEdad(error) {
       if (E.completando) { E.completando = false; guardar('nombreLocal', null); }
       if (nuevo) { aviso('¡Listo! Bienvenid@ al #RetoMenteMilenial'); return ir('hoy'); }   // 11 nov 2026: directo al reto; personaje y avisos, después del primer dibujo
       aviso('Guardado ✓');
+      if (E.datosDesdeHoy) { E.datosDesdeHoy = false; guardar('datosHechos', true); return ir('hoy'); }   // 4 dic: la franja de Hoy no vuelve a salir
       ir('yo');
     });
   });
@@ -1425,8 +1425,8 @@ function dibujarHoy(h, error) {
   /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
      (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
      (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
-  const autHtml = bloqueado() ? cajaAutorizacionCorta() : '';
-  const avHtml = (avBtn ? '' : invitacionAvisos()) + cajaCompletarDatos();
+  const autHtml = bloqueado() ? cajaAutorizacionCorta() : cajaCompletarDatos();
+  const avHtml = avBtn ? '' : invitacionAvisos();
   conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml)}
       ${avHtml}
       ${chispaAbajo ? tarjetaChispa() : ''}
@@ -1436,8 +1436,7 @@ function dibujarHoy(h, error) {
     on('#subir', 'click', () => ir('subir'));
     activarAvisosEn(root, vistaHoy);
     on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
-    on('#datos', 'click', () => { guardar('datosLuego', Date.now() + 365 * 864e5); E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; vistaEdad(); });   // se ofrece una sola vez
-    on('#datos-no', 'click', () => { guardar('datosLuego', Date.now()); vistaHoy(); });
+    on('#datos', 'click', () => { E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; E.datosDesdeHoy = true; vistaEdad(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await api('protector', { sesion: E.sesion });
@@ -2325,7 +2324,7 @@ function vistaYo() {
 async function cerrarSesion(vencida) {
   const s = E.sesion;
   E.sesion = E.correo = E.perfil = E.hoy = E.semana = E.progreso = E.ranking = E.amigos = E.novedades = E.club = E.recorrido = null; E.recorridoPedido = false; E.borrador = {}; E.subida = {};
-  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosLuego', 'nombreLocal'].forEach(k => guardar(k, null)); E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
+  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosHechos', 'nombreLocal'].forEach(k => guardar(k, null)); E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
   const A = leer('avisos');
   if (A && A.token) { if (s && vencida !== true) api('avisos', { sesion: s, token: A.token, quitar: true }); desactivarAvisos(true); }
   if (s && vencida !== true) api('salir', { sesion: s });
