@@ -777,8 +777,8 @@ function cajaCompletarDatos() {
   if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio() || leer('datosHechos')) return '';
   /* 4 dic 2026 (Stefany): franja corta arriba del reto, como la de la autorización, y sin «Ahora no».
      Se va cuando la persona guarda sus datos. El estado o país ya se pidió al registrarse. */
-  if (p.cumple && (p.whatsapp || p.ofertas === 'Sí')) return '';
-  return `<div class="caja crema" style="display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35"><span style="flex:1">Agrega tu cumpleaños y tu WhatsApp para recibir sorpresas y&nbsp;ofertas</span>
+  if (p.cumple) return '';   // el WhatsApp y las ofertas siguen en el mismo formulario, pero opcionales
+  return `<div class="caja crema" style="display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35"><span style="flex:1">Agrega tu cumpleaños para recibir sorpresas&nbsp;especiales</span>
   <button type="button" class="btn chico" id="datos" style="width:auto;flex:none;padding:8px 16px;background:#F0479B;color:var(--ink)">Agregar</button></div>`;
 }
 
