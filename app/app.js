@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '122 · 4 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '123 · 4 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -364,6 +364,18 @@ document.addEventListener('click', ev => {
   aviso(b.dataset.explica === 'chispas'
     ? '✦ Chispas: días seguidos haciendo la Chispa del día. Es aparte de tu racha.'
     : '🔥 Racha del reto: semanas seguidas subiendo tu dibujo. Esta es la que cuenta para el reto.');
+});
+/* 4 dic 2026: en iPhone, wa.me sin número a veces abre el último chat SIN el mensaje (lo vio Stefany).
+   Donde el teléfono tiene menú de compartir, el mensaje para el representante sale por ahí: elige WhatsApp y el chat,
+   y el texto ya va escrito. Si no hay menú (computadora), sigue el enlace de WhatsApp de siempre. */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href^="https://wa.me/?text="]');
+  if (!a || !navigator.share) return;
+  let texto = '';
+  try { texto = decodeURIComponent(a.getAttribute('href').split('?text=')[1] || ''); } catch (e) { return; }
+  if (!texto) return;
+  ev.preventDefault();
+  navigator.share({ text: texto }).catch(e => { if (!e || e.name !== 'AbortError') location.href = a.href; });
 });
 /* Copiar el código de descuento de un aliado (funciona en cualquier pantalla que lo muestre). */
 document.addEventListener('click', async ev => {
