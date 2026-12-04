@@ -759,3 +759,14 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .onb-cuenta button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;font-weight:800;min-height:44px;padding:0 4px;cursor:pointer}
 .onb .ico{vertical-align:-4px;width:24px;height:24px}
 @media (max-height:700px){.onb-heroe{width:180px;height:156px}.onb-heroe.xl{width:220px;height:190px}.onb .onb-q{font-size:32px}.onb-tit3{font-size:56px}.onb-guias img{height:120px}}
+/* 4 dic 2026: tiras cortas arriba del reto (permiso, cumpleaños, avisos): misma altura, ícono, texto y botón. */
+.caja.tira{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35}
+.caja.tira>span{flex:1;min-width:0}
+.caja.tira>svg{width:22px;height:22px;flex:none}
+.caja.tira .tira-btn{width:auto;flex:none;min-height:0;padding:8px 16px;background:#F0479B;color:var(--ink)}
+.tira-x{flex:none;width:28px;height:28px;margin:-4px -4px -4px -2px;border:0;background:none;font:800 22px/1 var(--texto);color:var(--ink);cursor:pointer}
+/* Arbolito del Adviento (vector, no emoji) y título de la tarjeta de la chispa sin cortar. */
+.chispa-card h3{white-space:normal;overflow:visible}
+.chispa-card .cc-ico .ico-arbol{width:26px;height:26px}
+.adv-ins-ico .ico-arbol{width:30px;height:30px}
+.pill .ico-arbol,.pill-ch .ico-arbol{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
