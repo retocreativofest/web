@@ -75,10 +75,10 @@ const VERSION_APP = '122 · 4 dic';   // súbela junto con app.js?v (se ve al fi
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
 let toastT;
-function aviso(texto) {
+function aviso(texto, ms) {
   const t = document.getElementById('toast');
   t.textContent = texto; t.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 3500);
   anunciar(texto);
 }
 /* 20 nov 2026: región pequeña y siempre presente (#anuncio) para que el lector de pantalla lea solo el aviso.
@@ -1434,6 +1434,7 @@ function dibujarHoy(h, error) {
     on('#subir', 'click', () => ir('subir'));
     activarAvisosEn(root, vistaHoy);
     on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
+    on('#av-ios', 'click', () => aviso('En iPhone, primero instala la app: toca Compartir y luego «Agregar a inicio». Después actívalos en Yo.', 7000));
     on('#datos', 'click', () => { E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; E.datosDesdeHoy = true; vistaEdad(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
@@ -2159,7 +2160,8 @@ function invitacionAvisos() {
   if ((est !== 'pedir' && est !== 'instalar') || Date.now() - no < 3 * 864e5) return '';
   /* 4 dic 2026 (pedido de Stefany): tira corta arriba del reto, igual que la del cumpleaños y la del permiso. La X la esconde 3 días. */
   const x = '<button type="button" class="tira-x" id="av-no" aria-label="Ahora no">×</button>';
-  if (est === 'instalar') return `<div class="caja crema tira">${ICO_ONB.campana}<span>Para recibir avisos, toca <b>Compartir</b> y luego <b>«Agregar a&nbsp;inicio»</b></span>${x}</div>`;
+  /* En iPhone sin instalar el botón no puede pedir permiso: explica cómo instalar (mismo texto corto, pedido de Stefany). */
+  if (est === 'instalar') return `<div class="caja crema tira">${ICO_ONB.campana}<span>Te avisamos cuando sale el&nbsp;reto</span><button type="button" class="btn chico tira-btn" id="av-ios">Activar</button>${x}</div>`;
   return `<div class="caja crema tira">${ICO_ONB.campana}<span>Te avisamos cuando sale el&nbsp;reto</span><button type="button" class="btn chico tira-btn" id="av-on">Activar</button>${x}</div>`;
 }
 /* Bloque de avisos para Yo (completo) y para la Celebración (solo invitación). */
