@@ -365,6 +365,18 @@ document.addEventListener('click', ev => {
     ? '✦ Chispas: días seguidos haciendo la Chispa del día. Es aparte de tu racha.'
     : '🔥 Racha del reto: semanas seguidas subiendo tu dibujo. Esta es la que cuenta para el reto.');
 });
+/* 4 dic 2026: en iPhone, wa.me sin número a veces abre el último chat SIN el mensaje (lo vio Stefany).
+   Donde el teléfono tiene menú de compartir, el mensaje para el representante sale por ahí: elige WhatsApp y el chat,
+   y el texto ya va escrito. Si no hay menú (computadora), sigue el enlace de WhatsApp de siempre. */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href^="https://wa.me/?text="]');
+  if (!a || !navigator.share) return;
+  let texto = '';
+  try { texto = decodeURIComponent(a.getAttribute('href').split('?text=')[1] || ''); } catch (e) { return; }
+  if (!texto) return;
+  ev.preventDefault();
+  navigator.share({ text: texto }).catch(e => { if (!e || e.name !== 'AbortError') location.href = a.href; });
+});
 /* Copiar el código de descuento de un aliado (funciona en cualquier pantalla que lo muestre). */
 document.addEventListener('click', async ev => {
   const b = ev.target.closest && ev.target.closest('[data-codigo]');
