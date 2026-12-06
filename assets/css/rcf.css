@@ -841,3 +841,6 @@ html,body{overflow-x:clip}
 .pcat .pcrit+.pcrit{padding-top:4px}
 .pcat .pcrit a{color:var(--violet)}
 .pcat .plist .user{display:block;font-size:13px}
+.pcierre-sec{padding-block:24px 56px}
+.pcierre{gap:12px}
+.pcierre .h-sec,.pcierre .lead{margin:0;text-wrap:balance}
