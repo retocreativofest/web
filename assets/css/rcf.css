@@ -830,3 +830,6 @@ html,body{overflow-x:clip}
 .pedd,.ptemp{scroll-margin-top:96px}
 .pcat .pscore{margin-top:4px;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink);text-wrap:balance}
 .pcat .pcrit{margin:0;padding:12px 16px 0;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink)}
+.pcat .pprem{border-top:3px solid var(--ink);background:var(--paper)}
+.pcat .pprem>p{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pcat .pprem .plist{font-size:14px;line-height:1.4;text-wrap:balance}
