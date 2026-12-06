@@ -857,3 +857,25 @@ html,body{overflow-x:clip}
 .pconc-h{text-align:center;margin:40px 0 4px;font-size:clamp(22px,2.6vw,28px);line-height:1.2;color:var(--violet)}
 .pconc-s{text-align:center;margin:0;color:var(--muted)}
 .pconc{margin-top:24px}
+.pconc-s.pjur{margin-top:4px;font-weight:700;color:var(--ink)}
+.pconc-s.pjur a{color:var(--violet)}
+.pcat .pcrit+.pcrit{padding-top:4px}
+.pcat .pcrit a{color:var(--violet)}
+.pcat .plist .user{display:block;font-size:13px}
+.pcierre-sec{padding-block:24px 56px}
+.pcierre{gap:12px}
+.pcierre .h-sec,.pcierre .lead{margin:0;text-wrap:balance}
+/* 6 dic 2026 · autorizar.html: autorización del representante en un solo paso (todo centrado) */
+.aut-doc{max-width:560px;text-align:center}
+.aut-doc h1{font-size:clamp(30px,4vw,44px);text-wrap:balance}
+.aut-doc p{text-wrap:pretty}
+.aut-u{color:var(--violet);overflow-wrap:anywhere}
+.aut-lista{list-style:none;padding:0 !important;display:grid;gap:8px;margin:0 auto;max-width:460px}
+.aut-lista li{background:var(--white);border:2px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:15px !important;color:var(--ink) !important}
+.aut-f{text-align:center;margin-top:8px}
+.aut-f .check{text-align:left}
+.aut-f input,.aut-f select{text-align:left}
+.aut-f .btn{justify-self:center;width:100%}
+.aut-ayuda{font-size:13px !important;margin:-8px 0 0;color:var(--muted)}
+.aut-sug{margin:-8px 0 0;font-size:14px;font-weight:700;color:#B3261E}
+.aut-sug-b{background:none;border:0;padding:0;color:var(--violet);font-weight:800;text-decoration:underline;cursor:pointer}
