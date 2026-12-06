@@ -11,9 +11,11 @@ const CONFIG = {
   padletCalentamiento: 'https://padlet.com/retocreativofest/retomentemilenial-calentamiento-de-la-app-diciembre-2026-s025gs38bxms3dtfy067',   // 14 nov 2026: retos de calentamiento (1–15 dic)
   autorizacion: 'https://docs.google.com/forms/d/e/1FAIpQLSeTf_vZNjg5LU_mMs1X9tqmrgBddUGMDKuzvqV9U7NuXeXW7A/viewform', // Google Forms «Autorización del representante»
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
-  app: '',                                  // enlace de la app (PWA). Vacío = «Llega en diciembre». Al lanzarla, pega aquí la URL y la web cambia sola a «Instálala».
+  app: 'https://retocreativofest.com/app/', // enlace de la app (PWA). Se usa desde CONFIG.appDesde (antes, la web dice «Llega en diciembre»).
+  appDesde: '2026-12-01T00:00:00-04:00',    // 30 nov: la app abre sola a medianoche y la web cambia sola a «Instálala» (igual que APP_APERTURA del servidor).
   preventaFin: '2026-11-30T00:00:00-04:00',   // 21 nov 2026 (Diego): desde el lunes 30 nov no se vende la Ruta creativa en línea ni hay inscripción en línea al concurso; se consulta la disponibilidad en el evento
   inventarioCSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_TQkWfk9iNvpJMbwrqfF5sJjWUHHTVbR_Z7uu3LcHF7i1UBXWO2GzcV1QWpabtnPQP-Qe3RC9nyHg/pub?gid=1751465250&single=true&output=csv',                        // 22 nov 2026 (Diego): pestaña «Inventario» del Sheet de pedidos publicada como CSV (columnas id · quedan). Vacío = se usan los números fijos de PRODUCTOS
+  descargasCSV: '',                         // 6 dic 2026: pestaña «descargas_web» del Sheet «Formularios RCF WEB» publicada como CSV (una celda: cuentas creadas en la app). Vacío = el Inicio muestra el número fijo del HTML
   premiacionesEdad: true,                   // 28 nov 2026: true = la página Premiaciones muestra la edad de cada ganador (Diego confirmó que tiene autorización). En false no se ve (hay menores: LOPNNA)
   postEvento: '2026-12-06T00:00:00-04:00',  // desde esta fecha la web deja el festival atrás: sin concurso, «Bazar creativo» → «Planes de patrocinio» y todo apunta a la app
   premiosCSV2027: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS6fo9pFeab6FLkjaZGivwzHtenKI-FiXMD8rLLoAvU1JlngyIN4aF5BHZ4wzpPy1HMJKQNyuzbA3Fp/pub?gid=1238618466&single=true&output=csv',   // «Así van los premios» del Tablero 2027 (3.ª temporada)
@@ -22,6 +24,8 @@ const CONFIG = {
 };
 if (CONFIG.premiacionesEdad) document.documentElement.classList.add('con-edad');
 const POST_EVENTO = Date.now() >= Date.parse(CONFIG.postEvento);
+if (Date.now() < Date.parse(CONFIG.appDesde)) CONFIG.app = '';   // antes de la apertura no hay enlace a la app
+const APP_ABIERTA = !!CONFIG.app;
 /* 11 nov 2026 (Stefany): desde el 6 dic la página del concurso lleva directo al Inicio (el concurso es de cada edición). */
 if (POST_EVENTO && /(^|\/)concurso(\.html)?$/.test(location.pathname)) location.replace('index.html');
 /* 28 nov 2026 (Diego): la página Premiaciones aparece el 6 dic; antes, su enlace directo lleva al Inicio (menú, pie y botón usan data-desde). */
@@ -48,7 +52,7 @@ const vigente = p => !p.oculto && (!p.hasta || Date.now() < Date.parse(p.hasta))
 const TIENDA = PRODUCTOS.some(vigente);
 
 /* Modo Play (21 nov 2026): si la página se abrió desde la app de Google Play (la app añade ?play=1), se esconden el precio
-   del Club Estrella, Patreon y los otros medios de pago del Club: Google no permite mandar a pagar fuera de su tienda.
+   de Estrella del reto, Patreon y los otros medios de pago del Club: Google no permite mandar a pagar fuera de su tienda.
    Vale para toda la visita en esa pestaña. En la web normal no cambia nada. Marca lo que no va en Play con data-no-play
    y lo que solo va en Play con data-solo-play hidden. */
 const PLAY_WEB = (() => {
@@ -308,6 +312,30 @@ function wireCanal(){
   }).catch(() => {});
 }
 
+/* ---------- descargas de la app en el Inicio (6 dic 2026) ----------
+   El número sale de la pestaña «descargas_web» (=COUNTA(app!A2:A)) publicada como CSV. Google sirve ese CSV desde su caché
+   (se actualiza cada ~5 min), así que cada visita NO ejecuta Apps Script ni gasta cuota. Si falla, queda el número fijo del HTML. */
+function wireDescargas(){
+  const els = $$('[data-descargas]'); if (!els.length || !CONFIG.descargasCSV) return;
+  fetch(CONFIG.descargasCSV, {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+    const m = t.match(/\d+/); const n = m ? Number(m[0]) : 0;
+    if (n > 0) els.forEach(el => el.textContent = n.toLocaleString('es-VE'));
+  }).catch(() => {});
+}
+
+/* ---------- Premiaciones: menú desplegable (6 dic 2026) ----------
+   Si el enlace trae #edicion (p. ej. premiaciones.html#retober-2025), se abren la temporada y la edición. */
+function wirePremDesplegable(){
+  if (!document.querySelector('.ptemp')) return;
+  const abrir = () => {
+    const id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    const el = document.getElementById(id); if (!el) return;
+    for (let d = el; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView();
+  };
+  abrir(); window.addEventListener('hashchange', abrir);
+}
+
 /* ---------- formularios de captación ----------
    Envían los datos a CONFIG.formularios (Apps Script → Google Sheets).
    Mientras no exista esa URL, el envío abre WhatsApp con los datos escritos. */
@@ -415,19 +443,31 @@ function wireClics(){
 /* ---------- después del festival (CONFIG.postEvento) ----------
    Menú y pie de página iguales en todas las páginas: se quita el concurso, «Bazar creativo» pasa a «Patrocinio»
    y aparece «Descarga la app». El contenido de cada página cambia con data-hasta / data-desde. */
+/* 30 nov 2026 (Stefany): del 1 al 5 dic la web sigue en modo festival, pero ya anuncia la app:
+   «Descarga la app» en el menú y la franja amarilla arriba en todas las páginas (también en el Inicio). */
+function wireAppAbierta(){
+  if (!APP_ABIERTA || POST_EVENTO) return;
+  const enApp = /la-app/.test(location.pathname);
+  const ini = $('.nav a[href="index.html"]');
+  if (ini) ini.insertAdjacentHTML('afterend', `<a class="nav-app" href="la-app.html"${enApp ? ' aria-current="page"' : ''}>Descarga la app</a>`);
+  const main = $('#main');
+  if (main && !enApp) main.insertAdjacentHTML('afterbegin',
+    '<a class="appband" href="la-app.html#instalar"><b>¡Ya está aquí la app del #RetoMenteMilenial!</b><span>Sube tu dibujo, cuida tu racha y vota. Descárgala gratis →</span></a>');
+}
+
 function wirePostEvento(){
   if (!POST_EVENTO) return;
   document.documentElement.classList.add('post-evento');
   $$('.nav a[href="concurso.html"], .foot a[href="concurso.html"], .foot a[href="index.html#programa"], .foot a[href="index.html#prensa"]').forEach(a => (a.closest('li') || a).remove());
   $$('.nav a[href="bazar-creativo.html"]').forEach(a => a.textContent = 'Patrocinio');
   $$('.foot a[href="bazar-creativo.html"]').forEach(a => a.textContent = 'Planes de patrocinio');
-  /* 9 nov 2026 (Stefany): la Tienda sale del menú y en su lugar va la página de la app y el Club Estrella.
+  /* 9 nov 2026 (Stefany): la Tienda sale del menú y en su lugar va la página de la app y Estrella del reto.
      La tienda sigue en el pie mientras haya productos a la venta (ver TIENDA). */
   $$('.nav a[href="tienda.html"]').forEach(a => a.remove());
   const enApp = /la-app/.test(location.pathname);
   const ini = $('.nav a[href="index.html"]');
   if (ini) ini.insertAdjacentHTML('afterend', `<a class="nav-app" href="la-app.html"${enApp ? ' aria-current="page"' : ''}>Descarga la app</a>`);
-  $$('.foot a[data-link="canal"]').forEach(a => { const li = a.closest('li'); if (li) li.insertAdjacentHTML('beforebegin', '<li><a href="la-app.html">La app y el Club Estrella</a></li>'); });
+  $$('.foot a[data-link="canal"]').forEach(a => { const li = a.closest('li'); if (li) li.insertAdjacentHTML('beforebegin', '<li><a href="la-app.html">La app y Estrella del reto</a></li>'); });
   $$('.foot .fgrid > div:first-child p').forEach(p => p.innerHTML = 'Temporada 2027 del #RetoMenteMilenial<br>Descarga gratis la app del reto');
   if (/bazar-creativo/.test(location.pathname)) document.title = 'Planes de patrocinio · Reto Creativo Fest';
   if (/concurso/.test(location.pathname)) document.title = 'Concurso de dibujo · 4.ª edición · Reto Creativo Fest';
@@ -441,7 +481,7 @@ function wirePostEvento(){
 }
 
 /* ---------- reto de la semana (desde la 3.ª temporada) ----------
-   CONFIG.retoWeb devuelve solo el reto que ya es público (miércoles 8:00 p. m.): los del Club Estrella y los futuros nunca llegan a la web.
+   CONFIG.retoWeb devuelve solo el reto que ya es público (miércoles 8:00 p. m.): los de Estrella del reto y los futuros nunca llegan a la web.
    Se dibuja en cada [data-reto-web]. */
 const MESES_W = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS_W = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -462,12 +502,12 @@ function wireRetoWeb(){
     if (r && ahora < Date.parse(r.cierre)){
       const m = r.marca;
       html = `${m && m.logo ? `<img class="reto-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="110" height="110">` : ''}<span class="pill p-yellow">${cal ? 'Reto de calentamiento ' + esc(r.semana) + ' · no suma puntos' : 'Reto de la semana ' + esc(r.semana)}</span><h2>${esc(r.tema)}</h2><p class="reto-desc">${esc(r.descripcion)}</p>
-        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : cal ? '<p class="reto-premio">🎁 El 1.er lugar gana 1 mes del Club Estrella</p>' : ''}
+        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : cal ? '<p class="reto-premio">🎁 El 1.er lugar gana 1 mes de Estrella del reto</p>' : ''}
         <p class="reto-cierre">Sube tu dibujo desde la app antes del <b>${cuandoW(r.cierre)}</b>.</p>
         <div class="ctas">${appBtn}<a class="btn b-ghost" data-link="${cal ? 'padletCalentamiento' : 'padlet'}" href="#">Ver los dibujos en el Padlet</a></div>`;
     } else if (r && d.proximo){
       html = `<span class="pill p-yellow">${cal ? 'Calentamiento ' : 'Semana '}${esc(r.semana)} cerrada</span><h2>El próximo reto sale el ${cuandoW(d.proximo)}</h2>
-        <p class="reto-desc">Instala la app para enterarte primero. Los miembros del Club Estrella lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
+        <p class="reto-desc">Instala la app para enterarte primero. Quienes son Estrella del reto lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
     } else if (!r && d.proximo){
       html = `<span class="pill p-yellow">#RetoMenteMilenial · Temporada 2027</span><h2>El primer reto sale el ${cuandoW(d.proximo)}</h2>
         <p class="reto-desc">Descarga la app, crea tu cuenta y prepárate: desde ahí ves cada reto, subes tu dibujo y empiezas tu racha.</p><div class="ctas">${appBtn}</div>`;
@@ -498,4 +538,4 @@ function wireTienda(){
   $$('.nav a[href="tienda.html"], .foot a[href="tienda.html"], .cartbtn, section[aria-label="Tienda"]').forEach(el => (el.closest('.foot li') || el).remove());
 }
 
-wirePlay(); wireTienda(); wirePostEvento(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireRedes(); renderAll();
+wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireDescargas(); wirePremDesplegable(); wireRedes(); renderAll();

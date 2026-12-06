@@ -1,6 +1,6 @@
 /* #RetoMenteMilenial · Chispa del día: un mini reto de 3 minutos (opcional, no suma puntos ni racha).
    Gratis: pincel mediano, borrador, deshacer y 22 colores. Toda chispa se guarda con el marco y la marca de agua del reto.
-   Club Estrella (Chispa Pro): 3 tamaños, cubeta, cambiar la chispa 1 vez al día y video acelerado (también con marca de agua).
+   Estrella del reto (Chispa Pro): 3 tamaños, cubeta, cambiar la chispa 1 vez al día y video acelerado (también con marca de agua).
    10 nov 2026 (pedido de los testers): opacidad del pincel, para todos (gratis). El trazo se dibuja en una capa aparte
    y al soltar se pega con esa opacidad, así un mismo trazo no se oscurece donde se cruza consigo mismo.
    6 nov 2026: sin selector de marcos. Quien gana el Adviento recibe una insignia y su marco pasa a verde navideño. */
@@ -17,7 +17,7 @@ const GAMAS = [['Rojo', '#FF5A5A', '#B30000'], ['Naranja', '#FFB04D', '#E06A00']
 const PALETA = GAMAS.map(g => [g[0] === 'Negro' ? 'Blanco' : g[0] + ' claro', g[1]]).concat(GAMAS.map(g => [g[0] === 'Negro' ? 'Negro' : g[0] + ' oscuro', g[2]]));
 const SIZES = [['Fino', 6, 20], ['Mediano', 12, 36], ['Grueso', 26, 64]];
 /* [fondo, texto, título]. El verde es el premio del Adviento (15 de 22 chispas): queda para siempre en ese teléfono. */
-/* 12 nov 2026: marcos especiales del Club Estrella («estrellas» y «rayo»), con los colores y las formas del reto. Se cambian al terminar la chispa. */
+/* 12 nov 2026: marcos especiales de Estrella del reto («estrellas» y «rayo»), con los colores y las formas del reto. Se cambian al terminar la chispa. */
 const MARCO = {
   clasico: { nombre: 'Clásico', fondo: '#6B3FA0', texto: '#FFFFFF', titulo: '#FFD60A' },
   navidad: { nombre: 'Navidad', fondo: '#1E7A3A', texto: '#FFFFFF', titulo: '#FFD60A' },
@@ -67,6 +67,8 @@ const LIMITE = 180, ANCHO = 648, ALTO = 700;
    (se suma solo el tiempo en que el dedo o el lápiz se mueve sobre el lienzo). Un garabato rápido ya no la termina. */
 const MIN_DIBUJO = 10;
 /* Candado dibujado con el mismo trazo negro y relleno amarillo que la estrella de la chispa y el fuego de la racha (reemplaza al emoji). */
+/* 4 dic 2026: arbolito dibujado (trazo negro + relleno), en vez del emoji del teléfono. */
+export const ARBOL = '<svg class="ico ico-arbol" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="10.4" y="18.2" width="3.2" height="3.6" rx="0.8" fill="#6B3FA0" stroke="#0B0B0F" stroke-width="1.6"/><path d="M12 4.6l4.4 5.6h-2.3l4 5.2h-2.4l3.4 3.6H4.9l3.4-3.6H5.9l4-5.2H7.6z" fill="#34B27D" stroke="#0B0B0F" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 1.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10.4" cy="12.6" r="1.1" fill="#F0479B"/><circle cx="14" cy="16.2" r="1.1" fill="#FFD60A"/></svg>';
 export const CANDADO = '<svg class="ico-candado" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 10.5V7.4a4.4 4.4 0 0 1 8.8 0v3.1" fill="none" stroke="#0B0B0F" stroke-width="2.4" stroke-linecap="round"/><rect x="4.4" y="10.3" width="15.2" height="11.2" rx="3.2" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="15.9" r="1.7" fill="#0B0B0F"/></svg>';
 const trazo = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 /* Herramientas dibujadas (12 nov 2026): mismo trazo negro y rellenos del reto, en vez de emojis. */
@@ -173,15 +175,15 @@ export function abrirChispa(ctx) {
       <span class="reloj-ch" id="ch-reloj" role="timer" aria-live="off">3:00</span>
     </header>
     <main class="cont ch">
-      <div class="ch-tit"><span class="pill-ch">${adviento() ? '🎄 ADVIENTO · DÍA ' + adviento().dia + ' DE ' + adviento().total + ' · TU CHISPA ES…' : hoy.fiesta ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><h2 id="ch-t">${esc(sinViuda('Dibuja ' + S.chispa))}</h2><p class="ch-falta" id="ch-falta" role="status"></p></div>
+      <div class="ch-tit"><span class="pill-ch">${adviento() ? ARBOL + 'ADVIENTO · DÍA ' + adviento().dia + ' DE ' + adviento().total + ' · TU CHISPA ES…' : hoy.fiesta ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><h2 id="ch-t">${esc(sinViuda('Dibuja ' + S.chispa))}</h2><p class="ch-falta" id="ch-falta" role="status"></p></div>
       <div class="lienzo"><canvas id="ch-c" width="${ANCHO}" height="${ALTO}" aria-label="Lienzo para dibujar"></canvas><canvas id="ch-capa" class="ch-capa" width="${ANCHO}" height="${ALTO}" aria-hidden="true"></canvas><div class="ch-empezar" id="ch-emp">Toca el lienzo para empezar ✏️</div></div>
       <img class="ch-prev" id="ch-prev" alt="Tu chispa con el marco" hidden>
       <div class="ch-tools" id="ch-tools">
         <button type="button" class="tool" data-tool="pincel" aria-pressed="true" aria-label="Pincel" title="Pincel">${ICO_PINCEL}<span class="tt"> Pincel</span></button>
         <button type="button" class="tool" data-tool="borrador" aria-pressed="false" aria-label="Borrar" title="Borrar">${ICO_BORRADOR}<span class="tt"> Borrar</span></button>
-        <button type="button" class="tool" data-tool="cubeta" aria-pressed="false" aria-label="Cubeta${candado ? ' (Club Estrella)' : ''}" title="Cubeta">${ICO_CUBETA}<span class="tt"> Cubeta</span>${candado}</button>
+        <button type="button" class="tool" data-tool="cubeta" aria-pressed="false" aria-label="Cubeta${candado ? ' (Estrella del reto)' : ''}" title="Cubeta">${ICO_CUBETA}<span class="tt"> Cubeta</span>${candado}</button>
         <button type="button" class="tool" id="ch-undo" aria-label="Deshacer" title="Deshacer">${ICO_DESHACER}</button>
-        <span class="tams">${SIZES.map((z, i) => `<button type="button" class="tam" data-tam="${i}" aria-pressed="${i === 1}" aria-label="Tamaño ${z[0].toLowerCase()}${club || i === 1 ? '' : ' (Club Estrella)'}"><i style="width:${[6, 10, 15][i]}px;height:${[6, 10, 15][i]}px;${club || i === 1 ? '' : 'background:#B9AECB'}"></i></button>`).join('')}</span>
+        <span class="tams">${SIZES.map((z, i) => `<button type="button" class="tam" data-tam="${i}" aria-pressed="${i === 1}" aria-label="Tamaño ${z[0].toLowerCase()}${club || i === 1 ? '' : ' (Estrella del reto)'}"><i style="width:${[6, 10, 15][i]}px;height:${[6, 10, 15][i]}px;${club || i === 1 ? '' : 'background:#B9AECB'}"></i></button>`).join('')}</span>
       </div>
       <label class="ch-opac" for="ch-op"><span>Opacidad</span><input type="range" id="ch-op" min="10" max="100" step="5" value="100"><b id="ch-opv">100 %</b></label>
       <div class="paleta" role="group" aria-label="Colores">${PALETA.map(c => `<button type="button" class="col" data-col="${c[1]}" aria-label="${esc(c[0])}" aria-pressed="${c[1] === S.color}" style="background:${c[1]}"></button>`).join('')}</div>
@@ -198,7 +200,7 @@ export function abrirChispa(ctx) {
     document.querySelectorAll('.ch-burbuja').forEach(n => n.remove());
     const b = document.createElement('div');
     b.className = 'ch-burbuja'; b.setAttribute('role', 'status');
-    b.innerHTML = `<span>${CANDADO} <b>${esc(que)}</b> del Club&nbsp;Estrella.</span> <button type="button" class="enlace">Conocer el&nbsp;Club</button><i></i>`;
+    b.innerHTML = `<span>${CANDADO} <b>${esc(que)}</b> de Estrella del&nbsp;reto.</span> <button type="button" class="enlace">Conocer Estrella del&nbsp;reto</button><i></i>`;
     document.body.appendChild(b);
     const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
     const izq = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)), arriba = r.top - h - 12 >= 8;
@@ -225,7 +227,7 @@ export function abrirChispa(ctx) {
     S.fase = 'sorteo'; t.setAttribute('aria-busy', 'true'); t.textContent = 'Sorteando…'; aviso.textContent = 'Sorteando tu chispa… 🎲'; pintarAbajo();
     const ov = document.createElement('div');
     ov.className = 'ch-sorteo'; ov.setAttribute('aria-hidden', 'true');
-    ov.innerHTML = `<div class="ch-sorteo-caja"><span class="pill-ch">${adviento() ? '🎄 DÍA ' + adviento().dia + ' DE ' + adviento().total : hoy.fiesta && !S.cambiada ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><b class="girando"></b><span class="ch-sorteo-dado">🎲</span></div>`;
+    ov.innerHTML = `<div class="ch-sorteo-caja"><span class="pill-ch">${adviento() ? ARBOL + 'DÍA ' + adviento().dia + ' DE ' + adviento().total : hoy.fiesta && !S.cambiada ? esc(hoy.fiesta.aviso) : 'TU CHISPA DE HOY ES…'}</span><b class="girando"></b><span class="ch-sorteo-dado">🎲</span></div>`;
     document.body.appendChild(ov);
     centrarEnLienzo(ov.querySelector('.ch-sorteo-caja'));
     const b = ov.querySelector('b');
@@ -543,7 +545,7 @@ export function abrirChispa(ctx) {
     const adv = adviento();
     ab.innerHTML = `
       ${S.video ? '<div class="caja agua" style="text-align:center">🎬 Grabando el video acelerado…</div>' : ''}
-      ${adv && navidadGanada() ? '<div class="caja crema ch-insignia">🎄 <b>Insignia del Adviento ganada.</b> Tu marco ahora es verde navideño.</div>' : ''}
+      ${adv && navidadGanada() ? '<div class="caja crema ch-insignia">' + ARBOL + ' <b>Insignia del Adviento ganada.</b> Tu marco ahora es verde navideño.</div>' : ''}
       <div class="compartir ch-fila">
         <button type="button" class="btn blanco chico cp-chico" id="ch-video" ${S.video ? 'disabled' : ''}>${ICO_VIDEO}<span>Video acelerado</span>${club ? '' : CANDADO}</button>
         <button type="button" class="btn blanco chico cp-chico" id="ch-marco" ${S.video ? 'disabled' : ''}>${ICO_MARCO}<span>Cambiar marco</span>${club ? '' : CANDADO}</button>
@@ -601,7 +603,7 @@ function campana() {
   [[1, 0.35], [2.0, 0.18], [2.76, 0.12], [5.4, 0.06]].forEach(([k, v]) => { nota(784 * k, t, 2.6, v); nota(784 * k, t + 0.45, 2.2, v * 0.7); });
 }
 
-/* ---------- ventana del Club Estrella (después de guardar la chispa o de subir el dibujo) ----------
+/* ---------- ventana de Estrella del reto (después de guardar la chispa o de subir el dibujo) ----------
    Quién la ve lo decide app.js (promoClub): solo mayores, nunca miembros, nunca en Google Play, 1 vez al día. */
 export function mostrarPromoClub(ctx) {
   if (!(ctx.promoClub && ctx.promoClub()) || document.querySelector('.club-modal')) return false;
@@ -616,15 +618,15 @@ export function mostrarPromoClub(ctx) {
   ov.querySelector('.club-modal-x').focus();
   return true;
 }
-/* Banner del Club Estrella (6 nov 2026). Las estrellas son las de Stefany. */
+/* Banner de Estrella del reto (6 nov 2026). Las estrellas son las de Stefany. */
 export function bannerClub(titulo) {
   const destello = '<svg class="dst" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>';
   return `<section class="club-ban" aria-labelledby="club-ban-t">${destello}${destello}
     <div class="club-ban-est"><img src="img/estrella-1.webp" alt="" width="46" height="40"><img src="img/estrella-3.webp" alt="" width="42" height="42"><img src="img/estrella-6.webp" alt="" width="44" height="42"></div>
-    <span class="club-ban-pill">CLUB ESTRELLA</span>
+    <span class="club-ban-pill">ESTRELLA DEL RETO</span>
     <h3 id="club-ban-t">${titulo || '¿Te quedaste con ganas de&nbsp;más?'}</h3>
     <p>Ve el reto <b>24 horas antes</b>, cuida tu racha con <b>2 protectores al mes</b> y desbloquea la Chispa Pro: cubeta, 3 tamaños y video&nbsp;acelerado.</p>
-    <button type="button" class="btn amarillo chico" id="ch-club-b">★ CONOCER EL CLUB ESTRELLA</button>
+    <button type="button" class="btn amarillo chico" id="ch-club-b">★ CONOCER ESTRELLA DEL RETO</button>
     <small>3 $ al mes · participar en el reto es gratis&nbsp;siempre</small>
   </section>`;
 }
