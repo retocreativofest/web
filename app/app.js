@@ -1,12 +1,13 @@
 /* #RetoMenteMilenial · app: entrar, registro, Hoy, subir al Padlet, rachas, ranking, amigos, Chispa del día y Estrella del reto */
 import * as PJ from './personaje.js?v=5';
 import { abrirRecorrido, festival } from './recorrido.js?v=1';
-import { abrirChispa, chispaDeHoy, chispasDeLaSemana, chispaHechaHoy, adviento, navidadGanada, diasChispaSemana, fiestaDe, rachaChispas, chispasDelAnio, ajustarHora, mostrarPromoClub, bannerClub, CANDADO } from './chispa.js?v=27';
+import { abrirChispa, chispaDeHoy, chispasDeLaSemana, chispaHechaHoy, adviento, navidadGanada, diasChispaSemana, fiestaDe, rachaChispas, chispasDelAnio, ajustarHora, mostrarPromoClub, bannerClub, CANDADO, ARBOL } from './chispa.js?v=28';
 const CONFIG = {
   api: 'https://script.google.com/macros/s/AKfycbz7iiWdZ0010hK6RzA7ue_bhtcc1WKcoP6n_zEM4pW_QX4Itfimn_A1wtxXtmu3VLVK/exec',
   padlet: 'https://padlet.com/retocreativofest/retomentemilenial-de-ilustracion-semanal-fase-i-3ra-temporad-s024nmvzl4iygc78wdeu',
   padletCalentamiento: 'https://padlet.com/retocreativofest/retomentemilenial-calentamiento-de-la-app-diciembre-2026-s025gs38bxms3dtfy067',   // 14 nov 2026: retos de calentamiento (1–15 dic)
   autorizacion: 'https://docs.google.com/forms/d/e/1FAIpQLSeTf_vZNjg5LU_mMs1X9tqmrgBddUGMDKuzvqV9U7NuXeXW7A/viewform',
+  autorizacionUsuario: 'entry.383680071',   // 3 dic 2026: pregunta «Usuario del menor en el Padlet y en redes» (enlace prellenado). Nunca cambiar su título en el Form.
   web: 'https://retocreativofest.com',
   whatsapp: '584120390423',   // pagos del Club por Pago Móvil, Binance o Zinli
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
@@ -69,15 +70,15 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '115 · 30 nov';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '124 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
 let toastT;
-function aviso(texto) {
+function aviso(texto, ms) {
   const t = document.getElementById('toast');
   t.textContent = texto; t.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 3500);
   anunciar(texto);
 }
 /* 20 nov 2026: región pequeña y siempre presente (#anuncio) para que el lector de pantalla lea solo el aviso.
@@ -364,6 +365,18 @@ document.addEventListener('click', ev => {
     ? '✦ Chispas: días seguidos haciendo la Chispa del día. Es aparte de tu racha.'
     : '🔥 Racha del reto: semanas seguidas subiendo tu dibujo. Esta es la que cuenta para el reto.');
 });
+/* 4 dic 2026: en iPhone, wa.me sin número a veces abre el último chat SIN el mensaje (lo vio Stefany).
+   Donde el teléfono tiene menú de compartir, el mensaje para el representante sale por ahí: elige WhatsApp y el chat,
+   y el texto ya va escrito. Si no hay menú (computadora), sigue el enlace de WhatsApp de siempre. */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('a[href^="https://wa.me/?text="]');
+  if (!a || !navigator.share) return;
+  let texto = '';
+  try { texto = decodeURIComponent(a.getAttribute('href').split('?text=')[1] || ''); } catch (e) { return; }
+  if (!texto) return;
+  ev.preventDefault();
+  navigator.share({ text: texto }).catch(e => { if (!e || e.name !== 'AbortError') location.href = a.href; });
+});
 /* Copiar el código de descuento de un aliado (funciona en cualquier pantalla que lo muestre). */
 document.addEventListener('click', async ev => {
   const b = ev.target.closest && ev.target.closest('[data-codigo]');
@@ -442,6 +455,7 @@ function avisoNavInterno() {
 
 /* ---------- bienvenida ---------- */
 function vistaBienvenida(error) {
+  if (ONB) return onbBienvenida(error);
   const d = E.guia !== 'tradi';
   pintar(`
     <div class="hero">
@@ -497,7 +511,287 @@ function despuesDeEntrar(r) {
   guardar('sesion', E.sesion); guardar('correo', E.correo); guardar('perfil', E.perfil);
   if (r.perfil.completo) return ir('hoy');
   E.borrador = { nombre: r.perfil.nombre || r.perfil.sugerido || '', usuario: r.perfil.usuario || '' };
+  if (ONB) return onbPaso('guia');
   vistaPerfil();
+}
+
+/* ---------- bienvenida nueva (3 dic 2026, maqueta v14 aprobada por Stefany) ----------
+   Fondo oscuro, una pregunta por pantalla y el personaje al azar como guía:
+   1 guía → 2 edad → 3 @usuario y dónde vives → 4 técnica → «Tu primera misión» (mayores) o «Falta tu representante» (menores).
+   Estado o país, cumpleaños, WhatsApp y ofertas se piden después del primer dibujo (tarjeta en Hoy).
+   Si algo falla, ONB = false vuelve al registro anterior (vistaBienvenida, vistaPerfil y vistaEdad siguen aquí). */
+const ONB = true;
+const ICO_ONB = {
+  dado: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#fff" stroke="#0B0B0F" stroke-width="2.2"/><circle cx="8.6" cy="8.6" r="1.7" fill="#0B0B0F"/><circle cx="12" cy="12" r="1.7" fill="#0B0B0F"/><circle cx="15.4" cy="15.4" r="1.7" fill="#0B0B0F"/></svg>',
+  enviar: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2L21 3l-6.8 18-3.1-7.1z" fill="#fff" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><path d="M11.1 13.9L21 3" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  campana: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.6V11.2a6 6 0 0 1 12 0v5.4l1.8 2.2H4.2z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="20.6" r="1.9" fill="#F0479B" stroke="#0B0B0F" stroke-width="1.6"/><circle cx="12" cy="4.4" r="1.3" fill="#0B0B0F"/></svg>',
+  chispa: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3l2.1 5.8 5.8 2.1-5.8 2.1-2.1 5.8-2.1-5.8-5.8-2.1 5.8-2.1z" fill="#FFD60A" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M18.5 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#F0479B" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"/></svg>'
+};
+/* Destellos de 4 puntas, lejos de los bordes y de los textos (pedido del 2 dic). */
+const ONB_DESTELLOS = '<span class="onb-d" style="top:14%;left:12%"></span><span class="onb-d rosa" style="top:20%;right:14%"></span>';
+const onbPj = () => { const b = E.borrador; if (!b.pj) b.pj = E.pj && !E.pjTemporal ? E.pj : PJ.limpiar(PJ.nuevo(), false); return b.pj; };
+const onbHeroe = (tam) => `<div class="onb-heroe ${tam || ''}" aria-hidden="true">${PJ.svg(onbPj())}</div>`;
+const onbTop = (n, volver) => `<div class="onb-top">${volver ? `<button type="button" class="onb-volver" id="onb-v" aria-label="Volver">${ICO.volver}</button>` : '<span></span>'}<span>${n} de 4</span><span class="onb-dots" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</span></div>`;
+function onbPintar(html, alPintar, vista) {
+  pintar(`<main class="onb">${ONB_DESTELLOS}<div class="onb-c">${html}</div></main>`, root => {
+    on('#onb-v', 'click', () => onbPaso(({ edad: 'guia', usuario: 'edad', tecnica: 'usuario' })[E.onbPaso] || 'guia'));
+    if (alPintar) alPintar(root);
+  }, vista || 'onb-' + (E.onbPaso || ''));
+}
+
+function onbBienvenida(error) {
+  onbPintar(`
+    <span class="onb-tag">#RetoMenteMilenial</span>
+    <h1 class="onb-tit3"><span>Dibuja</span><span>cada</span><span class="y">semana</span></h1>
+    <div class="onb-guias"><img src="img/digi.webp" alt="Digi dibujando en su tableta" width="120" height="116"><img src="img/tradi.webp" alt="Tradi dibujando en papel" width="113" height="116"></div>
+    ${leer('invitacion') ? `<p class="onb-s">@${esc(leer('invitacion'))} te invitó al reto.</p>` : ''}
+    ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+    ${avisoNavInterno()}
+    <button type="button" class="onb-b blanco google" id="g">${ICO.google} Continuar con Google</button>
+    <button type="button" class="onb-lk" id="c">Entrar con mi correo</button>
+    <a class="onb-priv" href="${web(CONFIG.web + '/privacidad.html')}" target="_blank" rel="noopener">Privacidad</a>`, () => {
+    on('#g', 'click', entrarGoogle);
+    on('#c', 'click', () => vistaCorreo());
+    on('#nav-copiar', 'click', async () => {
+      try { await navigator.clipboard.writeText('https://' + location.host + location.pathname); aviso('Enlace copiado. Pégalo en Chrome o Safari.'); }
+      catch (e) { aviso('Escribe retocreativofest.com/app en Chrome o Safari.'); }
+    });
+  }, 'onb-bienvenida');
+}
+
+function onbPaso(paso, error) {
+  E.onbPaso = paso;
+  const b = E.borrador || (E.borrador = {});
+  if (paso === 'guia') return onbPintar(`
+    ${onbTop(1)}
+    ${onbHeroe('xl')}
+    <h1 class="onb-q">¡Este es tu&nbsp;<span class="y">guía</span>!</h1>
+    <p class="onb-s">Lo cambias cuando quieras en&nbsp;Yo.</p>
+    <div class="onb-ops"><button type="button" class="onb-op" id="otro">${ICO_ONB.dado} Otro</button><button type="button" class="onb-op on" id="ok">¡Me gusta!</button></div>
+    ${E.correo ? `<p class="onb-cuenta">${esc(E.correo)} · <button type="button" id="salir">Cambiar de cuenta</button></p>` : ''}`, () => {
+    on('#salir', 'click', () => cerrarSesion());
+    on('#otro', 'click', () => { b.pj = PJ.limpiar(PJ.nuevo(), false); onbPaso('guia'); });
+    on('#ok', 'click', () => onbPaso('edad'));
+  });
+
+  if (paso === 'edad') {
+    const anioHoy = new Date(ahora() - 4 * 36e5).getUTCFullYear();
+    /* 3 dic 2026 (revisión): quien nació en el año que hoy cumple 18 (p. ej. 2008 en 2026) solo es mayor si ya pasó su
+       cumpleaños. Sin la fecha, el servidor supone el 31 de diciembre y lo rechazaba: se pide día y mes solo en ese caso. */
+    const justo = b.mayor === 'Sí' && String(b.anio) === String(anioHoy - 18);
+    const [cm, cd] = String(b.cumple || '').split('-');
+    return onbPintar(`
+      ${onbTop(2, true)}
+      ${onbHeroe()}
+      <h1 class="onb-q">¿Cuántos <span class="y">años</span> tienes?</h1>
+      <div class="onb-ops"><button type="button" class="onb-op" data-m="Sí" aria-pressed="${b.mayor === 'Sí'}">18 o más</button><button type="button" class="onb-op" data-m="No" aria-pressed="${b.mayor === 'No'}">Menos de 18</button></div>
+      ${b.mayor === 'Sí' ? `<label class="onb-campo" for="anio">¿En qué año naciste?
+        <select id="anio"><option value="">Elige el año</option>${Array.from({ length: 83 }, (_, i) => anioHoy - 18 - i).map(y => `<option ${String(b.anio) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+        ${justo ? `<label class="onb-campo">¿Cuándo es tu cumpleaños?
+          <span class="onb-ops"><select class="onb-sel" id="cd" aria-label="Día"><option value="">Día</option>${Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0')).map(d => `<option value="${d}" ${cd === d ? 'selected' : ''}>${Number(d)}</option>`).join('')}</select><select class="onb-sel" id="cm" aria-label="Mes"><option value="">Mes</option>${MESES.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}" ${cm === String(i + 1).padStart(2, '0') ? 'selected' : ''}>${m}</option>`).join('')}</select></span></label>` : ''}
+        ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+        <button type="button" class="onb-b" id="sig">SIGUIENTE</button>` : ''}`, root => {
+      root.querySelectorAll('[data-m]').forEach(x => x.addEventListener('click', () => {
+        b.mayor = x.dataset.m;
+        if (b.mayor === 'No') { b.anio = ''; return onbPaso('usuario'); }
+        onbPaso('edad');
+        const s = $app.querySelector('#anio'); if (s) s.focus();
+      }));
+      const leerCumple = () => { const d = root.querySelector('#cd'), m = root.querySelector('#cm'); if (d && m) b.cumple = d.value && m.value ? m.value + '-' + d.value : ''; };
+      root.querySelectorAll('#cd, #cm').forEach(x => x.addEventListener('change', () => { const e = root.querySelector('.error'); if (e) e.remove(); }));
+      on('#anio', 'change', ev => { leerCumple(); b.anio = ev.target.value; if (String(b.anio) !== String(anioHoy - 18)) b.cumple = ''; onbPaso('edad'); });
+      on('#sig', 'click', () => {
+        leerCumple();
+        b.anio = ($app.querySelector('#anio') || {}).value || '';
+        if (!b.anio) return onbPaso('edad', ERRORES.anio);
+        if (String(b.anio) === String(anioHoy - 18)) {
+          if (!b.cumple || !fechaValida(b.cumple)) return onbPaso('edad', 'Elige el día y el mes de tu cumpleaños.');
+          const hoy = new Date(ahora() - 4 * 36e5).toISOString().slice(5, 10);
+          if (hoy < b.cumple) return onbPaso('edad', 'Con esa fecha todavía no tienes 18. Elige «Menos de 18».');
+        } else b.cumple = '';
+        onbPaso('usuario');
+      });
+    });
+  }
+
+  if (paso === 'usuario') {
+    const menor = b.mayor === 'No';
+    const pideNombre = (!menor || b.pedirNombre) && (b.nombre || '').trim().length < 2;   // con Google ya viene; con el correo, no
+    return onbPintar(`
+      ${onbTop(3, true)}
+      ${onbHeroe('s')}
+      <h1 class="onb-q">${menor ? 'Inventa' : 'Elige'} tu <span class="y">@usuario</span></h1>
+      ${menor ? '<p class="onb-s">Ni tu nombre ni tu Instagram.</p>' : ''}
+      ${pideNombre ? `<input class="onb-in" id="nom" type="text" autocomplete="name" maxlength="60" placeholder="${menor ? 'Tu nombre' : 'Tu nombre y apellido'}" aria-label="Tu nombre" value="${esc(b.nombre || '')}">` : ''}
+      <input class="onb-in" id="usr" type="text" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="31" placeholder="${menor ? '@lapiz.veloz' : '@tu.usuario'}" aria-label="Tu nombre de usuario" value="${b.usuario ? '@' + esc(b.usuario) : ''}">
+      <p class="onb-s fuerte">¿Dónde vives?</p>
+      <div class="onb-ops"><button type="button" class="onb-op" data-vz="Sí" aria-pressed="${b.venezuela === 'Sí'}">Venezuela</button><button type="button" class="onb-op" data-vz="No" aria-pressed="${b.venezuela === 'No'}">Otro país</button></div>
+      ${!menor && b.venezuela === 'Sí' ? `<select class="onb-sel" id="est" aria-label="¿En qué estado vives?"><option value="">¿En qué estado?</option>${ESTADOS.map(x => `<option ${b.estado === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : ''}
+      ${!menor && b.venezuela === 'No' ? `<select class="onb-sel" id="pais" aria-label="¿En qué país vives?"><option value="">¿En qué país?</option>
+        <optgroup label="Más frecuentes">${PAISES_FRECUENTES.map(x => `<option ${b.pais === x ? 'selected' : ''}>${x}</option>`).join('')}</optgroup>
+        <optgroup label="Todos los países">${PAISES.filter(x => PAISES_FRECUENTES.indexOf(x) < 0).map(x => `<option ${b.pais === x ? 'selected' : ''}>${x}</option>`).join('')}<option ${b.pais === OTRO_PAIS ? 'selected' : ''}>${OTRO_PAIS}</option></optgroup></select>` : ''}
+      ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+      <button type="button" class="onb-b" id="sig">SIGUIENTE</button>`, root => {
+      const norm = u => u.trim().replace(/^@+/, '').toLowerCase();
+      const leerCampos = () => {
+        const n = root.querySelector('#nom'); if (n) b.nombre = n.value.trim().replace(/\s+/g, ' ');
+        b.usuario = norm(root.querySelector('#usr').value);
+        const e = root.querySelector('#est'); if (e) b.estado = e.value;
+        const pa = root.querySelector('#pais'); if (pa) b.pais = pa.value;
+      };
+      root.querySelectorAll('[data-vz]').forEach(x => x.addEventListener('click', () => { leerCampos(); b.venezuela = x.dataset.vz; onbPaso('usuario'); }));
+      root.querySelectorAll('#est, #pais').forEach(x => x.addEventListener('change', () => { const e = root.querySelector('.error'); if (e) e.remove(); }));
+      on('#sig', 'click', () => {
+        leerCampos();
+        if (pideNombre && (b.nombre || '').length < 2) return onbPaso('usuario', ERRORES.nombre);
+        if (!/^[a-z0-9._]{3,30}$/.test(b.usuario)) return onbPaso('usuario', ERRORES.usuario_invalido);
+        if (!b.venezuela) return onbPaso('usuario', 'Elige dónde vives.');
+        /* 3 dic 2026 (Stefany): el estado o el país de los mayores se pide aquí y no después del primer dibujo:
+           las marcas lo necesitan aunque la persona nunca suba. Los menores lo dan cuando su representante confirma. */
+        if (!menor && b.venezuela === 'Sí' && !b.estado) return onbPaso('usuario', ERRORES.estado);
+        if (!menor && b.venezuela === 'No' && !b.pais) return onbPaso('usuario', ERRORES.pais);
+        if (b.nombre) guardar('nombreLocal', b.nombre.split(' ')[0]);   // solo en este teléfono (para el menor, después del permiso)
+        onbPaso('tecnica');
+      });
+    });
+  }
+
+  if (paso === 'tecnica') return onbPintar(`
+    ${onbTop(4, true)}
+    ${onbHeroe()}
+    <h1 class="onb-q">¿Qué <span class="y">técnica</span> usas más?</h1>
+    <p class="onb-s">La marcamos sola cuando subas tu&nbsp;dibujo.</p>
+    <div class="onb-tec"><button type="button" data-t="Digital" aria-pressed="${b.tecnica === 'Digital'}"><img src="img/digi.webp" alt="" width="84" height="81">Digital</button><button type="button" data-t="Tradicional" aria-pressed="${b.tecnica === 'Tradicional'}"><img src="img/tradi.webp" alt="" width="80" height="81">Tradicional</button></div>
+    ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}`, root => {
+    root.querySelectorAll('[data-t]').forEach(x => x.addEventListener('click', () => {
+      b.tecnica = x.dataset.t;
+      root.querySelectorAll('[data-t]').forEach(y => { y.setAttribute('aria-pressed', String(y === x)); y.disabled = true; });
+      onbGuardar();
+    }));
+  });
+  return onbPaso('guia');
+}
+
+/* Guarda la cuenta con lo mínimo. El servidor ya acepta que falten el estado, el país y el cumpleaños. */
+async function onbGuardar() {
+  const b = E.borrador;
+  const r = await api('perfil_guardar', {
+    sesion: E.sesion, correo: E.correo, nombre: b.nombre || '', usuario: b.usuario,   // de un menor sin permiso el servidor no guarda el nombre
+    mayor: b.mayor, venezuela: b.venezuela, whatsapp: '', ofertas: 'No',
+    ...(b.mayor === 'Sí' && b.anio ? { anio: b.anio } : {}),
+    ...(b.mayor === 'Sí' && b.cumple ? { cumple: b.cumple } : {}),
+    ...(b.mayor === 'Sí' ? { estado: b.venezuela === 'Sí' ? b.estado || '' : '', pais: b.venezuela === 'No' ? b.pais || '' : '' } : {})
+  });
+  if (!r.ok) {
+    if (r.error === 'sesion') return cerrarSesion(true);
+    if (r.error === 'nombre') b.pedirNombre = true;   // menor cuyo usuario ya estaba autorizado: el servidor pide su nombre de pila
+    if (/^usuario|nombre/.test(r.error)) return onbPaso('usuario', textoError(r.error));
+    if (/^anio|edad/.test(r.error)) return onbPaso('edad', textoError(r.error));
+    return onbPaso('tecnica', textoError(r.error));
+  }
+  E.perfil = r.perfil; guardar('perfil', E.perfil);
+  /* La técnica elige también la guía de la app (Digi o Tradi) y queda marcada en «Subir». */
+  E.guia = b.tecnica === 'Tradicional' ? 'tradi' : 'digi'; guardar('guia', E.guia); guardar('tecnica', b.tecnica);
+  /* El personaje: los mayores lo guardan ya; el de un menor sin permiso queda solo en este teléfono
+     (antes del permiso solo se guarda el usuario y si vive en Venezuela) y sube solo cuando lo autorizan. */
+  E.pjTemporal = false;
+  pjGuardar(b.pj || onbPj());
+  E.borrador = {}; E.onbPaso = '';
+  if (E.perfil.mayor === 'No' && bloqueado()) return onbRepresentante();
+  onbMision();
+}
+
+/* «Tu primera misión»: el reto abierto con un solo botón, o la cuenta regresiva si el reto está en pausa. */
+async function onbMision(h) {
+  if (!h) {
+    onbPintar('<div class="cargando" role="status"><span class="spin" aria-hidden="true"></span>Buscando tu primera misión…</div>', null, 'onb-mision-cargando');
+    const t = await api('inicio', { sesion: E.sesion });
+    h = t.ok && t.hoy ? t.hoy : (await api('hoy', { sesion: E.sesion }));
+    if (!h || !h.ok) return ir('hoy');
+    E.hoy = h; guardar('hoy', h);
+  }
+  const votando = !!(h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto')) && !h.clubAnticipado;
+  const a = votando ? null : h.actual, p = h.proximo;
+  if (a) {
+    const cal = a.temporada === 'Calentamiento';
+    return onbPintar(`
+      ${onbHeroe('s')}
+      <h1 class="onb-q">Tu primera <span class="y">misión</span></h1>
+      <section class="onb-reto">
+        <span class="onb-pill">${cal ? 'Reto de calentamiento ' + esc(a.semana) : 'Semana ' + esc(a.semana)}</span>
+        <h2>${esc(a.tema || 'Reto de la semana')}</h2>
+        <span class="onb-reloj">${cuenta(a.cierre)}</span>
+        <button type="button" class="onb-b" id="subir">SUBIR MI DIBUJO</button>
+      </section>
+      <div class="onb-pista"><b>Empieza aquí:</b> la foto de tu dibujo</div>
+      <button type="button" class="onb-lk" id="luego">Subir después</button>`, () => {
+      on('#subir', 'click', () => ir('subir'));
+      on('#luego', 'click', onbDespues);
+    }, 'onb-mision');
+  }
+  return onbPintar(`
+    ${onbHeroe()}
+    <h1 class="onb-q">¡Ya casi sale <span class="y">el reto</span>!</h1>
+    ${p ? `<p class="onb-s">${esc(sinViuda(fecha(p.publica) + ' a las ' + hora(p.publica)))}</p><span class="onb-reloj claro">${cuenta(p.publica)}</span>` : '<p class="onb-s">El próximo reto sale el miércoles a las 8:00&nbsp;p.&nbsp;m.</p>'}
+    ${estadoAvisos() === 'pedir' ? `<button type="button" class="onb-b blanco" id="av">${ICO_ONB.campana} AVÍSAME</button>` : '<button type="button" class="onb-b" id="hoy">IR A HOY</button>'}
+    <button type="button" class="onb-lk" id="chispa">${ICO_ONB.chispa} Mientras, haz la Chispa</button>`, () => {
+    on('#av', 'click', async ev => {
+      ev.currentTarget.disabled = true;
+      const r = await activarAvisos();
+      aviso(r.ok ? '¡Listo! Te avisamos cuando salga.' : textoError(r.error));
+      ir('hoy');
+    });
+    on('#hoy', 'click', () => ir('hoy'));
+    on('#chispa', 'click', () => ir('chispa'));
+  }, 'onb-pausa');
+}
+/* «Subir después»: va a Hoy, donde el reto sigue esperando. Si no tiene avisos, los ofrece una vez. */
+async function onbDespues(ev) {
+  if (estadoAvisos() === 'pedir') {
+    ev.currentTarget.disabled = true;
+    const r = await activarAvisos();
+    if (r.ok) aviso('Listo: te avisamos antes de que cierre el reto.');
+  }
+  ir('hoy');
+}
+
+/* Menor sin permiso: el mensaje de WhatsApp lleva su @usuario, para que el representante lo escriba igual en el formulario. */
+function onbRepresentante() {
+  const u = (E.perfil && E.perfil.usuario) || '';
+  onbPintar(`
+    ${onbHeroe()}
+    <h1 class="onb-q">Falta tu <span class="y">representante</span></h1>
+    <p class="onb-s">Tu usuario va escrito en el&nbsp;mensaje.</p>
+    <div class="onb-usr">@${esc(u)}</div>
+    <a class="onb-b cian" id="mandar" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">${ICO_ONB.enviar} MANDÁRSELO</a>
+    <p class="onb-s">Elige el chat de tu mamá, papá o&nbsp;representante.</p>
+    <button type="button" class="onb-lk" id="seguir">Seguir a la app</button>`, () => {
+    on('#mandar', 'click', () => guardar('autEnviada', Date.now()));
+    on('#seguir', 'click', () => ir('hoy'));
+  }, 'onb-representante');
+}
+
+/* Menor recién autorizado: primero la buena noticia, después sus datos (nombre de pila, estado o país, cumpleaños). */
+function onbAutorizado() {
+  E.onbAutorizadoVisto = true;
+  onbPintar(`
+    ${onbHeroe('xl')}
+    <h1 class="onb-q">¡Ya te <span class="y">autorizaron</span>!</h1>
+    <p class="onb-s">Ya puedes subir tu dibujo.</p>
+    <button type="button" class="onb-b" id="ok">VAMOS AL RETO</button>`, () => {
+    on('#ok', 'click', () => ir('hoy'));
+  }, 'onb-autorizado');
+}
+
+/* Después del primer dibujo: los datos que antes se pedían al registrarse (estado o país, cumpleaños, WhatsApp). */
+function cajaCompletarDatos() {
+  const p = E.perfil;
+  if (!ONB || !p || p.mayor !== 'Sí' || !yaSubio() || leer('datosHechos')) return '';
+  /* 4 dic 2026 (Stefany): franja corta arriba del reto, como la de la autorización, y sin «Ahora no».
+     Se va cuando la persona guarda sus datos. El estado o país ya se pidió al registrarse. */
+  if (p.cumple) return '';   // el WhatsApp y las ofertas siguen en el mismo formulario, pero opcionales
+  return `<div class="caja crema tira"><span>Agrega tu cumpleaños para recibir sorpresas&nbsp;especiales</span>
+  <button type="button" class="btn chico tira-btn" id="datos">Agregar</button></div>`;
 }
 
 /* ---------- entrar con correo ---------- */
@@ -508,7 +802,6 @@ function vistaCorreo(estado) {
     <header class="barra">
       <button type="button" class="volver" id="v" aria-label="Volver">${ICO.volver}</button>
       <div style="flex:1"><h1>Entrar con tu correo</h1><span class="sub">${paso2 ? 'Revisa tu bandeja de entrada' : 'Te mandamos un código de 6 números'}</span></div>
-      ${caraBarra()}
     </header>
     <form class="cont" id="f" novalidate>
       ${paso2 ? `
@@ -662,7 +955,8 @@ function vistaEdad(error) {
           <span style="display:block;font-weight:600;margin-bottom:8px">Mándale este formulario. Hasta que lo llene y confirme el correo que le llega, puedes ver el reto y hacer la Chispa del día, pero todavía no subir dibujos ni agregar amigos.</span>
           <span style="display:block;font-weight:600;margin-bottom:8px">📬 El correo llega de retocreativofest@gmail.com. Si no lo ve, que revise spam y Promociones.</span>
           ${previo ? '<span style="display:block;font-weight:600;margin-bottom:8px">' + CANDADO + ' Por ahora solo guardamos tu usuario. Cuando tu representante confirme, te pedimos tu nombre, tu estado o país y tu cumpleaños.</span>' : ''}
-          <a class="btn turquesa chico" href="https://wa.me/?text=${msj}" target="_blank" rel="noopener">📲 MANDAR EL FORMULARIO POR WHATSAPP</a></div>` : ''}
+          <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
+          <a class="btn turquesa chico" href="https://wa.me/?text=${msj}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>` : ''}
       ${mayor ? `
         <label class="campo" for="tel">WhatsApp <span class="ayuda">(opcional)</span>
           <span class="tel">${vzla || !fuera ? '<span>+58</span>' : ''}<input id="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(vzla || !fuera ? tel : b.whatsapp || '')}" placeholder="${fuera ? '+1 555 123 4567' : '412 123 4567'}"></span>
@@ -718,6 +1012,7 @@ function vistaEdad(error) {
       if (E.completando) { E.completando = false; guardar('nombreLocal', null); }
       if (nuevo) { aviso('¡Listo! Bienvenid@ al #RetoMenteMilenial'); return ir('hoy'); }   // 11 nov 2026: directo al reto; personaje y avisos, después del primer dibujo
       aviso('Guardado ✓');
+      if (E.datosDesdeHoy) { E.datosDesdeHoy = false; guardar('datosHechos', true); return ir('hoy'); }   // 4 dic: la franja de Hoy no vuelve a salir
       ir('yo');
     });
   });
@@ -762,7 +1057,7 @@ function vistaListo() {
 }
 function avisosListo() {
   const est = estadoAvisos();
-  const caja = c => `<section class="listo-av"><strong>🔔 Avisos</strong>${c}</section>`;
+  const caja = c => `<section class="listo-av"><strong>${ICO_ONB.campana} Avisos</strong>${c}</section>`;
   if (est === 'activo') return caja('<span>✓ Activados. Te avisamos del reto nuevo, si tu racha está en riesgo y de tus amigos. Puedes elegir cuáles en&nbsp;«Yo».</span>');
   if (est === 'pedir') return caja('<span>Te avisamos cuando sale el reto, si tu racha está en riesgo y cuando un amigo te saluda. Nada de&nbsp;spam.</span><button type="button" class="btn turquesa chico" id="av-on">ACTIVAR AVISOS</button>');
   if (est === 'instalar') return caja('<span>En iPhone los avisos funcionan con la app instalada: botón <b>Compartir</b> → <b>«Agregar a inicio»</b>. Luego actívalos en&nbsp;«Yo».</span>');
@@ -798,6 +1093,9 @@ function pjGuardar(x) {
   if (E.perfil && E.perfil.usuario) E.pjs[pjUsuario(E.perfil.usuario)] = x;
   /* 13 nov 2026: si el servidor no lo recibe (sin conexión, o todavía no conoce los ojos y bocas nuevos), queda pendiente y se reintenta al abrir la app */
   guardar('pjPendiente', true);
+  /* 3 dic 2026: de un menor sin permiso solo se guarda el usuario y si vive en Venezuela. Su personaje queda en el teléfono
+     y sube solo cuando el representante confirma (pjRevisar lo reintenta). */
+  if (bloqueado()) return Promise.resolve({ ok: true, local: true });
   return extra('personaje_guardar', { p: x }).then(r => { if (r.ok) guardar('pjPendiente', null); return r; });
 }
 /* Pide los personajes que faltan (una vez por usuario) y vuelve a pintar la pantalla si llegan. */
@@ -829,6 +1127,7 @@ function pjRevisar() {
   }
   /* 8 nov 2026: quien armó su personaje cuando el servidor todavía no lo guardaba lo tenía SOLO en su teléfono
      (Mentecita): nadie más lo veía. Una vez por sesión se revisa y, si falta en el servidor, se sube. */
+  if (bloqueado()) return;   // 3 dic 2026: nada sube al servidor antes del permiso
   if (E.pj && !E.pjTemporal && !E.pjSync) {
     E.pjSync = true;
     extra('personajes', { usuarios: [yo] }).then(r => { if (r.ok && r.p && !r.p[yo] && E.pj) pjGuardar(E.pj); });
@@ -995,19 +1294,19 @@ const toqueNuevo = () => E.novedades && E.novedades.toques && E.novedades.toques
 function burbujaHoy(nom, a) {
   const pr = E.progreso, hola = '¡Hola' + (nom ? ', ' + nom : '') + '! ', tq = toqueNuevo();
   if (tq) return hola + `${ICO.mano} <b>${esc(tq.nombre)}</b> te ha saludado: «${esc((STICKERS[tq.sticker] || STICKERS[0])[1])}».${a ? ' El reto cierra en <b>' + cuantoFalta(a.cierre) + '</b>.' : ''}`;
-  if (yaSubio()) return hola + (pr && pr.racha > 1 ? `🔥 Tu racha va en <b>${pr.racha} semanas</b>. ¡Sigue así!` : '🎉 Ya subiste tu dibujo de esta semana.');
-  if (pr && pr.enRiesgo) return hola + `😱 Tu racha de <b>${pr.racha} ${pr.racha === 1 ? 'semana' : 'semanas'}</b> está en riesgo. El reto cierra en <b>${cuantoFalta(a.cierre)}</b>.`;
-  return hola + `👋 El reto cierra en <b>${cuantoFalta(a.cierre)}</b>.`;
+  if (yaSubio()) return hola + (pr && pr.racha > 1 ? `${ICO.fuego} Tu racha va en <b>${pr.racha} semanas</b>. ¡Sigue así!` : ICO.chispaDia + ' Ya subiste tu dibujo de esta semana.');
+  if (pr && pr.enRiesgo) return hola + `${ICO.fuego} Tu racha de <b>${pr.racha} ${pr.racha === 1 ? 'semana' : 'semanas'}</b> está en riesgo. El reto cierra en <b>${cuantoFalta(a.cierre)}</b>.`;
+  return hola + `${ICO.mano} El reto cierra en <b>${cuantoFalta(a.cierre)}</b>.`;
 }
 const semanaId = a => a.temporada + '|' + a.semana;
 /* Tarjeta de la Chispa del día debajo del reto (7 nov 2026): rejilla fija ícono · texto · botón, con los círculos debajo del texto.
    En pantallas angostas el botón baja a su propia fila: nunca se monta sobre los círculos. */
 function tarjetaChispa() {
   const hecha = chispaHechaHoy(), adv = adviento();
-  const titulo = adv ? '🎄 Adviento de Chispas · día ' + adv.dia : fiestaDe() ? fiestaDe().aviso : 'Chispa del día';
+  const titulo = adv ? 'Adviento de Chispas' : fiestaDe() ? fiestaDe().aviso : 'Chispa del día';
   return `<section class="chispa-card${hecha ? ' hecha' : ''}" aria-label="Chispa del día">
-    <span class="cc-ico">${ICO.chispa}</span>
-    <div class="cc-txt"><h3>${esc(sinViuda(titulo))}</h3><p>${hecha ? '¡Hecho! Vuelve mañana por&nbsp;otra.' : '¿Qué te tocará&nbsp;hoy?'}</p></div>
+    <span class="cc-ico">${adv ? ARBOL : ICO.chispa}</span>
+    <div class="cc-txt"><h3>${esc(sinViuda(titulo))}</h3><p>${adv ? 'Día ' + adv.dia + ' de ' + adv.total + ' · ' : ''}${hecha ? '¡Hecho! Vuelve mañana por&nbsp;otra.' : '¿Qué te tocará&nbsp;hoy?'}</p></div>
     ${adv ? '' : `<div class="cc-dias">${circulosChispa()}</div>`}
     <button type="button" class="btn ${hecha ? 'blanco' : 'turquesa'} chico cc-btn" data-ir="chispa">${hecha ? 'REPETIR' : '¡Hacerla!<small>3 min</small>'}</button>
   </section>`;
@@ -1030,21 +1329,29 @@ function calendarioAdviento(adv) {
   }).join('');
   const faltan = Math.max(0, adv.meta - adv.hechas.length);
   return `<ol class="adv-cal" aria-label="Adviento de Chispas">${dias}</ol>
-    <small class="sem-ch">${adv.marco ? '🎄 ¡Ganaste la insignia del Adviento! Tus chispas ahora salen con marco verde navideño.' : 'Llevas ' + adv.hechas.length + ' de ' + adv.total + ' · con ' + adv.meta + ' ganas la insignia del Adviento y el marco verde' + (faltan ? ' (te faltan ' + faltan + ')' : '')}</small>`;
+    <small class="sem-ch">${adv.marco ? ARBOL + ' ¡Ganaste la insignia del Adviento! Tus chispas ahora salen con marco verde navideño.' : 'Llevas ' + adv.hechas.length + ' de ' + adv.total + ' · con ' + adv.meta + ' ganas la insignia del Adviento y el marco verde' + (faltan ? ' (te faltan ' + faltan + ')' : '')}</small>`;
 }
 /* Menores de 18 sin autorización confirmada (LOPNNA): ven el reto y la Chispa, pero no publican ni tienen amigos. */
 const bloqueado = () => !!(E.perfil && E.perfil.bloqueado);
-const MSJ_AUTORIZACION = () => encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización. Es este formulario: ' + CONFIG.autorizacion + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
+/* 3 dic 2026: el enlace lleva el usuario de la app ya escrito (las mamás escribían el de Instagram o el nombre y la app no lo reconocía). */
+const urlAutorizacion = () => { const u = pjUsuario(E.perfil && E.perfil.usuario); return u && CONFIG.autorizacionUsuario ? CONFIG.autorizacion + '?usp=pp_url&' + CONFIG.autorizacionUsuario + '=' + encodeURIComponent(u) : CONFIG.autorizacion; };
+const MSJ_AUTORIZACION = () => encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización.' + (E.perfil && E.perfil.usuario ? ' Mi usuario en el reto es @' + pjUsuario(E.perfil.usuario) + ' (ya viene escrito en el formulario: déjalo igual).' : '') + ' Es este formulario: ' + urlAutorizacion() + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
 const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CANDADO} Falta la autorización de tu representante</strong>
   <div data-aut-estado></div>
   <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante llene el formulario y confirme el correo que le llega, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
-  <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDARLE EL FORMULARIO POR WHATSAPP</a></div>`;
+  <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
+  <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
+/* 1 dic 2026 (pedido de Stefany): en Hoy, versión corta (2 líneas + botón), debajo del saludo de Tradi/Digi. El estado va oculto, pero sigue consultándose
+   para desbloquear la cuenta sola cuando el representante confirme. La versión completa queda en Amigos. */
+const cajaAutorizacionCorta = () => `<div class="caja crema tira">${CANDADO}<span>Para subir dibujos, envía este permiso a tu&nbsp;representante</span>
+  <div data-aut-estado style="display:none"></div>
+  <a class="btn chico tira-btn" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">Enviar</a></div>`;
 const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === semanaId(E.hoy.actual) && E.semana.subido);
 
 function dibujarHoy(h, error) {
   const nom = esc(nombreCorto());
   const votando = !!(h && h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto'));
-  let cuerpo;
+  let cuerpo, avBtn = '';
   if (!h) {
     cuerpo = error
       ? `<div class="error" role="alert">${esc(error)}</div><button type="button" class="btn blanco" id="re">Intentar otra vez</button>`
@@ -1053,7 +1360,7 @@ function dibujarHoy(h, error) {
     // Lunes 9:00 p. m. a martes 9:00 p. m.: la votación ocupa el lugar del reto (que ya cerró).
     cuerpo = `
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · las fechas son de ejemplo</div>' : ''}
-      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">${burbujaVoto(nom, h.votacion)}</div></div>
+      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">${burbujaVoto(nom, h.votacion)}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}`;
   } else if (h.actual) {
     const a = h.actual, total = h.total || 1, cal = a.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman)
@@ -1062,7 +1369,7 @@ function dibujarHoy(h, error) {
     cuerpo = `
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · las fechas son de ejemplo</div>' : ''}
       <div class="progreso"><div class="t">${cal ? `<span>Calentamiento · reto ${a.semana} de ${total}</span><span>No suma puntos</span>` : `<span>${esc(a.temporada)} · semana ${a.semana} de ${total - 1}</span><span>Premiación: ${premio}</span>`}</div><div class="b"><i style="width:${pct}%"></i></div></div>
-      <div class="saludo">${toqueNuevo() ? imgToque(toqueNuevo(), 112) : `<img src="${imgGuia(E.guia)}" alt="${E.guia === 'tradi' ? 'Tradi' : 'Digi'} dibujando" width="112" height="108">`}<div class="burbuja">${burbujaHoy(nom, a)}</div></div>
+      <div class="saludo">${toqueNuevo() ? imgToque(toqueNuevo(), 112) : `<img src="${imgGuia(E.guia)}" alt="${E.guia === 'tradi' ? 'Tradi' : 'Digi'} dibujando" width="112" height="108">`}<div class="burbuja">${burbujaHoy(nom, a)}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}
       <section class="reto${marcaReto(a) && marcaReto(a).logo ? ' con-logo' : ''}" aria-labelledby="reto-h">
         <span class="pill">${cal ? 'Reto de calentamiento ' + a.semana : 'Reto de la semana ' + a.semana}</span>${h.clubAnticipado ? '<span class="pill-club">★ Estrella del reto: lo ves 24 h antes</span>' : ''}
@@ -1073,12 +1380,12 @@ function dibujarHoy(h, error) {
         <div class="tiempo"><span id="cd">${cuenta(a.cierre)}</span><span>Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}</span></div>
         ${yaSubio()
           ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || CONFIG.padlet)}`
-          : bloqueado() ? cajaAutorizacion() : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
+          : bloqueado() ? '<p class="nota">' + CANDADO + ' Para subir tu dibujo falta la autorización de tu representante (arriba).</p>' : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
         ${!yaSubio() && E.progreso && E.progreso.enRiesgo ? (E.club && E.club.cumple && E.club.cumple.disponible
           ? `<button type="button" class="btn blanco chico" id="proteger">🎂 Usar tu protector de cumpleaños (vence el ${fechaCorta(E.club.cumple.hasta)})</button>`
           : E.club && E.club.activo
           ? (E.club.protectores > 0 ? `<button type="button" class="btn blanco chico" id="proteger">🛡️ Usar un protector de racha (te quedan ${E.club.protectores})</button>` : '<p class="nota">Ya usaste tus 2 protectores de este mes.</p>')
-          : PLAY ? '' : '<button type="button" class="enlace" data-ir="club" style="font-size:13px">🛡️ Siendo Estrella del reto tienes 2 protectores al mes para que tu racha no se&nbsp;apague</button>') : ''}
+          : PLAY || !esMayor() ? '' : '<button type="button" class="enlace" data-ir="club" style="font-size:13px">🛡️ Siendo Estrella del reto tienes 2 protectores al mes para que tu racha no se&nbsp;apague</button>') : ''}
       </section>
       ${franjaAliados()}`;
   } else {
@@ -1087,29 +1394,32 @@ function dibujarHoy(h, error) {
     /* 20 nov 2026: si lo próximo es el calentamiento, en vez del reto «Próximamente» sale arriba la cuenta regresiva
        al calentamiento (pedido de Diego). Las fechas salen de la pestaña «Retos» (filas del calentamiento). */
     const calProx = !!(p && p.temporada === 'Calentamiento');
+    /* 1 dic 2026 (pedido de Stefany): junto a la cuenta regresiva, un botón corto «Avísame cuando salga» que activa los avisos.
+       Si sale aquí, no sale la tarjeta grande de avisos más abajo. */
+    avBtn = p && estadoAvisos() === 'pedir' ? '<button type="button" class="btn amarillo chico" id="av-on" style="width:auto;min-height:0;padding:5px 9px;font-size:12px;white-space:nowrap">Avísame cuando salga</button>' : '';
     const club = p && p.club ? `<p class="nota izq">★ Quienes son Estrella del reto lo reciben el ${fecha(p.club)} a las ${hora(p.club)}</p>` : '';
     const espera = calProx ? `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">${ICO.termometro}Reto de calentamiento ${esc(p.semana)}</span>
         <h2 id="reto-h">Cuenta regresiva al calentamiento</h2>
         <p>El primer reto sale el <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b> y no suma puntos: es para estrenar la app y calentar la&nbsp;mano.</p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el calentamiento</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el calentamiento</span>'}</div>
         ${club}
       </section>` : `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">Reto de la semana${p ? ' · ' + esc(p.temporada) : ''}</span>
         <h2 id="reto-h">Próximamente</h2>
         ${p ? `<p>Disponible a partir del <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b></p>
-        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span><span>para el próximo reto</span></div>
+        <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el próximo reto</span>'}</div>
         ${club}` : '<p>Pronto anunciamos la fecha de la próxima temporada.</p>'}
         <a class="enlace" href="${CONFIG.padlet}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:13px">Mientras tanto, mira los dibujos de la comunidad en el Padlet ↗</a>
       </section>`;
     cuerpo = `
-      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">¡Hola${nom ? ', ' + nom : ''}! ✨ ${calProx && !hecha ? '¡Falta poco para el <b>calentamiento</b>! Mientras, practica con ' + (adv ? 'el <b>Adviento de Chispas</b> 🎄' : 'la <b>Chispa del día</b>') + '.' : hecha ? '¡Ya hiciste la chispa de hoy! Mañana sale otra.' : (adv ? 'Mientras llega el reto, calienta la mano con el <b>Adviento de Chispas</b> 🎄' : 'Mientras llega el reto, calienta la mano con la <b>Chispa del día</b>.')}</div></div>
+      <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">¡Hola${nom ? ', ' + nom : ''}! ${ICO.chispaDia} ${calProx && !hecha ? '¡Falta poco para el <b>calentamiento</b>! Mientras, practica con ' + (adv ? 'el <b>Adviento de Chispas</b> ' + ARBOL : 'la <b>Chispa del día</b>') + '.' : hecha ? '¡Ya hiciste la chispa de hoy! Mañana sale otra.' : (adv ? 'Mientras llega el reto, calienta la mano con el <b>Adviento de Chispas</b> ' + ARBOL : 'Mientras llega el reto, calienta la mano con la <b>Chispa del día</b>.')}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}
       ${calProx ? espera : ''}
       <section class="reto chispa-hero${adv ? ' adviento' : ''}" aria-labelledby="chispa-h">
-        <span class="pill">${adv ? '🎄 Adviento de Chispas' : ICO.chispaDia + 'Chispa del día'}</span>
+        <span class="pill">${adv ? ARBOL + 'Adviento de Chispas' : ICO.chispaDia + 'Chispa del día'}</span>
         <h2 id="chispa-h">${hecha ? '¡Hecho!' : adv ? 'Día ' + adv.dia + ' de ' + adv.total : fiestaDe() ? esc(fiestaDe().aviso) : 'Un mini reto de 3 minutos'}</h2>
         <p>${hecha ? 'Vuelve mañana por otra. Si quieres, puedes repetir la de&nbsp;hoy.' : adv ? 'Cada día hasta el ' + adv.total + ' de diciembre, un mini dibujo navideño de 3 minutos. Toca el botón y descubre el de hoy.' : 'Toca el botón y descubre qué te toca dibujar hoy. No suma puntos ni racha: es para practicar y divertirte.'}</p>
         ${adv ? calendarioAdviento(adv) : circulosChispa()}
@@ -1123,12 +1433,21 @@ function dibujarHoy(h, error) {
   const solHtml = nSol ? `<div class="caja crema sol-rec"><span>👋 Tienes <b>${nSol} ${nSol === 1 ? 'solicitud' : 'solicitudes'} de amistad</b> sin responder.</span><button type="button" class="btn blanco chico mini" data-ir="amigos">VER</button></div>` : '';
   /* 12 nov 2026: «Mi recorrido creativo» también en Hoy cuando se abre (pedido de Stefany). */
   const recHtml = E.recorrido && E.recorrido.abierto && !recorridoVisto() ? recorridoHtml().replace('id="rc-abrir"', 'id="rc-hoy"') : '';
-  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${solHtml}${recHtml}${cuerpo}
+  /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
+     (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
+     (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
+  const autHtml = bloqueado() ? cajaAutorizacionCorta() : cajaCompletarDatos();
+  const avHtml = avBtn ? '' : invitacionAvisos();
+  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml + avHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml + avHtml)}
       ${chispaAbajo ? tarjetaChispa() : ''}
     </main>`, root => {
     on('#re', 'click', vistaHoy);
     on('#rc-hoy', 'click', abrirMiRecorrido);
     on('#subir', 'click', () => ir('subir'));
+    activarAvisosEn(root, vistaHoy);
+    on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
+    on('#av-ios', 'click', () => aviso('En iPhone, primero instala la app: toca Compartir y luego «Agregar a inicio». Después actívalos en Yo.', 7000));
+    on('#datos', 'click', () => { E.borrador = { nombre: E.perfil.nombre, usuario: E.perfil.usuario }; E.datosDesdeHoy = true; vistaEdad(); });
     on('#proteger', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await api('protector', { sesion: E.sesion });
@@ -1349,7 +1668,18 @@ function vistaSubir(error) {
   const h = E.hoy, a = h && h.actual;
   if (!a) return ir('hoy');
   const S = E.subida, p = E.perfil || {};
-  if (S.id !== semanaId(a)) { Object.keys(S).forEach(k => delete S[k]); S.id = semanaId(a); S.tecnica = E.guia === 'tradi' ? 'Tradicional' : ''; }
+  if (S.id !== semanaId(a)) { Object.keys(S).forEach(k => delete S[k]); S.id = semanaId(a); S.tecnica = leer('tecnica') || (E.guia === 'tradi' ? 'Tradicional' : ''); }
+  /* 3 dic 2026: borrador guardado en el teléfono (técnica, descripción y casilla) por si el teléfono cierra la app
+     mientras se elige la foto. La foto no se puede recuperar: se pide elegirla otra vez. */
+  const B = leer('subidaBorrador');
+  if (B && B.id === S.id && !S.vista && !S.restaurado) {
+    if (B.tecnica) S.tecnica = B.tecnica;
+    if (B.descripcion && !S.descripcion) S.descripcion = B.descripcion;
+    if (B.propio) S.propio = true;
+    if (B.eligiendo && !error) { guardar('subidaBorrador', Object.assign(B, { eligiendo: false })); error = 'Tu teléfono cerró la app mientras elegías la foto. Lo que escribiste quedó guardado: toca el recuadro y elige la foto otra vez.'; }
+  }
+  S.restaurado = true;   // solo se mira al primer dibujo de la pantalla después de abrir la app
+  const guardarBorrador = eligiendo => guardar('subidaBorrador', { id: S.id, tecnica: S.tecnica || '', descripcion: S.descripcion || '', propio: !!S.propio, eligiendo: !!eligiendo });
   const titulo = (p.nombre || '').split(' ')[0] + ' · @' + (p.usuario || '');
   cargarBanner(a);
   pintar(`
@@ -1381,14 +1711,17 @@ function vistaSubir(error) {
       <span class="nota">Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}. Una participación por semana.</span>
     </form>`, root => {
     const des = root.querySelector('#des'), pro = root.querySelector('#pro'), cnt = root.querySelector('#cnt');
-    const leerCampos = () => { S.descripcion = des.value; S.propio = pro.checked; };
-    des.addEventListener('input', () => { cnt.textContent = des.value.length + ' / 500'; });
+    const leerCampos = () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(false); };
+    des.addEventListener('input', () => { cnt.textContent = des.value.length + ' / 500'; S.descripcion = des.value; guardarBorrador(false); });
+    pro.addEventListener('change', () => { S.propio = pro.checked; guardarBorrador(false); });
+    root.querySelector('#archivo').addEventListener('click', () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(true); });
     on('#v', 'click', () => { leerCampos(); ir('hoy'); });
     on('#cambiar', 'click', () => root.querySelector('#archivo').click());
-    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { leerCampos(); S.tecnica = b.dataset.t; vistaSubir(); }));
+    root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { leerCampos(); S.tecnica = b.dataset.t; guardarBorrador(false); vistaSubir(); }));
     on('#archivo', 'change', async ev => {
       leerCampos();
       const f = ev.target.files && ev.target.files[0];
+      guardarBorrador(false);
       if (!f) return;
       const caja = root.querySelector('.foto'); caja.innerHTML = '<span class="spin" aria-hidden="true"></span><b>Preparando la foto…</b>';
       try { const c = await comprimir(f); S.base64 = c.base64; S.vista = c.vista; vistaSubir(); }
@@ -1414,6 +1747,7 @@ function vistaSubir(error) {
       const ban = bannerListo(a), finBanner = ban ? mostrarBanner(ban) : mostrarCarga();
       const r = await api('subir', { sesion: E.sesion, imagen: S.base64, tecnica: S.tecnica, descripcion: S.descripcion.trim(), propio: true });
       const alClub = await finBanner(r.ok);
+      if (r.ok || r.error === 'ya_subiste') guardar('subidaBorrador', null);
       if (alClub === true && r.ok) { E.semana = { id: semanaId(a), subido: true, padlet: r.padlet || '' }; guardar('semana', E.semana); if (S.vista) URL.revokeObjectURL(S.vista); Object.keys(S).forEach(k => delete S[k]); return ir('club'); }
       if (r.ok || r.error === 'ya_subiste') {
         E.semana = { id: semanaId(a), subido: true, padlet: r.padlet || '' }; guardar('semana', E.semana);
@@ -1712,13 +2046,16 @@ const PERKS = [
   ['Personaje exclusivo', 'Formas, ojos, cabellos y accesorios que solo tienen quienes son Estrella del reto'], ['Tu estrella en el ranking', 'Junto a tu nombre: crece con los meses que sumas'],
   ['Discord privado', 'Comunidad y opiniones de otros artistas', 'ancho']
 ];
+/* 3 dic 2026: los menores nunca reciben ofertas (regla 4): sin precios ni pagos, igual que en Google Play. */
+function esMayor() { return !!(E.perfil && E.perfil.mayor === 'Sí'); }
 function vistaClub(error, escribiendo) {
   const c = E.club || {};
+  const menor = !PLAY && !esMayor();
   const pago = encodeURIComponent('Hola. Quiero unirme a Estrella del reto (#RetoMenteMilenial) pagando con Pago Móvil, Binance o Zinli.');
   pintar(`
     <header class="barra club-barra">
       <button type="button" class="volver" id="v" aria-label="Volver">${ICO.volver}</button>
-      <div style="flex:1"><h1>Estrella del reto</h1><span class="sub">${PLAY ? 'Para quienes son Estrella del reto' : 'Apoya el reto y desbloquea más · 3 $ al mes'}</span></div>
+      <div style="flex:1"><h1>Estrella del reto</h1><span class="sub">${PLAY || menor ? 'Para quienes son Estrella del reto' : 'Apoya el reto y desbloquea más · 3 $ al mes'}</span></div>
     </header>
     <main class="cont">
       <div class="estrellas" aria-label="Tu estrella crece con tus meses como Estrella del reto">
@@ -1728,7 +2065,7 @@ function vistaClub(error, escribiendo) {
       </div>
       ${c.activo ? `<div class="club-yo"><img src="img/estrella-${c.estrella}.webp" alt="" width="54" height="54"><div><b>✓ Estrella del reto activa hasta el ${fechaCorta(c.hasta)}</b><span>Llevas ${c.meses} ${c.meses === 1 ? 'mes' : 'meses'} · ${c.protectores} protectores este mes</span></div></div>` : ''}
       <ul class="perks">${PERKS.map((p, i) => `<li class="perk p${i} ${p[2] || ''}">${p[2] === 'pronto' ? '<span class="pronto-tag">PRÓXIMAMENTE</span>' : ''}<strong>${esc(p[0])}</strong><span>${esc(p[1])}</span></li>`).join('')}</ul>
-      ${c.activo ? (c.patreon ? '<span class="nota">✓ Vinculado con Patreon. Se revisa solo cada día.</span>' : '') : PLAY ? `
+      ${c.activo ? (c.patreon ? '<span class="nota">✓ Vinculado con Patreon. Se revisa solo cada día.</span>' : '') : menor ? '<span class="nota" style="text-align:center">Estrella del reto es para personas mayores de 18&nbsp;años.</span>' : PLAY ? `
         <span class="nota">¿Ya eres Estrella del reto? Vincula tu cuenta para activar tus ventajas en la app.</span>
         <button type="button" class="btn turquesa chico" id="vincular">${c.patreon ? 'Vincular otra cuenta de Patreon' : 'Ya soy miembro: vincular mi Patreon'}</button>
         ${c.patreon ? '<button type="button" class="enlace" id="revisar">Revisar mi membresía</button>' : ''}` : `
@@ -1832,18 +2169,28 @@ async function refrescarAvisos() {   // una vez por semana: el token del teléfo
     if (r.ok) guardar('avisos', { token, tipos: r.tipos, fecha: Date.now() });
   } catch (e) {}
 }
+/* 1 dic 2026: invitación en Hoy a quien no tiene avisos. «Ahora no» la esconde 3 días. */
+function invitacionAvisos() {
+  const est = estadoAvisos(), no = Number(leer('avisosNo') || 0);
+  if ((est !== 'pedir' && est !== 'instalar') || Date.now() - no < 3 * 864e5) return '';
+  /* 4 dic 2026 (pedido de Stefany): tira corta arriba del reto, igual que la del cumpleaños y la del permiso. La X la esconde 3 días. */
+  const x = '<button type="button" class="tira-x" id="av-no" aria-label="Ahora no">×</button>';
+  /* En iPhone sin instalar el botón no puede pedir permiso: explica cómo instalar (mismo texto corto, pedido de Stefany). */
+  if (est === 'instalar') return `<div class="caja crema tira">${ICO_ONB.campana}<span>Te avisamos cuando sale el&nbsp;reto</span><button type="button" class="btn chico tira-btn" id="av-ios">Activar</button>${x}</div>`;
+  return `<div class="caja crema tira">${ICO_ONB.campana}<span>Te avisamos cuando sale el&nbsp;reto</span><button type="button" class="btn chico tira-btn" id="av-on">Activar</button>${x}</div>`;
+}
 /* Bloque de avisos para Yo (completo) y para la Celebración (solo invitación). */
 function avisosHtml(enCelebracion) {
   const est = estadoAvisos(), A = leer('avisos') || {};
   if (enCelebracion) {
-    if (est === 'pedir') return `<div class="caja crema avisos-inv" style="text-align:left"><strong class="t">🔔 ¿Te avisamos del próximo reto?</strong>También si tu racha está en riesgo o un amigo te saluda. Nada de spam.<button type="button" class="btn turquesa chico" id="av-on" style="margin-top:8px;width:100%">ACTIVAR AVISOS</button></div>`;
-    if (est === 'instalar') return '<div class="caja crema" style="text-align:left">🔔 En iPhone, para recibir el aviso del próximo reto, instala la app: botón <b>Compartir</b> → <b>«Agregar a inicio»</b>. Luego actívalos en <b>Yo</b>.</div>';
+    if (est === 'pedir') return `<div class="caja crema avisos-inv" style="text-align:left"><strong class="t">${ICO_ONB.campana} ¿Te avisamos del próximo reto?</strong>También si tu racha está en riesgo o un amigo te saluda. Nada de spam.<button type="button" class="btn turquesa chico" id="av-on" style="margin-top:8px;width:100%">ACTIVAR AVISOS</button></div>`;
+    if (est === 'instalar') return '<div class="caja crema" style="text-align:left">' + ICO_ONB.campana + ' En iPhone, para recibir el aviso del próximo reto, instala la app: botón <b>Compartir</b> → <b>«Agregar a inicio»</b>. Luego actívalos en <b>Yo</b>.</div>';
     return '';
   }
   const cuerpo = {
     activo: `<div class="lista avisos-op">${TIPOS_AVISO.map(([id, t, d]) => `<label><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-aviso="${id}" ${(A.tipos || []).indexOf(id) >= 0 ? 'checked' : ''}></label>`).join('')}</div>
       <button type="button" class="enlace" id="av-off" style="font-size:13px">Desactivar avisos en este teléfono</button>`,
-    pedir: '<button type="button" class="btn turquesa chico" id="av-on">🔔 Activar avisos</button>',
+    pedir: '<button type="button" class="btn turquesa chico" id="av-on">' + ICO_ONB.campana + ' Activar avisos</button>',
     instalar: '<div class="caja crema">En iPhone los avisos solo funcionan con la app instalada. Toca <b>«Instalar la app en mi teléfono»</b> y luego ábrela desde el ícono.</div>',
     bloqueado: `<div class="caja crema">${esc(ERRORES.avisos_bloqueados)}</div>`,
     no: `<p class="nota izq" style="margin:0">${esc(ERRORES.avisos_no)}</p>`
@@ -1855,7 +2202,7 @@ function activarAvisosEn(root, despues) {
   if (b) b.addEventListener('click', async () => {
     b.disabled = true; b.textContent = 'Activando…';
     const r = await activarAvisos();
-    if (r.ok) aviso('🔔 ¡Listo! Te avisaremos.'); else aviso(textoError(r.error));
+    if (r.ok) aviso('¡Listo! Te avisaremos.'); else aviso(textoError(r.error));
     despues();
   });
   const off = root.querySelector('#av-off');
@@ -1929,8 +2276,8 @@ function vistaYo() {
       </div>
       ${E.club && E.club.activo
         ? `<div class="club-yo"><img src="img/estrella-${E.club.estrella}.webp" alt="" width="54" height="54"><div><b>Estrella del reto activa</b><span>Hasta el ${fechaCorta(E.club.hasta)} · llevas ${E.club.meses} ${E.club.meses === 1 ? 'mes' : 'meses'}${E.club.protectores ? ' · ' + E.club.protectores + ' protectores' : ''}</span></div></div>`
-        : `<button type="button" class="btn blanco chico" data-ir="club">${PLAY ? '★ Estrella del reto: vincular mi cuenta' : '★ Conocer Estrella del reto'}</button>`}
-      ${navidadGanada() ? '<div class="club-yo adv-ins"><span class="adv-ins-ico" aria-hidden="true">🎄</span><div><b>Insignia del Adviento de Chispas</b><span>Hiciste ' + ADV_META + ' chispas navideñas o más · tus chispas salen con marco verde</span></div></div>' : ''}
+        : `<button type="button" class="btn blanco chico" data-ir="club">${PLAY ? '★ Estrella del reto: vincular mi cuenta' : esMayor() ? '★ Conocer Estrella del reto' : '★ Estrella del reto'}</button>`}
+      ${navidadGanada() ? '<div class="club-yo adv-ins"><span class="adv-ins-ico" aria-hidden="true">' + ARBOL + '</span><div><b>Insignia del Adviento de Chispas</b><span>Hiciste ' + ADV_META + ' chispas navideñas o más · tus chispas salen con marco verde</span></div></div>' : ''}
       ${E.club && E.club.cumple && E.club.cumple.disponible ? `<div class="caja crema"><strong class="t">🎂 Tu regalo de cumpleaños</strong>Tienes un protector de racha hasta el ${fechaCorta(E.club.cumple.hasta)}. Úsalo en «Hoy» si tu racha está en riesgo.</div>` : ''}
       ${avisosHtml()}
       ${instalada ? '' : `<button type="button" class="btn amarillo chico" id="instalar">📲 Instalar la app en mi teléfono</button>`}
@@ -1993,7 +2340,7 @@ function vistaYo() {
 async function cerrarSesion(vencida) {
   const s = E.sesion;
   E.sesion = E.correo = E.perfil = E.hoy = E.semana = E.progreso = E.ranking = E.amigos = E.novedades = E.club = E.recorrido = null; E.recorridoPedido = false; E.borrador = {}; E.subida = {};
-  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente'].forEach(k => guardar(k, null)); E.pj = null; E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
+  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosHechos', 'nombreLocal'].forEach(k => guardar(k, null)); E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
   const A = leer('avisos');
   if (A && A.token) { if (s && vencida !== true) api('avisos', { sesion: s, token: A.token, quitar: true }); desactivarAvisos(true); }
   if (s && vencida !== true) api('salir', { sesion: s });
@@ -2058,8 +2405,13 @@ let estaEn = '';
 function ir(donde) {
   if (E.recargar && (donde === 'hoy' || donde === 'yo')) { E.recargar = false; location.reload(); return; }
   if (!E.sesion) return vistaBienvenida();
-  if (!E.perfil || !E.perfil.completo) { E.borrador = { nombre: (E.perfil || {}).nombre || '', usuario: (E.perfil || {}).usuario || '' }; return vistaPerfil(); }
+  if (!E.perfil || !E.perfil.completo) {
+    if (ONB && E.onbPaso && E.borrador && E.borrador.usuario !== undefined) return onbPaso(E.onbPaso);
+    E.borrador = { nombre: (E.perfil || {}).nombre || (ONB && (E.perfil || {}).sugerido) || '', usuario: (E.perfil || {}).usuario || '' };
+    return ONB ? onbPaso('guia') : vistaPerfil();
+  }
   if (E.perfil.mayor === 'No' && E.perfil.bloqueado === false && !E.perfil.nombre && !E.completando) {   // menor con permiso nuevo: completa sus datos
+    if (ONB && !E.onbAutorizadoVisto) return onbAutorizado();   // 3 dic 2026: primero «¡Ya te autorizaron!»
     E.completando = true; E.borrador = { nombre: leer('nombreLocal') || '', usuario: E.perfil.usuario || '', mayor: 'No', venezuela: E.perfil.venezuela };
     return vistaPerfil();
   }
@@ -2069,7 +2421,7 @@ function ir(donde) {
   if (donde === 'subir' && bloqueado()) { aviso(ERRORES.autorizacion); estaEn = 'hoy'; donde = 'hoy'; }
   if (donde === 'subir' && !(E.hoy && E.hoy.actual && !yaSubio())) { if (yaSubio()) aviso(ERRORES.ya_subiste); estaEn = 'hoy'; donde = 'hoy'; }
   /* 8 nov 2026: la sección queda en la dirección (#ranking, #amigos…) para que al recargar no vuelva a Hoy. */
-  if (RUTAS.indexOf(donde) >= 0) { try { history.replaceState(null, '', location.pathname + location.search + (donde === 'hoy' ? '' : '#' + donde)); } catch (x) {} }
+  if (RUTAS.indexOf(donde) >= 0 || donde === 'subir') { try { history.replaceState(null, '', location.pathname + location.search + (donde === 'hoy' ? '' : '#' + donde)); } catch (x) {} }
   mostrar(donde);
   setTimeout(() => tutorial(donde), 700);
   if (donde === 'hoy' && leer('invitacion')) setTimeout(ventanaInvitacion, 1400);   // la primera vez en cada sección, el guía la explica
@@ -2113,7 +2465,9 @@ async function iniciar() {
   if (pedido || params.has('amigo')) history.replaceState(null, '', location.pathname);
   if (!E.sesion) return vistaBienvenida();
   const enHash = location.hash.slice(1);
-  ir(RUTAS.indexOf(pedido) >= 0 ? pedido : RUTAS.indexOf(enHash) >= 0 ? enHash : 'hoy');
+  /* 3 dic 2026: «subir» también se recuerda: en Android el teléfono a veces cierra la app mientras eliges la foto en la galería
+     y, al volver, la app arrancaba en Hoy. Ahora vuelve a «Subir mi dibujo» con lo que habías escrito. */
+  ir(RUTAS.indexOf(pedido) >= 0 ? pedido : RUTAS.indexOf(enHash) >= 0 || enHash === 'subir' ? enHash : 'hoy');
   refrescarAvisos();
   const r = await api('perfil', { sesion: E.sesion });   // refresca los datos guardados en el teléfono
   if (r.ok) {

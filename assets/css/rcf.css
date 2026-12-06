@@ -814,3 +814,38 @@ html,body{overflow-x:clip}
 .band-yellow .wrap{justify-content:center;text-align:center}
 .req>div>h2,.req>div>.h-sec,.patro h2,#patrocinantes h2,.sec h2{text-align:center}
 @media (max-width:640px){.page-hero .counter{flex-wrap:wrap}.page-hero .counter .bar{flex-basis:100%}}
+/* ---------- premiaciones como menú desplegable (6 dic 2026): Temporada › Edición › Categorías ---------- */
+.ptemps{padding-top:32px;padding-bottom:16px}
+.ptemps-ayuda{text-align:center;color:var(--muted);margin:0 auto 24px;max-width:640px;text-wrap:balance;line-height:1.4}
+.ptemp{max-width:1200px;margin:0 auto 24px;border:3px solid var(--ink);border-radius:12px;box-shadow:6px 6px 0 var(--ink);background:var(--paper);overflow:hidden}
+.ptemp>summary,.pedd>summary{list-style:none;cursor:pointer;display:grid;justify-items:center;gap:4px;text-align:center;position:relative}
+.ptemp>summary::-webkit-details-marker,.pedd>summary::-webkit-details-marker{display:none}
+.ptemp>summary{padding:20px 56px;background:var(--ink);color:var(--white)}
+.ptemp-t{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.2;color:var(--yellow)}
+.ptemp-s{font-size:15px;line-height:1.4}
+.ptemp>summary::after,.pedd>summary::after{content:"";position:absolute;right:24px;top:50%;width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.ptemp[open]>summary::after,.pedd[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.ptemp>summary:focus-visible,.pedd>summary:focus-visible{outline:3px solid var(--pink);outline-offset:-6px}
+.ptemp-body{display:grid;gap:16px;padding:16px}
+.pedd{border:3px solid var(--ink);border-radius:12px;background:var(--white);box-shadow:4px 4px 0 var(--purple);overflow:hidden}
+.pedd>summary{padding:16px 48px;color:var(--ink)}
+.pedd[open]>summary{background:var(--soft);border-bottom:3px solid var(--ink)}
+.pedd-t{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,24px);line-height:1.2;color:var(--violet)}
+.pedd-s{font-size:14px;line-height:1.4;color:var(--muted);text-wrap:balance}
+.pedd-body{padding:24px 16px}
+.pedd-body .pgrid2{margin-top:0}
+.pedd-body .pbig{text-align:center;margin:0 0 8px}
+.pedd-lead{max-width:760px;margin:0 auto 24px;text-align:center;color:var(--muted);line-height:1.4}
+.pedd-body .pdet{margin-top:24px}
+.pedd-body .pronto{margin-top:24px}
+@media (min-width:700px){.ptemp-body{padding:24px}.pedd-body{padding:24px}}
+@media (max-width:480px){.ptemp>summary{padding:16px 44px}.pedd>summary{padding:16px 40px}.ptemp>summary::after,.pedd>summary::after{right:16px}}
+
+/* Inicio: la sección Estrella del reto es la misma de «La app» (6 dic 2026) */
+#estrella .club-head{justify-items:center;text-align:center;margin-inline:auto}
+#estrella .estr-h{text-align:center}
+#estrella .ctas{justify-content:center}
+#estrella .club-pasos{max-width:560px;margin-inline:auto}
+#estrella .perks li{text-align:center}
+#estrella .perks span,#estrella .lead{text-wrap:pretty}
+.pedd,.ptemp{scroll-margin-top:96px}
