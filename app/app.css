@@ -735,6 +735,9 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .onb-b[disabled]{opacity:.6}
 .onb-lk{background:none;border:0;color:#fff;text-decoration:underline;font-family:var(--display);font-weight:700;font-size:17px;min-height:44px;padding:4px 8px;margin-top:-4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .onb-priv{color:#fff;opacity:.75;font-size:13px;margin-top:-8px}
+.onb-ya{margin:-4px 0 0;font-family:var(--display);font-weight:700;font-size:16px;line-height:1.4;color:#fff;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.onb-ya button{background:var(--amarillo);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 #F0479B;font-family:var(--display);font-weight:800;font-size:16px;min-height:44px;padding:4px 16px;cursor:pointer}
+.onb-ya button:active{transform:translateY(3px);box-shadow:0 1px 0 #F0479B}
 .onb-in{width:100%;min-height:60px;border:3px solid #fff;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #F0479B;font-family:var(--display);font-weight:800;font-size:20px;text-align:center;padding:8px 10px}
 .onb-in::placeholder{color:#8A8496}
 .onb-campo{display:flex;flex-direction:column;gap:8px;width:100%;font-family:var(--display);font-weight:800;font-size:19px}
