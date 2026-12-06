@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '124 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '125 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -390,6 +390,7 @@ document.addEventListener('click', async ev => {
    Usa el Apps Script aparte (CONFIG.extra). Se consulta como mucho una vez por minuto. */
 let autCache = null, autPidiendo = false;
 async function estadoAutorizacion(forzar) {
+  autPedirEnlace();   // 6 dic 2026: enlace de un solo paso (no espera)
   const caja = $app.querySelector('[data-aut-estado]');
   if (!caja || !E.sesion) return;
   if (!CONFIG.extra) { caja.innerHTML = cajaAutTexto({ estado: 'sin_extra' }); return; }
@@ -410,11 +411,14 @@ async function estadoAutorizacion(forzar) {
 }
 function cajaAutTexto(r) {
   const spam = 'Si no lo ve, que revise <b>spam</b> y <b>Promociones</b> y agregue retocreativofest@gmail.com a sus contactos.';
+  const unPaso = autEnlaceVigente();   // 6 dic 2026: con el enlace nuevo no hay correo que confirmar
+  if (r.estado === 'confirmada') return '<span class="aut-t">✅ Tu representante ya confirmó. Estamos desbloqueando tu cuenta…</span>';
+  if (unPaso && (r.estado === 'pendiente' || r.estado === 'rebotado')) return '<span class="aut-t">📬 Tu representante llenó el formulario, pero no ha confirmado el correo. Mándale el enlace nuevo con el botón de abajo: autoriza en un solo paso, sin correo.</span>';
+  if (unPaso) return '<span class="aut-t">Tu representante todavía no te autoriza. Mándale el enlace por WhatsApp con el botón de abajo: lo hace en un solo paso, sin correos.</span>';
   if (r.estado === 'pendiente') return `<span class="aut-t">📬 Le enviamos el correo a <b>${esc(r.correo)}</b>. ${spam}</span>
     ${r.reenviosQuedan > 0 ? '<button type="button" class="btn blanco chico" data-reenviar>✉️ REENVIAR EL CORREO</button>' : '<span class="aut-t">Hoy ya reenviamos el correo varias veces. Mañana puedes reenviarlo otra vez.</span>'}`;
   if (r.estado === 'rebotado') return `<span class="aut-t aut-alerta">⚠️ El correo de tu representante (<b>${esc(r.correo)}</b>) no recibió nuestro mensaje: puede estar lleno o mal escrito. Pídele que llene el formulario otra vez con otro correo.</span>`;
   if (r.estado === 'sin_formulario') return '<span class="aut-t">Tu representante todavía no llena el formulario. Mándaselo por WhatsApp con el botón de abajo.</span>';
-  if (r.estado === 'confirmada') return '<span class="aut-t">✅ Tu representante ya confirmó. Estamos desbloqueando tu cuenta…</span>';
   return `<span class="aut-t">Cuando tu representante llene el formulario, le llega un correo de retocreativofest@gmail.com para confirmar. ${spam}</span>`;
 }
 function conectarAut(caja) {
@@ -763,7 +767,7 @@ function onbRepresentante() {
     <h1 class="onb-q">Falta tu <span class="y">representante</span></h1>
     <p class="onb-s">Tu usuario va escrito en el&nbsp;mensaje.</p>
     <div class="onb-usr">@${esc(u)}</div>
-    <a class="onb-b cian" id="mandar" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">${ICO_ONB.enviar} MANDÁRSELO</a>
+    <a class="onb-b cian" id="mandar" data-aut-wa href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">${ICO_ONB.enviar} MANDÁRSELO</a>
     <p class="onb-s">Elige el chat de tu mamá, papá o&nbsp;representante.</p>
     <button type="button" class="onb-lk" id="seguir">Seguir a la app</button>`, () => {
     on('#mandar', 'click', () => guardar('autEnviada', Date.now()));
@@ -915,7 +919,7 @@ function vistaEdad(error) {
   const previo = menor && !(p.mayor === 'No' && p.bloqueado === false && p.usuario);
   const conDatos = conCumple && !previo;
   const tel = String(b.whatsapp || '').replace(/^\+58/, '');
-  const msj = encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización. Es este formulario: ' + CONFIG.autorizacion);
+  const msj = MSJ_AUTORIZACION();   // 6 dic 2026: el mismo mensaje de los demás botones (enlace de un solo paso si ya lo hay)
   pintar(`
     <header class="barra">
       <button type="button" class="volver" id="v" aria-label="Volver">${ICO.volver}</button>
@@ -952,11 +956,10 @@ function vistaEdad(error) {
       </label>` : ''}
       ${vzla ? `<div class="caja agua">Vives en Venezuela: compites en el ranking global y por los premios.</div>` : ''}
       ${menor && !(p.completo && p.bloqueado === false) ? `<div class="caja crema"><strong class="t">Tu representante tiene que autorizarte</strong>
-          <span style="display:block;font-weight:600;margin-bottom:8px">Mándale este formulario. Hasta que lo llene y confirme el correo que le llega, puedes ver el reto y hacer la Chispa del día, pero todavía no subir dibujos ni agregar amigos.</span>
-          <span style="display:block;font-weight:600;margin-bottom:8px">📬 El correo llega de retocreativofest@gmail.com. Si no lo ve, que revise spam y Promociones.</span>
+          <span style="display:block;font-weight:600;margin-bottom:8px">Mándale el permiso por WhatsApp. Hasta que te autorice, puedes ver el reto y hacer la Chispa del día, pero todavía no subir dibujos ni agregar amigos.</span>
           ${previo ? '<span style="display:block;font-weight:600;margin-bottom:8px">' + CANDADO + ' Por ahora solo guardamos tu usuario. Cuando tu representante confirme, te pedimos tu nombre, tu estado o país y tu cumpleaños.</span>' : ''}
           <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
-          <a class="btn turquesa chico" href="https://wa.me/?text=${msj}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>` : ''}
+          <a class="btn turquesa chico" data-aut-wa href="https://wa.me/?text=${msj}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>` : ''}
       ${mayor ? `
         <label class="campo" for="tel">WhatsApp <span class="ayuda">(opcional)</span>
           <span class="tel">${vzla || !fuera ? '<span>+58</span>' : ''}<input id="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(vzla || !fuera ? tel : b.whatsapp || '')}" placeholder="${fuera ? '+1 555 123 4567' : '412 123 4567'}"></span>
@@ -1335,17 +1338,41 @@ function calendarioAdviento(adv) {
 const bloqueado = () => !!(E.perfil && E.perfil.bloqueado);
 /* 3 dic 2026: el enlace lleva el usuario de la app ya escrito (las mamás escribían el de Instagram o el nombre y la app no lo reconocía). */
 const urlAutorizacion = () => { const u = pjUsuario(E.perfil && E.perfil.usuario); return u && CONFIG.autorizacionUsuario ? CONFIG.autorizacion + '?usp=pp_url&' + CONFIG.autorizacionUsuario + '=' + encodeURIComponent(u) : CONFIG.autorizacion; };
-const MSJ_AUTORIZACION = () => encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización.' + (E.perfil && E.perfil.usuario ? ' Mi usuario en el reto es @' + pjUsuario(E.perfil.usuario) + ' (ya viene escrito en el formulario: déjalo igual).' : '') + ' Es este formulario: ' + urlAutorizacion() + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
+/* 6 dic 2026: autorización EN UN SOLO PASO. El servidor («Autorizar enlace» en CONFIG.extra) da un enlace único a retocreativofest.com/autorizar.html,
+   con el usuario ya fijo: el representante llena sus datos, toca «Autorizo» y listo, sin segundo correo. Si el servidor todavía no lo tiene,
+   el botón sigue mandando el formulario de Google de siempre. El enlace se guarda en el teléfono (dura 14 días). */
+const autEnlaceVigente = () => {
+  const x = E.autEnlace || leer('autEnlace'), u = pjUsuario(E.perfil && E.perfil.usuario);
+  return x && u && x.u === u && Number(x.vence) > Date.now() + 864e5 ? String(x.enlace) : '';
+};
+let autEnlacePidiendo = false, autEnlaceFallo = 0;
+async function autPedirEnlace() {
+  if (autEnlacePidiendo || !E.sesion || !CONFIG.extra || !bloqueado() || autEnlaceVigente() || Date.now() - autEnlaceFallo < 6e5) return;
+  autEnlacePidiendo = true;
+  const r = await pedirExtra({ accion: 'autorizacion_enlace', sesion: E.sesion });
+  autEnlacePidiendo = false;
+  if (!r || !r.ok || !/^https:\/\/retocreativofest\.com\/autorizar\.html\?t=[0-9a-f]{64}$/.test(String(r.enlace || ''))) { autEnlaceFallo = Date.now(); return; }
+  E.autEnlace = { u: pjUsuario(E.perfil.usuario), enlace: r.enlace, vence: Number(r.vence) || Date.now() + 14 * 864e5 };
+  guardar('autEnlace', E.autEnlace);
+  document.querySelectorAll('[data-aut-wa]').forEach(a => { a.href = 'https://wa.me/?text=' + MSJ_AUTORIZACION(); });
+  const caja = $app.querySelector('[data-aut-estado]');
+  if (caja && autCache) { caja.innerHTML = cajaAutTexto(autCache.r); conectarAut(caja); }
+}
+const MSJ_AUTORIZACION = () => {
+  const enlace = autEnlaceVigente();
+  if (enlace) return encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización. Ábrelo en tu teléfono: ' + enlace + '\n\nEs un solo paso: llenas tus datos y tocas «Autorizo». No hace falta confirmar ningún correo. El enlace es solo para mí y dura 14 días.');
+  return encodeURIComponent('Hola. Quiero participar en el #RetoMenteMilenial, un reto semanal de dibujo, y como soy menor de edad necesito tu autorización.' + (E.perfil && E.perfil.usuario ? ' Mi usuario en el reto es @' + pjUsuario(E.perfil.usuario) + ' (ya viene escrito en el formulario: déjalo igual).' : '') + ' Es este formulario: ' + urlAutorizacion() + '\n\nAl enviarlo te llega un correo de retocreativofest@gmail.com con el botón «Confirmar la autorización». Si no lo ves, revisa spam y Promociones.');
+};
 const cajaAutorizacion = () => `<div class="caja crema"><strong class="t">${CANDADO} Falta la autorización de tu representante</strong>
   <div data-aut-estado></div>
-  <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante llene el formulario y confirme el correo que le llega, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
+  <span style="display:block;font-weight:600;margin-bottom:8px">Mientras tanto puedes ver el reto y hacer la Chispa del día. Cuando tu representante te autorice, se desbloquea solo: podrás subir tus dibujos y agregar amigos.</span>
   <span style="display:block;font-weight:600;margin-bottom:8px">👉 Al tocar el botón, elige el chat de tu mamá, papá o representante. No se lo mandes al reto: nosotros no podemos autorizarte.</span>
-  <a class="btn turquesa chico" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
+  <a class="btn turquesa chico" data-aut-wa href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">📲 MANDÁRSELO A MI REPRESENTANTE</a></div>`;
 /* 1 dic 2026 (pedido de Stefany): en Hoy, versión corta (2 líneas + botón), debajo del saludo de Tradi/Digi. El estado va oculto, pero sigue consultándose
    para desbloquear la cuenta sola cuando el representante confirme. La versión completa queda en Amigos. */
 const cajaAutorizacionCorta = () => `<div class="caja crema tira">${CANDADO}<span>Para subir dibujos, envía este permiso a tu&nbsp;representante</span>
   <div data-aut-estado style="display:none"></div>
-  <a class="btn chico tira-btn" href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">Enviar</a></div>`;
+  <a class="btn chico tira-btn" data-aut-wa href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">Enviar</a></div>`;
 const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === semanaId(E.hoy.actual) && E.semana.subido);
 
 function dibujarHoy(h, error) {
@@ -2314,7 +2341,7 @@ function vistaYo() {
             cerrarV();
             const A = leer('avisos'); if (A && A.token) desactivarAvisos(true);
             E.sesion = E.correo = E.perfil = E.hoy = E.semana = E.progreso = E.ranking = E.amigos = E.novedades = E.club = E.recorrido = null; E.recorridoPedido = false; E.borrador = {}; E.subida = {};
-            ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'autorizacion', 'personaje', 'pjPendiente'].forEach(k => guardar(k, null)); E.pj = null; E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
+            ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'autorizacion', 'personaje', 'pjPendiente', 'autEnlace'].forEach(k => guardar(k, null)); E.autEnlace = null; E.pj = null; E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
             vistaBienvenida('Tu cuenta se borró. ¡Gracias por dibujar con nosotros! 💛');
           } catch (e) {
             ok.disabled = false;
@@ -2340,7 +2367,7 @@ function vistaYo() {
 async function cerrarSesion(vencida) {
   const s = E.sesion;
   E.sesion = E.correo = E.perfil = E.hoy = E.semana = E.progreso = E.ranking = E.amigos = E.novedades = E.club = E.recorrido = null; E.recorridoPedido = false; E.borrador = {}; E.subida = {};
-  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosHechos', 'nombreLocal'].forEach(k => guardar(k, null)); E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
+  ['sesion', 'correo', 'perfil', 'hoy', 'semana', 'progreso', 'club', 'personaje', 'pjPendiente', 'tecnica', 'subidaBorrador', 'datosHechos', 'nombreLocal', 'autEnlace'].forEach(k => guardar(k, null)); E.autEnlace = null; E.pj = null; E.onbPaso = ''; E.onbAutorizadoVisto = false;   // 3 dic: nada de la persona anterior queda en el teléfono E.pjs = {}; E.pjBuscado = false; E.pjSync = false;
   const A = leer('avisos');
   if (A && A.token) { if (s && vencida !== true) api('avisos', { sesion: s, token: A.token, quitar: true }); desactivarAvisos(true); }
   if (s && vencida !== true) api('salir', { sesion: s });
