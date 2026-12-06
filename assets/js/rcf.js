@@ -15,7 +15,7 @@ const CONFIG = {
   appDesde: '2026-12-01T00:00:00-04:00',    // 30 nov: la app abre sola a medianoche y la web cambia sola a «Instálala» (igual que APP_APERTURA del servidor).
   preventaFin: '2026-11-30T00:00:00-04:00',   // 21 nov 2026 (Diego): desde el lunes 30 nov no se vende la Ruta creativa en línea ni hay inscripción en línea al concurso; se consulta la disponibilidad en el evento
   inventarioCSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT_TQkWfk9iNvpJMbwrqfF5sJjWUHHTVbR_Z7uu3LcHF7i1UBXWO2GzcV1QWpabtnPQP-Qe3RC9nyHg/pub?gid=1751465250&single=true&output=csv',                        // 22 nov 2026 (Diego): pestaña «Inventario» del Sheet de pedidos publicada como CSV (columnas id · quedan). Vacío = se usan los números fijos de PRODUCTOS
-  descargasCSV: '',                         // 6 dic 2026: pestaña «descargas_web» del Sheet «Formularios RCF WEB» publicada como CSV (una celda: cuentas creadas en la app). Vacío = el Inicio muestra el número fijo del HTML
+  descargasCSV: '',                         // 6 dic 2026: pestaña «descargas_web» del Sheet «Formularios RCF WEB» publicada como CSV (una celda: cuentas con registro completo en la app, =COUNTA(app!F2:F), columna «usuario»). Vacío = el Inicio muestra el número fijo del HTML
   premiacionesEdad: true,                   // 28 nov 2026: true = la página Premiaciones muestra la edad de cada ganador (Diego confirmó que tiene autorización). En false no se ve (hay menores: LOPNNA)
   postEvento: '2026-12-06T00:00:00-04:00',  // desde esta fecha la web deja el festival atrás: sin concurso, «Bazar creativo» → «Planes de patrocinio» y todo apunta a la app
   premiosCSV2027: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS6fo9pFeab6FLkjaZGivwzHtenKI-FiXMD8rLLoAvU1JlngyIN4aF5BHZ4wzpPy1HMJKQNyuzbA3Fp/pub?gid=1238618466&single=true&output=csv',   // «Así van los premios» del Tablero 2027 (3.ª temporada)
@@ -313,7 +313,7 @@ function wireCanal(){
 }
 
 /* ---------- descargas de la app en el Inicio (6 dic 2026) ----------
-   El número sale de la pestaña «descargas_web» (=COUNTA(app!A2:A)) publicada como CSV. Google sirve ese CSV desde su caché
+   El número sale de la pestaña «descargas_web» (=COUNTA(app!F2:F): cuentas con usuario, es decir, registro completo) publicada como CSV. Google sirve ese CSV desde su caché
    (se actualiza cada ~5 min), así que cada visita NO ejecuta Apps Script ni gasta cuota. Si falla, queda el número fijo del HTML. */
 function wireDescargas(){
   const els = $$('[data-descargas]'); if (!els.length || !CONFIG.descargasCSV) return;
