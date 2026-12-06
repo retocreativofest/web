@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '123 · 4 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '124 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1385,7 +1385,7 @@ function dibujarHoy(h, error) {
           ? `<button type="button" class="btn blanco chico" id="proteger">🎂 Usar tu protector de cumpleaños (vence el ${fechaCorta(E.club.cumple.hasta)})</button>`
           : E.club && E.club.activo
           ? (E.club.protectores > 0 ? `<button type="button" class="btn blanco chico" id="proteger">🛡️ Usar un protector de racha (te quedan ${E.club.protectores})</button>` : '<p class="nota">Ya usaste tus 2 protectores de este mes.</p>')
-          : PLAY ? '' : '<button type="button" class="enlace" data-ir="club" style="font-size:13px">🛡️ Siendo Estrella del reto tienes 2 protectores al mes para que tu racha no se&nbsp;apague</button>') : ''}
+          : PLAY || !esMayor() ? '' : '<button type="button" class="enlace" data-ir="club" style="font-size:13px">🛡️ Siendo Estrella del reto tienes 2 protectores al mes para que tu racha no se&nbsp;apague</button>') : ''}
       </section>
       ${franjaAliados()}`;
   } else {
@@ -2046,13 +2046,16 @@ const PERKS = [
   ['Personaje exclusivo', 'Formas, ojos, cabellos y accesorios que solo tienen quienes son Estrella del reto'], ['Tu estrella en el ranking', 'Junto a tu nombre: crece con los meses que sumas'],
   ['Discord privado', 'Comunidad y opiniones de otros artistas', 'ancho']
 ];
+/* 3 dic 2026: los menores nunca reciben ofertas (regla 4): sin precios ni pagos, igual que en Google Play. */
+function esMayor() { return !!(E.perfil && E.perfil.mayor === 'Sí'); }
 function vistaClub(error, escribiendo) {
   const c = E.club || {};
+  const menor = !PLAY && !esMayor();
   const pago = encodeURIComponent('Hola. Quiero unirme a Estrella del reto (#RetoMenteMilenial) pagando con Pago Móvil, Binance o Zinli.');
   pintar(`
     <header class="barra club-barra">
       <button type="button" class="volver" id="v" aria-label="Volver">${ICO.volver}</button>
-      <div style="flex:1"><h1>Estrella del reto</h1><span class="sub">${PLAY ? 'Para quienes son Estrella del reto' : 'Apoya el reto y desbloquea más · 3 $ al mes'}</span></div>
+      <div style="flex:1"><h1>Estrella del reto</h1><span class="sub">${PLAY || menor ? 'Para quienes son Estrella del reto' : 'Apoya el reto y desbloquea más · 3 $ al mes'}</span></div>
     </header>
     <main class="cont">
       <div class="estrellas" aria-label="Tu estrella crece con tus meses como Estrella del reto">
@@ -2062,7 +2065,7 @@ function vistaClub(error, escribiendo) {
       </div>
       ${c.activo ? `<div class="club-yo"><img src="img/estrella-${c.estrella}.webp" alt="" width="54" height="54"><div><b>✓ Estrella del reto activa hasta el ${fechaCorta(c.hasta)}</b><span>Llevas ${c.meses} ${c.meses === 1 ? 'mes' : 'meses'} · ${c.protectores} protectores este mes</span></div></div>` : ''}
       <ul class="perks">${PERKS.map((p, i) => `<li class="perk p${i} ${p[2] || ''}">${p[2] === 'pronto' ? '<span class="pronto-tag">PRÓXIMAMENTE</span>' : ''}<strong>${esc(p[0])}</strong><span>${esc(p[1])}</span></li>`).join('')}</ul>
-      ${c.activo ? (c.patreon ? '<span class="nota">✓ Vinculado con Patreon. Se revisa solo cada día.</span>' : '') : PLAY ? `
+      ${c.activo ? (c.patreon ? '<span class="nota">✓ Vinculado con Patreon. Se revisa solo cada día.</span>' : '') : menor ? '<span class="nota" style="text-align:center">Estrella del reto es para personas mayores de 18&nbsp;años.</span>' : PLAY ? `
         <span class="nota">¿Ya eres Estrella del reto? Vincula tu cuenta para activar tus ventajas en la app.</span>
         <button type="button" class="btn turquesa chico" id="vincular">${c.patreon ? 'Vincular otra cuenta de Patreon' : 'Ya soy miembro: vincular mi Patreon'}</button>
         ${c.patreon ? '<button type="button" class="enlace" id="revisar">Revisar mi membresía</button>' : ''}` : `
@@ -2273,7 +2276,7 @@ function vistaYo() {
       </div>
       ${E.club && E.club.activo
         ? `<div class="club-yo"><img src="img/estrella-${E.club.estrella}.webp" alt="" width="54" height="54"><div><b>Estrella del reto activa</b><span>Hasta el ${fechaCorta(E.club.hasta)} · llevas ${E.club.meses} ${E.club.meses === 1 ? 'mes' : 'meses'}${E.club.protectores ? ' · ' + E.club.protectores + ' protectores' : ''}</span></div></div>`
-        : `<button type="button" class="btn blanco chico" data-ir="club">${PLAY ? '★ Estrella del reto: vincular mi cuenta' : '★ Conocer Estrella del reto'}</button>`}
+        : `<button type="button" class="btn blanco chico" data-ir="club">${PLAY ? '★ Estrella del reto: vincular mi cuenta' : esMayor() ? '★ Conocer Estrella del reto' : '★ Estrella del reto'}</button>`}
       ${navidadGanada() ? '<div class="club-yo adv-ins"><span class="adv-ins-ico" aria-hidden="true">' + ARBOL + '</span><div><b>Insignia del Adviento de Chispas</b><span>Hiciste ' + ADV_META + ' chispas navideñas o más · tus chispas salen con marco verde</span></div></div>' : ''}
       ${E.club && E.club.cumple && E.club.cumple.disponible ? `<div class="caja crema"><strong class="t">🎂 Tu regalo de cumpleaños</strong>Tienes un protector de racha hasta el ${fechaCorta(E.club.cumple.hasta)}. Úsalo en «Hoy» si tu racha está en riesgo.</div>` : ''}
       ${avisosHtml()}
