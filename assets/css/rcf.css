@@ -828,3 +828,5 @@ html,body{overflow-x:clip}
 #estrella .perks li{text-align:center}
 #estrella .perks span,#estrella .lead{text-wrap:pretty}
 .pedd,.ptemp{scroll-margin-top:96px}
+.pcat .pscore{margin-top:4px;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink);text-wrap:balance}
+.pcat .pcrit{margin:0;padding:12px 16px 0;font-size:14px;line-height:1.4;font-weight:700;color:var(--ink)}
