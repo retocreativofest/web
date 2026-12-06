@@ -833,3 +833,6 @@ html,body{overflow-x:clip}
 .pcat .pprem{border-top:3px solid var(--ink);background:var(--paper)}
 .pcat .pprem>p{margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .pcat .pprem .plist{font-size:14px;line-height:1.4;text-wrap:balance}
+.pconc-h{text-align:center;margin:40px 0 4px;font-size:clamp(22px,2.6vw,28px);line-height:1.2;color:var(--violet)}
+.pconc-s{text-align:center;margin:0;color:var(--muted)}
+.pconc{margin-top:24px}
