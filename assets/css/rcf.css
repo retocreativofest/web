@@ -838,3 +838,6 @@ html,body{overflow-x:clip}
 .pconc{margin-top:24px}
 .pconc-s.pjur{margin-top:4px;font-weight:700;color:var(--ink)}
 .pconc-s.pjur a{color:var(--violet)}
+.pcat .pcrit+.pcrit{padding-top:4px}
+.pcat .pcrit a{color:var(--violet)}
+.pcat .plist .user{display:block;font-size:13px}
