@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '125 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '126 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -459,6 +459,7 @@ function avisoNavInterno() {
 
 /* ---------- bienvenida ---------- */
 function vistaBienvenida(error) {
+  E.login = false;
   if (ONB) return onbBienvenida(error);
   const d = E.guia !== 'tradi';
   pintar(`
@@ -482,11 +483,13 @@ function vistaBienvenida(error) {
       ${avisoNavInterno()}
       <button type="button" class="btn google" id="g">${ICO.google} Continuar con Google</button>
       <button type="button" class="enlace" id="c">Entrar con mi correo (te mandamos un código)</button>
+      <p class="nota" style="text-align:center">¿Ya tienes cuenta? <button type="button" class="enlace" id="ya">Inicia sesión</button></p>
       <span class="nota">Usamos tu correo solo para tu cuenta del reto. Nunca vemos tu contraseña. <a href="${web(CONFIG.web + '/privacidad.html')}" target="_blank" rel="noopener">Privacidad</a></span>
     </div>`, root => {
     root.querySelectorAll('[data-guia]').forEach(b => b.addEventListener('click', () => { E.guia = b.dataset.guia; guardar('guia', E.guia); vistaBienvenida(); }));
     on('#g', 'click', entrarGoogle);
     on('#c', 'click', () => vistaCorreo());
+    on('#ya', 'click', () => vistaLogin());
     on('#nav-copiar', 'click', async () => {
       try { await navigator.clipboard.writeText('https://' + location.host + location.pathname); aviso('Enlace copiado. Pégalo en Chrome o Safari.'); }
       catch (e) { aviso('Escribe retocreativofest.com/app en Chrome o Safari.'); }
@@ -504,9 +507,9 @@ async function entrarGoogle(ev) {
     r = await api('entrar_google', { idToken: g.idToken });
   } catch (e) {
     const cancelado = e && /popup-closed|cancelled-popup/.test(e.code || '');
-    return vistaBienvenida(cancelado ? '' : 'No se pudo abrir Google en este teléfono. Prueba «Entrar con mi correo».');
+    return volverInicio(cancelado ? '' : 'No se pudo abrir Google en este teléfono. Prueba «Entrar con mi correo».');
   }
-  if (!r.ok) return vistaBienvenida(textoError(r.error));
+  if (!r.ok) return volverInicio(textoError(r.error));
   despuesDeEntrar(r);
 }
 
@@ -515,8 +518,36 @@ function despuesDeEntrar(r) {
   guardar('sesion', E.sesion); guardar('correo', E.correo); guardar('perfil', E.perfil);
   if (r.perfil.completo) return ir('hoy');
   E.borrador = { nombre: r.perfil.nombre || r.perfil.sugerido || '', usuario: r.perfil.usuario || '' };
+  /* 6 dic 2026: si vino por «Inicia sesión» y ese correo no tenía cuenta, se le avisa en el paso 1 (puede haberse registrado con otro). */
+  E.borrador.sinCuenta = !!E.login && !r.perfil.usuario && !r.perfil.mayor;
   if (ONB) return onbPaso('guia');
   vistaPerfil();
+}
+
+/* ---------- iniciar sesión (6 dic 2026, pedido de Stefany) ----------
+   Quien ya tiene cuenta entra por el mismo camino (el servidor la reconoce por el correo y lo lleva directo a Hoy).
+   Esta pantalla solo lo dice claro y le recuerda usar el mismo correo, para que no se cree una cuenta nueva. */
+function volverInicio(error) { return E.login ? vistaLogin(error) : vistaBienvenida(error); }
+function vistaLogin(error) {
+  E.login = true;
+  pintar(`<main class="onb">${ONB_DESTELLOS}<div class="onb-c">
+    <h1 class="onb-q">¡Hola de&nbsp;<span class="y">nuevo</span>!</h1>
+    <div class="onb-guias"><img src="img/digi.webp" alt="Digi dibujando en su tableta" width="120" height="116"><img src="img/tradi.webp" alt="Tradi dibujando en papel" width="113" height="116"></div>
+    <p class="onb-s">Entra con el mismo Google o el mismo correo que usaste al&nbsp;registrarte.</p>
+    ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
+    ${avisoNavInterno()}
+    <button type="button" class="onb-b blanco google" id="g">${ICO.google} Entrar con Google</button>
+    <button type="button" class="onb-lk" id="c">Entrar con mi correo</button>
+    <p class="onb-ya">¿No tienes cuenta? <button type="button" id="nueva">Regístrate</button></p>
+  </div></main>`, () => {
+    on('#g', 'click', entrarGoogle);
+    on('#c', 'click', () => vistaCorreo());
+    on('#nueva', 'click', () => vistaBienvenida());
+    on('#nav-copiar', 'click', async () => {
+      try { await navigator.clipboard.writeText('https://' + location.host + location.pathname); aviso('Enlace copiado. Pégalo en Chrome o Safari.'); }
+      catch (e) { aviso('Escribe retocreativofest.com/app en Chrome o Safari.'); }
+    });
+  }, 'login');
 }
 
 /* ---------- bienvenida nueva (3 dic 2026, maqueta v14 aprobada por Stefany) ----------
@@ -553,9 +584,11 @@ function onbBienvenida(error) {
     ${avisoNavInterno()}
     <button type="button" class="onb-b blanco google" id="g">${ICO.google} Continuar con Google</button>
     <button type="button" class="onb-lk" id="c">Entrar con mi correo</button>
+    <p class="onb-ya">¿Ya tienes cuenta? <button type="button" id="ya">Inicia sesión</button></p>
     <a class="onb-priv" href="${web(CONFIG.web + '/privacidad.html')}" target="_blank" rel="noopener">Privacidad</a>`, () => {
     on('#g', 'click', entrarGoogle);
     on('#c', 'click', () => vistaCorreo());
+    on('#ya', 'click', () => vistaLogin());
     on('#nav-copiar', 'click', async () => {
       try { await navigator.clipboard.writeText('https://' + location.host + location.pathname); aviso('Enlace copiado. Pégalo en Chrome o Safari.'); }
       catch (e) { aviso('Escribe retocreativofest.com/app en Chrome o Safari.'); }
@@ -572,6 +605,7 @@ function onbPaso(paso, error) {
     <h1 class="onb-q">¡Este es tu&nbsp;<span class="y">guía</span>!</h1>
     <p class="onb-s">Lo cambias cuando quieras en&nbsp;Yo.</p>
     <div class="onb-ops"><button type="button" class="onb-op" id="otro">${ICO_ONB.dado} Otro</button><button type="button" class="onb-op on" id="ok">¡Me gusta!</button></div>
+    ${b.sinCuenta && E.correo ? `<div class="caja crema onb-aviso" role="status">No encontramos una cuenta con <b>${esc(E.correo)}</b>. Si te registraste con otro correo, toca «Cambiar de cuenta». Si no, sigue y crea la tuya.</div>` : ''}
     ${E.correo ? `<p class="onb-cuenta">${esc(E.correo)} · <button type="button" id="salir">Cambiar de cuenta</button></p>` : ''}`, () => {
     on('#salir', 'click', () => cerrarSesion());
     on('#otro', 'click', () => { b.pj = PJ.limpiar(PJ.nuevo(), false); onbPaso('guia'); });
@@ -821,7 +855,7 @@ function vistaCorreo(estado) {
       <button type="submit" class="btn" id="ok">${paso2 ? 'ENTRAR' : 'MANDAR EL CÓDIGO'}</button>
       ${paso2 ? '<button type="button" class="enlace" id="otro">Usar otro correo o pedir otro código</button>' : ''}
     </form>`, root => {
-    on('#v', 'click', () => paso2 ? vistaCorreo({ correo: estado.correo }) : vistaBienvenida());
+    on('#v', 'click', () => paso2 ? vistaCorreo({ correo: estado.correo }) : volverInicio());
     on('#otro', 'click', () => vistaCorreo({ correo: estado.correo }));
     const campo = root.querySelector(paso2 ? '#cod' : '#cor'); campo.focus();
     on('#f', 'submit', async ev => {
