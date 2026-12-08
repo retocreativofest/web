@@ -287,10 +287,9 @@ figure{margin:0}
 .kit{max-width:760px;margin:30px auto 0;background:var(--cream);border:3px dashed var(--ink);border-radius:12px;padding:16px 18px;font-weight:600}
 .regions{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:40px}
 .reg{flex:1 1 300px;max-width:360px;min-width:0;background:var(--white);border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column}
-.reg p{margin-top:auto}.reg .st{align-self:center;margin-bottom:auto!important}
 .reg .rh{background:var(--rc);color:var(--rt,var(--ink));border-bottom:3px solid var(--ink);padding:12px;font-family:var(--display);font-weight:800}
-.reg p{padding:12px 14px 6px;font-weight:600;font-size:14px}
-.reg .st{display:inline-block;margin:4px 0 14px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;border:2px solid var(--ink)}
+.reg p{margin:0;padding:12px 14px 0;font-weight:600;font-size:14px;line-height:1.55;min-height:calc(2*1.55em + 12px);display:flex;align-items:center;justify-content:center;text-align:center}
+.reg .st{display:inline-block;align-self:center;margin:8px 0 16px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;border:2px solid var(--ink)}
 .reg .st.act{background:var(--cyan)} .reg .st.res{background:var(--soft);border-style:dashed}
 .chk{display:flex!important;gap:10px;align-items:flex-start;text-align:left;font-weight:700;font-size:14px;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--soft)}.chk input{width:20px;height:20px;flex:0 0 20px;margin-top:2px;accent-color:var(--violet)}
 .via{display:inline-block;margin:0 auto;background:var(--cyan);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:13px}
@@ -497,14 +496,14 @@ figure{margin:0}
     <div class="wrap">
       <span class="kicker">Dónde estamos</span>
       <h2 class="h-sec">Un color por región</h2>
-      <p class="lead">Cada región se enciende cuando tiene embajador y cumple su cuota del mes. Mientras tanto, su color queda en reserva.</p>
+      <p class="lead">Cada región se enciende cuando tiene embajador y cumple su cuota del mes. Mientras tanto, queda en evaluación.</p>
       <div class="regions">
         <div class="reg"><div class="rh" style="--rc:#F0479B;--rt:#fff">Región Fucsia</div><p>Caracas, La Guaira y Miranda</p><span class="st act">Muy pronto en Caracas</span></div>
-        <div class="reg"><div class="rh" style="--rc:#FF8A1F">Región Naranja</div><p>Guárico, Cojedes, Portuguesa, Barinas, Yaracuy, Carabobo y Aragua</p><span class="st res">En reserva</span></div>
-        <div class="reg"><div class="rh" style="--rc:#FFD60A">Región Amarilla</div><p>Zulia, Falcón y Lara</p><span class="st res">En reserva</span></div>
-        <div class="reg"><div class="rh" style="--rc:#3CC76A">Región Verde</div><p>Apure, Amazonas, Bolívar y Delta Amacuro</p><span class="st res">En reserva</span></div>
-        <div class="reg"><div class="rh" style="--rc:#3A8DFF;--rt:#fff">Región Azul</div><p>Anzoátegui, Nueva Esparta, Sucre y Monagas</p><span class="st res">En reserva</span></div>
-        <div class="reg"><div class="rh" style="--rc:#AA57F7;--rt:#fff">Región Morada</div><p>Mérida, Táchira y Trujillo</p><span class="st res">En reserva</span></div>
+        <div class="reg"><div class="rh" style="--rc:#FF8A1F">Región Naranja</div><p>Guárico, Cojedes, Portuguesa, Barinas, Yaracuy, Carabobo y Aragua</p><span class="st res">En evaluación</span></div>
+        <div class="reg"><div class="rh" style="--rc:#FFD60A">Región Amarilla</div><p>Zulia, Falcón y Lara</p><span class="st res">En evaluación</span></div>
+        <div class="reg"><div class="rh" style="--rc:#3CC76A">Región Verde</div><p>Apure, Amazonas, Bolívar y Delta Amacuro</p><span class="st res">En evaluación</span></div>
+        <div class="reg"><div class="rh" style="--rc:#3A8DFF;--rt:#fff">Región Azul</div><p>Anzoátegui, Nueva Esparta, Sucre y Monagas</p><span class="st res">En evaluación</span></div>
+        <div class="reg"><div class="rh" style="--rc:#AA57F7;--rt:#fff">Región Morada</div><p>Mérida, Táchira y Trujillo</p><span class="st res">En evaluación</span></div>
       </div>
 
       <div class="form" id="espera" style="--c:var(--pink)">
