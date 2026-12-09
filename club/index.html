@@ -109,10 +109,11 @@ figure{margin:0}
 
 /* ---------- franja de cifras ---------- */
 .band{background:var(--yellow);border-block:3px solid var(--ink)}
-.band .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 52px;padding-block:22px}
-.band .wrap>div{display:flex;flex-direction:column;align-items:center}
+.band .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px;max-width:960px;padding-block:22px}
+.band .wrap>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
+@media (max-width:720px){.band .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .band b{font-family:var(--display);font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-.band span{font-weight:600;font-size:14px}
+.band span{font-weight:600;font-size:14px;text-wrap:balance}
 
 /* ---------- para quién ---------- */
 .fit{padding:30px 26px 32px;text-align:center}
@@ -211,7 +212,6 @@ figure{margin:0}
 @media (max-width:520px){
   .steps li{flex-basis:100%}
   .pol:nth-child(2){margin-top:16px}
-  .band .wrap{gap:14px 30px}
   .ticket{--cut:170px}
 }
 
