@@ -793,6 +793,27 @@ html,body{overflow-x:clip}
 .pcierre{display:grid;gap:16px;justify-items:center;text-align:center}
 .pcierre .ctas{justify-content:center}
 
+/* ---------- 30 nov 2026: todo centrado (pedido de Stefany) ---------- */
+.nav{margin-left:auto;margin-right:auto;justify-content:center}
+.page-hero .wrap{justify-items:center;text-align:center}
+.page-hero h1,.page-hero p{margin-inline:auto}
+.page-hero .counter{justify-content:center}
+.h-sec,.lead{text-align:center;margin-inline:auto}
+.ctas{justify-content:center}
+.split .txt,.lead-wrap .txt,.guard-card .txt,.ed-head,.app-txt{justify-items:center;text-align:center}
+.app-txt{align-items:center}
+.ed-head h2{margin-inline:auto}
+.split ul{text-align:left}
+.app-sec .fine{text-align:center;margin-inline:auto}
+.steps{max-width:900px;margin-inline:auto}
+.doc h1,.doc>h2{text-align:center}
+@media (max-width:1060px){.nav{align-items:center;text-align:center}}
+.about .txt,.live .wrap,.bz-hero .txt,.bz-hero .wrap>div:first-child{justify-items:center;text-align:center}
+.live h2,.live p{margin-inline:auto}
+.plat,.chips{justify-content:center}
+.band-yellow .wrap{justify-content:center;text-align:center}
+.req>div>h2,.req>div>.h-sec,.patro h2,#patrocinantes h2,.sec h2{text-align:center}
+@media (max-width:640px){.page-hero .counter{flex-wrap:wrap}.page-hero .counter .bar{flex-basis:100%}}
 /* ---------- premiaciones como menú desplegable (6 dic 2026): Temporada › Edición › Categorías ---------- */
 .ptemps{padding-top:32px;padding-bottom:16px}
 .ptemps-ayuda{text-align:center;color:var(--muted);margin:0 auto 24px;max-width:640px;text-wrap:balance;line-height:1.4}
