@@ -140,7 +140,9 @@ figure{margin:0}
 .amb-featured.open{align-items:start}
 .amb-avatar-col{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .amb-photo-fit{width:190px;height:190px;object-fit:contain;object-position:bottom center;display:block;margin:0 auto;filter:drop-shadow(0 4px 0 rgba(11,11,15,.18))}
-.amb-handle{background:var(--ink);color:var(--white);font-family:var(--display);font-weight:700;font-size:16px;padding:8px 20px;border-radius:999px;text-align:center;width:100%;max-width:210px;margin-top:-12px;position:relative;z-index:2;border:2px solid var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.amb-handle{background:var(--ink);color:var(--white);font-family:var(--display);font-weight:700;padding:8px 18px;border-radius:999px;text-align:center;width:100%;max-width:210px;margin-top:-12px;position:relative;z-index:2;border:2px solid var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.25);display:grid;gap:1px;line-height:1.2}
+.amb-handle .amb-name{font-size:15px;font-weight:800;color:var(--white);white-space:nowrap}
+.amb-handle .amb-user{font-size:12.5px;font-weight:600;color:var(--yellow)}
 .amb-side-info,.amb-theme-card{display:none;background:rgba(11,11,15,.18);color:var(--white);border:1.5px solid rgba(255,255,255,.55);border-radius:12px;padding:10px 12px;text-align:center;width:100%;font-size:12.5px;line-height:1.45;gap:6px}
 .amb-theme-card b{font-family:var(--display);color:var(--yellow);font-size:13px;display:block}
 .amb-theme-card ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:600}
