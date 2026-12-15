@@ -1,5 +1,5 @@
 (function () {
-  var DEFAULT_APPS_SCRIPT_URL = '';
+  var DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMhyegwapvy7VFM3uaK0wEqRsc2a9KrhQeP47JRveGNDynncI-tE3X7bJqNLCSAQXGQA/exec';
   var APPS_SCRIPT_URL = DEFAULT_APPS_SCRIPT_URL;
   try {
     var qp = new URLSearchParams(location.search).get('api');
