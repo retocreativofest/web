@@ -57,7 +57,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .card{background:var(--white);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh)}
 
 .hero{background:var(--violet);color:var(--white);overflow:hidden;position:relative;padding-block:clamp(48px,6vw,84px) clamp(60px,7vw,96px)}
-.hero-foto{background:linear-gradient(rgba(11,11,15,.68),rgba(11,11,15,.78)),url(/assets/img/galeria-abrazo-escenario-800.webp) center/cover no-repeat}
+.hero-foto{background:var(--ink)}
+.hero-foto .lead{color:#fff;text-wrap:balance}
 .hero .wrap{display:grid;gap:44px;justify-items:center}
 .hero .lead{color:#EFE6FA;max-width:600px}
 .club-logo{width:min(380px,80vw);height:auto;margin:0 auto;filter:drop-shadow(6px 6px 0 #0B0B0F)}

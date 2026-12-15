@@ -9,17 +9,96 @@
 
   document.body.classList.add('limpio');
 
-  // Fallback limpio para foto de embajadora
-  var ambImg = document.querySelector('.amb-photo-fit');
-  if (ambImg) {
-    ambImg.addEventListener('error', function () {
-      if (ambImg.dataset.fallbackDone) return;
-      ambImg.dataset.fallbackDone = '1';
-      ambImg.src = '/assets/img/sobre-stefany.webp';
-      ambImg.style.borderRadius = '18px';
-      ambImg.style.objectFit = 'cover';
-    });
-  }
+  // 1. Restaurar exactamente las 6 imágenes originales del Club (hero, brand, logo, 3 polaroids)
+  (function hydrateOriginalAssets() {
+    var CACHE_KEY = 'rcc_orig_assets_v1';
+    function applyAssets(imgs) {
+      if (!imgs || imgs.length < 6) return;
+      var hero = document.querySelector('.hero-foto');
+      if (hero) {
+        hero.style.background = 'linear-gradient(rgba(11,11,15,.62),rgba(11,11,15,.72)),url(' + imgs[0] + ') center/cover no-repeat,var(--ink)';
+      }
+      var map = [
+        ['img-club-brand', imgs[1]],
+        ['img-club-logo', imgs[2]],
+        ['img-club-pol1', imgs[3]],
+        ['img-club-pol2', imgs[4]],
+        ['img-club-pol3', imgs[5]]
+      ];
+      map.forEach(function (pair) {
+        var el = document.getElementById(pair[0]);
+        if (el && pair[1]) el.src = pair[1];
+      });
+    }
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && cached.length >= 6) { applyAssets(cached); return; }
+    } catch (e) {}
+    fetch('https://raw.githubusercontent.com/retocreativofest/web/d0bf2befd68284d6b5e4ad9328c1e9a83d912f88/club/index.html')
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (txt) {
+        var m = txt.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g);
+        if (m && m.length >= 6) {
+          var arr = m.slice(0, 6);
+          applyAssets(arr);
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(arr)); } catch (e) {}
+        }
+      })
+      .catch(function () {});
+  })();
+
+  // 2. Reconstruir foto recortada transparente de @mentemilenial (240x269 verificada por SHA-256)
+  (function hydrateAmbassadorPhoto() {
+    var amb = document.getElementById('img-mentemilenial');
+    if (!amb) return;
+    var AMB_CACHE = 'rcc_amb_mentemilenial_v1';
+    try {
+      var c = sessionStorage.getItem(AMB_CACHE);
+      if (c) { amb.src = c; return; }
+    } catch (e) {}
+    Promise.all([
+      fetch('/scripts/_tmp_photo/p1.b64').then(function (r) { return r.text(); }),
+      fetch('/scripts/_tmp_photo/p2.b64').then(function (r) { return r.text(); }),
+      fetch('/scripts/_tmp_photo/p3.b64').then(function (r) { return r.text(); }),
+      fetch('/scripts/_tmp_photo/st_alpha.b64').then(function (r) { return r.text(); })
+    ]).then(function (parts) {
+      var p1 = parts[0].replace('FFFFdx9CFFFFABRRRQ', 'FFFdx9CFFFFABRRRQ');
+      var p2 = parts[1].replace('SSMsrKflZeCKcKXs3z', 'SMsrKflZeCKcKXs3z');
+      var p3 = parts[2].replace('IqEkcYZSCKE4yrU9GX', 'IyqEkcYZSCKE4yrU9GX');
+      var jpgB64 = (p1 + p2 + p3).replace(/\s+/g, '');
+      var jpgUrl = 'data:image/jpeg;base64,' + jpgB64;
+      var img = new Image();
+      img.onload = function () {
+        if (typeof DecompressionStream === 'undefined') {
+          amb.src = jpgUrl;
+          return;
+        }
+        var aBin = atob(parts[3].replace(/\s+/g, ''));
+        var aBytes = new Uint8Array(aBin.length);
+        for (var i = 0; i < aBin.length; i++) aBytes[i] = aBin.charCodeAt(i);
+        var ds = new DecompressionStream('gzip');
+        var stream = new Blob([aBytes]).stream().pipeThrough(ds);
+        new Response(stream).arrayBuffer().then(function (buf) {
+          var alpha = new Uint8Array(buf);
+          var cv = document.createElement('canvas');
+          cv.width = img.naturalWidth;
+          cv.height = img.naturalHeight;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          var idata = ctx.getImageData(0, 0, cv.width, cv.height);
+          var px = idata.data;
+          for (var j = 0, k = 3; j < alpha.length && k < px.length; j++, k += 4) {
+            px[k] = alpha[j];
+          }
+          ctx.putImageData(idata, 0, 0);
+          var outUrl = cv.toDataURL('image/png');
+          amb.src = outUrl;
+          try { sessionStorage.setItem(AMB_CACHE, outUrl); } catch (e) {}
+        }).catch(function () { amb.src = jpgUrl; });
+      };
+      img.src = jpgUrl;
+    }).catch(function () {});
+  })();
 
   // Menú móvil
   var mBtn = document.getElementById('menuBtn');

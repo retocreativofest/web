@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <title>Reto Creativo Club · Encuentros de dibujo cada semana</title>
 <meta name="description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas (Neo Café · C.C. San Ignacio).">
 <link rel="canonical" href="https://retocreativofest.com/club/">
@@ -13,13 +13,13 @@
 <meta property="og:url" content="https://retocreativofest.com/club/">
 <meta property="og:image" content="https://retocreativofest.com/assets/img/og-rcf.jpg">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css">
+<link rel="stylesheet" href="/club/club.css?v=2">
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Reto Creativo Fest"><img src="/assets/img/logo-rcf-128.webp" alt="Reto Creativo Fest" width="50" height="50"></a>
+    <a class="brand" href="/" aria-label="Reto Creativo Fest"><img id="img-club-brand" src="/assets/img/logo-rcf-128.webp" alt="Reto Creativo Fest" width="50" height="50"></a>
     <button class="menubtn" id="menuBtn" type="button" aria-expanded="false">Menú ▾</button>
     <nav class="nav" id="nav" aria-label="Menú">
       <a href="/">Inicio</a><a href="/reto-semanal.html">Reto semanal</a><a href="/la-app.html">La app</a><a href="/club/" aria-current="page">Club</a><a href="/bazar-creativo.html">Patrocinio</a><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a>
@@ -35,8 +35,8 @@
     <div class="wrap">
       <div>
         <span class="pill p-yellow">Sede fundadora activa · Caracas · Enero 2027</span>
-        <h1 style="margin-top:20px"><img class="club-logo" src="/assets/img/club-logo.svg" alt="Reto Creativo Club"></h1>
-        <p class="lead" style="margin-top:16px">Encuentros de dibujo de 2 horas, una vez por semana, en grupos de hasta 12. Digital o tradicional.</p>
+        <h1 style="margin-top:20px"><img id="img-club-logo" class="club-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Reto Creativo Club" width="535" height="464"></h1>
+        <p class="lead">Encuentros de dibujo de 2 horas, una vez por semana, en grupos de hasta 12. Digital o tradicional.</p>
         <div class="doors">
           <a class="door" href="#sedes" style="--c:var(--yellow)">
             <span class="tag">Quiero dibujar</span>
@@ -73,7 +73,7 @@
       <span class="kicker">Así se ve un encuentro</span>
       <h2 class="h-sec">Una mesa, un tema y 2 horas para dibujar</h2>
       <div class="split">
-        <figure class="pol big-pol" style="--rot:-2.5deg;--c:var(--purple);--tape:var(--yellow)"><img src="/assets/img/galeria-dibujando-800.webp" alt="Dos participantes dibujando juntos en la mesa" width="800" height="533"></figure>
+        <figure class="pol big-pol" style="--rot:-2.5deg;--c:var(--purple);--tape:var(--yellow)"><img id="img-club-pol1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Dos participantes dibujando juntos en la mesa" width="1000" height="667"></figure>
         <div class="split-tx">
           <span class="pill p-cyan">Práctica guiada</span>
           <h3>Dibujas acompañado, a tu ritmo</h3>
@@ -82,7 +82,7 @@
         </div>
       </div>
       <div class="split rev">
-        <figure class="pol big-pol tall" style="--rot:2deg;--c:var(--pink);--tape:var(--cyan)"><img src="/assets/img/app-digi.webp" alt="Dibujo digital o tradicional" width="570" height="760"></figure>
+        <figure class="pol big-pol tall" style="--rot:2deg;--c:var(--pink);--tape:var(--cyan)"><img id="img-club-pol2" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Mano dibujando en una tableta" width="570" height="760"></figure>
         <div class="split-tx">
           <span class="pill p-pink">Digital o tradicional</span>
           <h3>Trae tu cuaderno o tu tableta</h3>
@@ -91,7 +91,7 @@
         </div>
       </div>
       <div class="split">
-        <figure class="pol big-pol tall" style="--rot:-1.5deg;--c:var(--yellow);--tape:var(--pink)"><img src="/assets/img/galeria-ruta-creativa-800.webp" alt="Mesa de revisión en grupo" width="800" height="533"></figure>
+        <figure class="pol big-pol tall" style="--rot:-1.5deg;--c:var(--yellow);--tape:var(--pink)"><img id="img-club-pol3" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Dos participantes revisan juntas un dibujo en el teléfono durante el encuentro" width="750" height="1000"></figure>
         <div class="split-tx">
           <span class="pill p-yellow">Mesa de revisión</span>
           <h3>Comentarios que suman</h3>
@@ -153,7 +153,7 @@
 
       <article class="amb-featured" id="card-mentemilenial">
         <div class="amb-avatar-col">
-          <img class="amb-photo-fit" src="/assets/img/club-mentemilenial.svg" alt="Stefany González (@mentemilenial)">
+          <img id="img-mentemilenial" class="amb-photo-fit" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Stefany González (@mentemilenial)" width="240" height="269">
           <div class="amb-handle">@mentemilenial</div>
           <div class="amb-side-info">
             <b>Neo Café · C.C. San Ignacio</b>
@@ -539,6 +539,6 @@
   </div>
 </footer>
 
-<script src="/club/club.js" defer></script>
+<script src="/club/club.js?v=2" defer></script>
 </body>
 </html>
