@@ -843,4 +843,86 @@
       a.click();
     });
   }
+
+  function downloadClubRulesPdf() {
+    function pdfEsc(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)')
+        .replace(/[^\x20-\xff]/g, '-');
+    }
+    function wrapText(text, maxChars) {
+      var words = String(text || '').split(' '), lines = [], cur = '';
+      for (var i = 0; i < words.length; i++) {
+        var test = cur ? (cur + ' ' + words[i]) : words[i];
+        if (test.length > maxChars && cur) { lines.push(cur); cur = words[i]; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    var sections = [
+      { t: '1. ¿Qué es Reto Creativo Club?', p: 'Es un encuentro recreativo y comunitario de dibujo de 2 horas semanales en grupos de 8 a 12 personas (digital o tradicional). No es un curso ni un taller académico.' },
+      { t: '2. Materiales (responsabilidad del participante)', p: 'El Club NO incluye ni suministra materiales. Cada participante debe llevar sus propios materiales (cuaderno/papel, acrílicos, pinceles, tableta, etc.) bajo su exclusiva responsabilidad.' },
+      { t: '3. Acceso, edad y acompañantes', p: 'El cupo es estrictamente personal: no se permiten acompañantes de ningún tipo. Edad mínima: 16 años. Participantes de 16 a 17 años deben completar la autorización LOPNNA.' },
+      { t: '4. Reserva 24 h, verificación y consumo en local', p: 'Tu puesto queda apartado hasta por 24 horas mientras se verifica tu pago. Si el pago no se procesa correctamente, el cupo se libera. Sesión individual ($15 USD) incluye $5 de consumo; Pase mensual ($30 USD en Fucsia Creativa) incluye 3 sesiones con $2,50 de consumo por sesión.' },
+      { t: '5. Política de reembolsos', p: 'Cada encuentro tiene un máximo de 12 puestos; al reservar le quitas la oportunidad a otra persona. Por ello, el reembolso solo aplica bajo condiciones específicas (por ejemplo: cancelación de la sede).' },
+      { t: '6. Normas de convivencia y asistencia', p: 'Trato respetuoso, puntualidad, cero IA y cero plagio. Una vez verificado tu pago, descarga tu tarjeta QR en Mi espacio de participante y muéstrala al llegar al local.' }
+    ];
+
+    var ops = [];
+    ops.push('0.043 0.043 0.059 rg 40 742 515 62 re f');
+    ops.push('BT /F2 16 Tf 1 0.839 0.039 rg 56 778 Td (' + pdfEsc('RETO CREATIVO CLUB · REGLAS Y POLÍTICAS') + ') Tj ET');
+    ops.push('BT /F1 10 Tf 1 1 1 rg 56 758 Td (' + pdfEsc('Sede Fucsia Creativa · Neo Café (C.C. San Ignacio, Caracas) · retocreativofest.com/club/') + ') Tj ET');
+
+    var y = 712;
+    for (var s = 0; s < sections.length; s++) {
+      ops.push('BT /F2 11.5 Tf 0.42 0.247 0.627 rg 44 ' + y + ' Td (' + pdfEsc(sections[s].t) + ') Tj ET');
+      y -= 16;
+      var lines = wrapText(sections[s].p, 88);
+      for (var l = 0; l < lines.length; l++) {
+        ops.push('BT /F1 10 Tf 0.043 0.043 0.059 rg 44 ' + y + ' Td (' + pdfEsc(lines[l]) + ') Tj ET');
+        y -= 14;
+      }
+      y -= 10;
+    }
+    ops.push('BT /F1 8.5 Tf 0.35 0.33 0.40 rg 44 48 Td (' + pdfEsc('Documento informativo oficial · Reto Creativo Fest · @retocreativofest') + ') Tj ET');
+
+    var streamStr = ops.join('\n');
+    var objs = [
+      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj',
+      '4 0 obj << /Length ' + streamStr.length + ' >>\nstream\n' + streamStr + '\nendstream\nendobj',
+      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj',
+      '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj'
+    ];
+
+    var pdf = '%PDF-1.4\n', offsets = [0];
+    for (var i = 0; i < objs.length; i++) {
+      offsets.push(pdf.length);
+      pdf += objs[i] + '\n';
+    }
+    var xrefStart = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    for (var i = 1; i < offsets.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += 'trailer << /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+
+    var bytes = new Uint8Array(pdf.length);
+    for (var i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    var blob = new Blob([bytes], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Reglas-y-Politicas-Reto-Creativo-Club.pdf';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  var btnDlRules = document.getElementById('btn-dl-rules-pdf');
+  if (btnDlRules) btnDlRules.addEventListener('click', downloadClubRulesPdf);
 })();
