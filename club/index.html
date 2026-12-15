@@ -52,7 +52,7 @@
           </a>
         </div>
         <div style="margin-top:28px;display:flex;justify-content:center">
-          <button type="button" class="btn" id="btn-hero-cupo" style="background:var(--pink);color:var(--white);padding:11px 24px;font-size:15px;box-shadow:5px 5px 0 var(--ink)">¿Ya te inscribiste? Revisar mi cupo</button>
+          <button type="button" class="btn" id="btn-hero-cupo" style="background:var(--pink);color:var(--white);padding:11px 24px;font-size:15px;box-shadow:5px 5px 0 var(--ink)">¿Ya te inscribiste? Revisa tu cupo</button>
         </div>
       </div>
     </div>
@@ -180,9 +180,11 @@
               <span class="amb-reg-tag">Sede activa · Fucsia Creativa</span>
             </div>
             <div class="amb-place">Neo Café · C.C. San Ignacio (Chacao)</div>
-            <div class="amb-time">Miércoles de enero · 5:30 p. m. a 7:30 p. m.</div>
             <div class="amb-meta-row">
               <span class="amb-meta hi">Distrito Capital · Caracas</span>
+            </div>
+            <div class="amb-time">Miércoles de enero · 5:30 p. m. a 7:30 p. m.</div>
+            <div class="amb-meta-row">
               <span class="amb-meta" id="cupo-counter-card">12 de 12 cupos disponibles</span>
             </div>
           </div>
@@ -332,7 +334,9 @@
           <button type="submit" class="btn b-yellow" style="padding:10px 22px;font-size:14px">Consultar</button>
         </form>
 
-        <div class="part-grid" id="portal-content">
+        <div class="part-card" id="portal-status-msg">Ingresa los últimos 4 caracteres de tu pago (o tu código de referencia) y tu correo electrónico para consultar el estado de tu cupo.</div>
+
+        <div class="part-grid" id="portal-content" hidden style="display:none">
           <div class="part-qr-box">
             <span class="hb-pill" id="p-status-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px">Pago en verificación (24 h)</span>
             <canvas id="p-qr-canvas" width="160" height="160" aria-label="Miniatura del código QR"></canvas>
@@ -539,6 +543,6 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=3" defer></script>
+<script src="/club/club.js?v=4" defer></script>
 </body>
 </html>

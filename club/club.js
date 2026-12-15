@@ -312,7 +312,39 @@
   if (rEdad && rLopnna) rEdad.addEventListener('change', function () { rLopnna.hidden = (rEdad.value !== '16-17'); });
   actTotal();
 
-  var ticketData = { nombre: 'Camila Rojas', club: 'Fucsia Creativa · Neo Café', code: 'RCC-DEMO', consumible: '$5 USD', guiaUrl: '' };
+  var ticketData = { nombre: '', club: 'Fucsia Creativa · Neo Café', code: '', consumible: '$5 USD', guiaUrl: '' };
+  var portalStatusMsg = document.getElementById('portal-status-msg');
+  var portalContent = document.getElementById('portal-content');
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function setPortalMessage(msg, isHtml) {
+    if (portalContent) {
+      portalContent.hidden = true;
+      portalContent.style.display = 'none';
+    }
+    if (portalStatusMsg) {
+      portalStatusMsg.hidden = false;
+      portalStatusMsg.style.display = '';
+      if (isHtml) portalStatusMsg.innerHTML = msg;
+      else portalStatusMsg.textContent = msg;
+    }
+  }
+
+  function showVerifiedPortal() {
+    if (portalStatusMsg) {
+      portalStatusMsg.hidden = true;
+      portalStatusMsg.style.display = 'none';
+    }
+    if (portalContent) {
+      portalContent.hidden = false;
+      portalContent.style.display = '';
+    }
+  }
 
   function drawDemoQr(code) {
     var cv = document.getElementById('p-qr-canvas');
@@ -352,7 +384,6 @@
     }
     drawDemoQr(ticketData.code);
   }
-  drawDemoQr('RCC-DEMO');
 
   if (fRes) {
     fRes.addEventListener('submit', function (e) {
@@ -372,7 +403,7 @@
         var btnCopyCode = document.getElementById('btn-copy-code');
         if (btnCopyCode) btnCopyCode.onclick = function () { copyText(finalCode, btnCopyCode); };
         document.getElementById('r-ok-summary').innerHTML =
-          '<b>' + nombre + '</b> (' + correo + '), reservaste <b>' + ticketTxt + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + fechaTxt + '</b> por <b>' + montoTxt + '</b>. Pago reportado: <b>' + c.metodo + '</b> · Últimos 4: <b>*' + ref4 + '</b>.';
+          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b> · Últimos 4: <b>*' + escHtml(ref4) + '</b>.';
         document.getElementById('r-ok').hidden = false;
         document.getElementById('r-ok').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         var pCode = document.getElementById('p-code'), pMail = document.getElementById('p-email');
@@ -380,7 +411,7 @@
         if (pMail) pMail.value = correo;
         var savedObj = { code: finalCode, ref4: ref4, correo: correo, nombre: nombre, club: 'Fucsia Creativa · Neo Café', consumible: consumible };
         try { localStorage.setItem('rcc_last_reserva', JSON.stringify(savedObj)); } catch (err) {}
-        updateTicketPass(savedObj);
+        setPortalMessage('<span class="hb-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px;justify-self:start">Pago en verificación (hasta 24 h)</span><p style="font-size:13.5px;margin-top:4px">Tu código de referencia es <b>' + escHtml(finalCode) + '</b>. Una vez verificado tu pago, aquí se habilitará tu tarjeta QR descargable, la guía de tu semana y las tareas previas.</p>', true);
       }
 
       var encIds = c.plan === 'pase_mensual' ? ['2027-01-13', '2027-01-20', '2027-01-27'] : [document.getElementById('r-fecha').value];
@@ -431,7 +462,6 @@
       var pc = document.getElementById('p-code'), pm = document.getElementById('p-email');
       if (pc) pc.value = saved.ref4 || saved.code;
       if (pm && saved.correo) pm.value = saved.correo;
-      updateTicketPass(saved);
     }
   } catch (err) {}
 
@@ -450,19 +480,35 @@
   if (pLookup) {
     pLookup.addEventListener('submit', function (e) {
       e.preventDefault();
-      var refVal = (document.getElementById('p-code').value || 'RCC-DEMO').trim().toUpperCase();
+      var refVal = (document.getElementById('p-code').value || '').trim().toUpperCase();
       var mailVal = (document.getElementById('p-email').value || '').trim().toLowerCase();
-      if (!APPS_SCRIPT_URL || !mailVal) { drawDemoQr(refVal); return; }
+      if (!refVal || !mailVal) {
+        setPortalMessage('Ingresa los últimos 4 caracteres de tu pago (o tu código de referencia) y tu correo electrónico para consultar el estado de tu cupo.');
+        return;
+      }
+      if (!APPS_SCRIPT_URL) {
+        setPortalMessage('El servicio de consulta no está disponible en este momento.');
+        return;
+      }
+      setPortalMessage('Consultando el estado de tu cupo…');
       fetch(APPS_SCRIPT_URL + '?action=consultar_cupo&email=' + encodeURIComponent(mailVal) + '&ref=' + encodeURIComponent(refVal))
         .then(function (r) { return r.json(); })
         .then(function (res) {
-          if (!res || !res.ok) { alert((res && res.error) || 'No se encontró la reserva.'); return; }
-          var pill = document.getElementById('p-status-pill');
-          var verif = String(res.estado_pago || '').toLowerCase() === 'verificado';
-          if (pill) {
-            pill.textContent = verif ? 'Pago verificado' : 'Pago en verificación (24 h)';
-            pill.style.background = verif ? 'var(--cyan)' : 'var(--yellow)';
+          if (!res || !res.ok) {
+            setPortalMessage((res && res.error) || 'No encontramos una inscripción con esos datos.');
+            return;
           }
+          var verif = String(res.estado_pago || '').toLowerCase() === 'verificado';
+          if (!verif) {
+            setPortalMessage('<span class="hb-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px;justify-self:start">Pago en verificación (hasta 24 h)</span><p style="font-size:13.5px;margin-top:4px">Tu inscripción (<b>' + escHtml(res.codigo_qr || refVal) + '</b>) sigue en verificación de pago. Una vez confirmado el pago, aquí se habilitarán tu tarjeta QR descargable, la guía de tu semana y las tareas previas.</p>', true);
+            return;
+          }
+          var pill = document.getElementById('p-status-pill');
+          if (pill) {
+            pill.textContent = 'Pago verificado';
+            pill.style.background = 'var(--cyan)';
+          }
+          showVerifiedPortal();
           updateTicketPass({
             nombre: res.nombre,
             club: res.club,
@@ -470,13 +516,16 @@
             consumible: res.consumible,
             guiaUrl: res.guia_s1 || res.guia_s2 || res.guia_s3 || ''
           });
-        }).catch(function () { drawDemoQr(refVal); });
+        }).catch(function () {
+          setPortalMessage('No pudimos consultar tu cupo en este momento. Intenta de nuevo en unos segundos.');
+        });
     });
   }
 
   var btnDlQr = document.getElementById('btn-dl-qr');
   if (btnDlQr) {
     btnDlQr.addEventListener('click', function () {
+      if (!portalContent || portalContent.hidden) return;
       var qrCv = document.getElementById('p-qr-canvas');
       if (!qrCv) return;
       var out = document.createElement('canvas'); out.width = 720; out.height = 1280;
