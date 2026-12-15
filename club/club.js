@@ -429,7 +429,7 @@
       var ref4 = document.getElementById('r-ref4').value.trim();
       var fechaPago = (document.getElementById('r-fecha-pago') || {}).value || '';
       var code = 'RCC-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-      var consumible = c.plan === 'pase_mensual' ? '$2 USD' : '$5 USD';
+      var consumible = c.plan === 'pase_mensual' ? '$2.50 USD' : '$5 USD';
       var montoTxt = c.metodo === 'Pago Móvil' ? ('$' + c.base + ' USD (Bs. ' + c.bs + ')') : ('$' + c.total.toFixed(2) + ' USD (' + c.comNota + ')');
 
       function mostrarConfirmacion(finalCode) {
