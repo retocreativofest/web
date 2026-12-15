@@ -845,76 +845,298 @@
   }
 
   function downloadClubRulesPdf() {
-    function pdfEsc(str) {
-      return String(str || '')
-        .replace(/\\/g, '\\\\')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)')
-        .replace(/[^\x20-\xff]/g, '-');
+    var W = 1190, H = 1684; // A4 @ 144 DPI
+
+    function makeCanvas() {
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      return cv;
     }
-    function wrapText(text, maxChars) {
+
+    function rrPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+      else ctx.rect(x, y, w, h);
+    }
+
+    function drawSparkle(ctx, cx, cy, s, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s);
+      ctx.quadraticCurveTo(cx + s * 0.14, cy - s * 0.14, cx + s, cy);
+      ctx.quadraticCurveTo(cx + s * 0.14, cy + s * 0.14, cx, cy + s);
+      ctx.quadraticCurveTo(cx - s * 0.14, cy + s * 0.14, cx - s, cy);
+      ctx.quadraticCurveTo(cx - s * 0.14, cy - s * 0.14, cx, cy - s);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawRuledBg(ctx) {
+      ctx.fillStyle = '#F9F6FE';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#EAE2F5';
+      ctx.lineWidth = 2;
+      for (var y = 64; y < H; y += 46) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
+    function drawPill(ctx, text, cx, cy, bg, fg, padX, h, fontSize) {
+      ctx.save();
+      ctx.font = '800 ' + (fontSize || 34) + 'px Poppins, sans-serif';
+      var tw = ctx.measureText(text).width;
+      var w = tw + (padX || 64) * 2;
+      var x = cx - w / 2, y = cy - h / 2, r = h / 2;
+      ctx.fillStyle = '#0B0B0F';
+      rrPath(ctx, x + 7, y + 7, w, h, r); ctx.fill();
+      ctx.fillStyle = bg;
+      rrPath(ctx, x, y, w, h, r); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0B0B0F'; ctx.stroke();
+      ctx.fillStyle = fg || '#0B0B0F';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 2);
+      ctx.restore();
+    }
+
+    function wrapLines(ctx, text, maxW) {
       var words = String(text || '').split(' '), lines = [], cur = '';
       for (var i = 0; i < words.length; i++) {
         var test = cur ? (cur + ' ' + words[i]) : words[i];
-        if (test.length > maxChars && cur) { lines.push(cur); cur = words[i]; }
+        if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
         else cur = test;
       }
       if (cur) lines.push(cur);
       return lines;
     }
 
-    var sections = [
-      { t: '1. ¿Qué es Reto Creativo Club?', p: 'Es un encuentro recreativo y comunitario de dibujo de 2 horas semanales en grupos de 8 a 12 personas (digital o tradicional). No es un curso ni un taller académico.' },
-      { t: '2. Materiales (responsabilidad del participante)', p: 'El Club NO incluye ni suministra materiales. Cada participante debe llevar sus propios materiales (cuaderno/papel, acrílicos, pinceles, tableta, etc.) bajo su exclusiva responsabilidad.' },
-      { t: '3. Acceso, edad y acompañantes', p: 'El cupo es estrictamente personal: no se permiten acompañantes de ningún tipo. Edad mínima: 16 años. Participantes de 16 a 17 años deben completar la autorización LOPNNA.' },
-      { t: '4. Reserva 24 h, verificación y consumo en local', p: 'Tu puesto queda apartado hasta por 24 horas mientras se verifica tu pago. Si el pago no se procesa correctamente, el cupo se libera. Sesión individual ($15 USD) incluye $5 de consumo; Pase mensual ($30 USD en Fucsia Creativa) incluye 3 sesiones con $2,50 de consumo por sesión.' },
-      { t: '5. Política de reembolsos', p: 'Cada encuentro tiene un máximo de 12 puestos; al reservar le quitas la oportunidad a otra persona. Por ello, el reembolso solo aplica bajo condiciones específicas (por ejemplo: cancelación de la sede).' },
-      { t: '6. Normas de convivencia y asistencia', p: 'Trato respetuoso, puntualidad, cero IA y cero plagio. Una vez verificado tu pago, descarga tu tarjeta QR en Mi espacio de participante y muéstrala al llegar al local.' }
-    ];
-
-    var ops = [];
-    ops.push('0.043 0.043 0.059 rg 40 742 515 62 re f');
-    ops.push('BT /F2 16 Tf 1 0.839 0.039 rg 56 778 Td (' + pdfEsc('RETO CREATIVO CLUB · REGLAS Y POLÍTICAS') + ') Tj ET');
-    ops.push('BT /F1 10 Tf 1 1 1 rg 56 758 Td (' + pdfEsc('Sede Fucsia Creativa · Neo Café (C.C. San Ignacio, Caracas) · retocreativofest.com/club/') + ') Tj ET');
-
-    var y = 712;
-    for (var s = 0; s < sections.length; s++) {
-      ops.push('BT /F2 11.5 Tf 0.42 0.247 0.627 rg 44 ' + y + ' Td (' + pdfEsc(sections[s].t) + ') Tj ET');
-      y -= 16;
-      var lines = wrapText(sections[s].p, 88);
-      for (var l = 0; l < lines.length; l++) {
-        ops.push('BT /F1 10 Tf 0.043 0.043 0.059 rg 44 ' + y + ' Td (' + pdfEsc(lines[l]) + ') Tj ET');
-        y -= 14;
+    function drawCard(ctx, x, y, w, h, bg, dashed, shadow) {
+      ctx.save();
+      if (shadow !== false) {
+        ctx.fillStyle = '#0B0B0F';
+        rrPath(ctx, x + 7, y + 7, w, h, 24); ctx.fill();
       }
-      y -= 10;
+      ctx.fillStyle = bg || '#FFFFFF';
+      rrPath(ctx, x, y, w, h, 24); ctx.fill();
+      if (dashed) ctx.setLineDash([12, 8]);
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#0B0B0F'; ctx.stroke();
+      ctx.restore();
     }
-    ops.push('BT /F1 8.5 Tf 0.35 0.33 0.40 rg 44 48 Td (' + pdfEsc('Documento informativo oficial · Reto Creativo Fest · @retocreativofest') + ') Tj ET');
 
-    var streamStr = ops.join('\n');
-    var objs = [
-      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj',
-      '4 0 obj << /Length ' + streamStr.length + ' >>\nstream\n' + streamStr + '\nendstream\nendobj',
-      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj',
-      '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj'
+    function drawFooter(ctx, pageNum, totalPages) {
+      ctx.save();
+      ctx.fillStyle = '#6B3FA0';
+      ctx.font = '700 21px Quicksand, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Reglas y Políticas Oficiales · Reto Creativo Club · Página ' + pageNum + ' de ' + totalPages, W / 2, H - 56);
+      var logo = document.getElementById('img-club-logo');
+      if (logo && logo.complete && logo.naturalWidth) {
+        var lw = 110, lh = lw * (logo.naturalHeight / logo.naturalWidth);
+        ctx.drawImage(logo, W - lw - 52, H - lh - 28, lw, lh);
+      }
+      ctx.restore();
+    }
+
+    // --- PÁGINA 1: PORTADA ---
+    var c1 = makeCanvas(), ctx1 = c1.getContext('2d');
+    ctx1.fillStyle = '#F7F3FC'; ctx1.fillRect(0, 0, W, H);
+    var stripeColors = ['#FFD60A', '#F0479B', '#84D7DF', '#AA57F7'];
+    for (var i = 0; i < 4; i++) {
+      ctx1.fillStyle = stripeColors[i];
+      ctx1.fillRect(0, i * (H / 4), 48, H / 4 + 2);
+    }
+    drawSparkle(ctx1, 1005, 190, 56, '#FFD60A');
+    drawSparkle(ctx1, 935, 345, 24, '#84D7DF');
+    drawSparkle(ctx1, 1015, 1180, 34, '#AA57F7');
+    drawSparkle(ctx1, 185, 1345, 42, '#F0479B');
+
+    var logoImg = document.getElementById('img-club-logo');
+    if (logoImg && logoImg.complete && logoImg.naturalWidth) {
+      var lw = 450, lh = lw * (logoImg.naturalHeight / logoImg.naturalWidth);
+      ctx1.drawImage(logoImg, (W - lw) / 2, 180, lw, lh);
+    } else {
+      drawPill(ctx1, 'RETO CREATIVO CLUB', W / 2, 340, '#FFD60A', '#0B0B0F', 54, 84, 42);
+    }
+
+    drawPill(ctx1, 'Documento oficial · Participantes', W / 2, 650, '#FFD60A', '#0B0B0F', 40, 56, 26);
+
+    ctx1.fillStyle = '#0B0B0F';
+    ctx1.textAlign = 'center';
+    ctx1.font = '800 84px Poppins, sans-serif';
+    ctx1.fillText('Reglas y Políticas', W / 2, 795);
+    ctx1.fillText('del Club', W / 2, 890);
+
+    ctx1.fillStyle = '#6B3FA0';
+    ctx1.font = '800 32px Poppins, sans-serif';
+    ctx1.fillText('Normas, materiales, reservas y reembolsos', W / 2, 975);
+
+    drawCard(ctx1, 220, 1060, 750, 155, '#FFFFFF', false, true);
+    ctx1.fillStyle = '#4A4458';
+    ctx1.font = '600 24px Quicksand, sans-serif';
+    ctx1.fillText('Sede activa · Fucsia Creativa', W / 2, 1112);
+    ctx1.fillStyle = '#0B0B0F';
+    ctx1.font = '800 31px Poppins, sans-serif';
+    ctx1.fillText('Neo Café · C.C. San Ignacio (Caracas)', W / 2, 1168);
+
+    ctx1.fillStyle = '#3A3446';
+    ctx1.font = '600 23px Quicksand, sans-serif';
+    ctx1.fillText('retocreativofest.com/club · @retocreativofest', W / 2, 1340);
+
+    // --- PÁGINA 2: REGLAS GENERALES, MATERIALES Y ACCESO ---
+    var c2 = makeCanvas(), ctx2 = c2.getContext('2d');
+    drawRuledBg(ctx2);
+    drawPill(ctx2, 'REGLAS DEL CLUB', W / 2, 118, '#FFD60A', '#0B0B0F', 58, 76, 36);
+
+    var p2Blocks = [
+      { title: '¿Qué es Reto Creativo Club?', bg: '#FFFFFF', dot: '#84D7DF', body: 'Es un encuentro recreativo y comunitario de dibujo de 2 horas semanales en grupos de 8 a 12 personas (digital o tradicional). No es un curso ni un taller académico; compartimos práctica guiada, mesa de revisión y retos contrarreloj.' },
+      { title: 'Materiales (no incluidos · tu responsabilidad)', bg: '#FFF8D6', dot: '#FFD60A', body: 'El Club NO incluye ni suministra materiales. Cada participante debe llevar sus propios materiales (cuaderno o papel, acrílicos, pinceles, tableta, etc.) bajo su exclusiva responsabilidad.' },
+      { title: 'Acceso, edad y acompañantes', bg: '#FFE8F3', dot: '#F0479B', body: 'Tu cupo es estrictamente personal: NO se permiten acompañantes de ningún tipo. Edad mínima: 16 años. Participantes de 16 y 17 años deben completar la autorización LOPNNA de su representante antes de asistir.' },
+      { title: 'Reserva 24 h, verificación y consumo', bg: '#E8F7F9', dot: '#84D7DF', body: 'Al inscribirte, tu puesto queda apartado hasta por 24 horas mientras verificamos el pago. Si el pago no se procesó correctamente, el cupo se libera. Sesión ($15 USD) incluye $5 de consumo; Pase mensual ($30 USD en Fucsia Creativa) incluye 3 sesiones con $2,50 de consumo en cada una.' }
     ];
 
-    var pdf = '%PDF-1.4\n', offsets = [0];
-    for (var i = 0; i < objs.length; i++) {
-      offsets.push(pdf.length);
-      pdf += objs[i] + '\n';
-    }
-    var xrefStart = pdf.length;
-    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
-    for (var i = 1; i < offsets.length; i++) {
-      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
-    }
-    pdf += 'trailer << /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+    var y2 = 205;
+    for (var b = 0; b < p2Blocks.length; b++) {
+      var blk = p2Blocks[b];
+      ctx2.font = '600 25px Quicksand, sans-serif';
+      var lines2 = wrapLines(ctx2, blk.body, 930);
+      var ch2 = 88 + lines2.length * 36 + 26;
+      drawCard(ctx2, 75, y2, W - 150, ch2, blk.bg, false, true);
 
-    var bytes = new Uint8Array(pdf.length);
-    for (var i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
-    var blob = new Blob([bytes], { type: 'application/pdf' });
+      ctx2.fillStyle = blk.dot;
+      ctx2.beginPath(); ctx2.arc(124, y2 + 44, 13, 0, Math.PI * 2); ctx2.fill();
+      ctx2.lineWidth = 3; ctx2.strokeStyle = '#0B0B0F'; ctx2.stroke();
+
+      ctx2.fillStyle = '#0B0B0F';
+      ctx2.font = '800 28px Poppins, sans-serif';
+      ctx2.textAlign = 'left';
+      ctx2.fillText(blk.title, 152, y2 + 54);
+
+      ctx2.font = '600 25px Quicksand, sans-serif';
+      ctx2.fillStyle = '#25212E';
+      for (var ln = 0; ln < lines2.length; ln++) {
+        ctx2.fillText(lines2[ln], 112, y2 + 104 + ln * 36);
+      }
+      y2 += ch2 + 34;
+    }
+    drawFooter(ctx2, 2, 3);
+
+    // --- PÁGINA 3: POLÍTICAS DE REEMBOLSO ESPECÍFICAS + CONVIVENCIA ---
+    var c3 = makeCanvas(), ctx3 = c3.getContext('2d');
+    drawRuledBg(ctx3);
+    drawPill(ctx3, 'POLÍTICAS DE REEMBOLSO', W / 2, 118, '#F0479B', '#FFFFFF', 56, 76, 36);
+
+    var p3Rules = [
+      { tag: 'NO APLICA REEMBOLSO', tagBg: '#FFE0EF', body: 'Cada encuentro tiene máximo 12 cupos; al reservar ocupas un lugar que otra persona no podrá usar. No hay reembolsos por inasistencia, llegada tarde, error al elegir fecha o cancelación voluntaria.' },
+      { tag: 'REEMBOLSO 100% O TRASLADO', tagBg: '#DCFCE7', body: 'Aplica únicamente si el Club o el local aliado cancelan la sesión, o si no se alcanza el quórum mínimo (8 inscritos). Podrás elegir reembolso total (vía Pago Móvil BCV o mismo método en hasta 48 h hábiles) o traslado a la próxima fecha.' },
+      { tag: 'CAMBIO DE FECHA (>= 48 HORAS)', tagBg: '#E3F5F7', body: 'Si avisas por WhatsApp o correo con al menos 48 horas de anticipación, puedes solicitar 1 único traslado de fecha dentro del mismo mes (sujeto a cupo). Con menos de 48 h no hay traslados ni reembolsos.' },
+      { tag: 'PASE MENSUAL Y PAGOS DUPLICADOS', tagBg: '#FFF3C4', body: 'El Pase mensual ($30 USD) no tiene reembolsos parciales por sesiones no asistidas. Si realizaste un pago duplicado o por monto erróneo antes de aprobarse, Coordinación gestiona la devolución tras validar el soporte bancario.' },
+      { tag: 'MENORES (16-17) SIN LOPNNA', tagBg: '#E9DDF5', body: 'Si el representante no completa la autorización LOPNNA antes del encuentro, el menor no podrá ingresar y no aplica reembolso (podrá reprogramar una vez firmada dentro del mismo mes).' }
+    ];
+
+    var y3 = 195;
+    for (var r = 0; r < p3Rules.length; r++) {
+      var rl = p3Rules[r];
+      ctx3.font = '600 23.5px Quicksand, sans-serif';
+      var lines3 = wrapLines(ctx3, rl.body, 940);
+      var ch3 = 72 + lines3.length * 34 + 22;
+      drawCard(ctx3, 75, y3, W - 150, ch3, '#FFFFFF', false, true);
+
+      ctx3.fillStyle = rl.tagBg;
+      rrPath(ctx3, 102, y3 + 18, 430, 38, 19); ctx3.fill();
+      ctx3.lineWidth = 2.5; ctx3.strokeStyle = '#0B0B0F'; ctx3.stroke();
+      ctx3.fillStyle = '#0B0B0F';
+      ctx3.font = '800 20px Poppins, sans-serif';
+      ctx3.textAlign = 'center';
+      ctx3.fillText(rl.tag, 317, y3 + 44);
+
+      ctx3.textAlign = 'left';
+      ctx3.font = '600 23.5px Quicksand, sans-serif';
+      ctx3.fillStyle = '#25212E';
+      for (var ln3 = 0; ln3 < lines3.length; ln3++) {
+        ctx3.fillText(lines3[ln3], 106, y3 + 88 + ln3 * 34);
+      }
+      y3 += ch3 + 22;
+    }
+
+    drawCard(ctx3, 75, y3 + 8, W - 150, 150, '#FFF9DB', true, false);
+    ctx3.fillStyle = '#0B0B0F';
+    ctx3.font = '800 25px Poppins, sans-serif';
+    ctx3.textAlign = 'left';
+    ctx3.fillText('Normas de convivencia y asistencia:', 108, y3 + 52);
+    ctx3.font = '600 23px Quicksand, sans-serif';
+    ctx3.fillText('• Trato respetuoso, puntualidad, cero IA y cero plagio.', 108, y3 + 92);
+    ctx3.fillText('• Presenta tu tarjeta QR descargada de Mi espacio de participante al llegar.', 108, y3 + 128);
+
+    drawFooter(ctx3, 3, 3);
+
+    // Empaquetar las 3 páginas JPEG en un PDF 1.4 válido
+    var canvases = [c1, c2, c3];
+    var chunks = [];
+    var totalBytes = 0;
+    function pushAscii(str) {
+      var arr = new Uint8Array(str.length);
+      for (var i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i) & 0xff;
+      chunks.push(arr); totalBytes += arr.length;
+    }
+    function pushBytes(u8) { chunks.push(u8); totalBytes += u8.length; }
+    function dataUrlToBytes(url) {
+      var b64 = url.split(',')[1];
+      var bin = atob(b64);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    pushAscii('%PDF-1.4\n');
+    var offsets = [0];
+    offsets.push(0);
+    offsets.push(0);
+
+    var catStr = '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n';
+    var pagesKids = [];
+    var pageObjs = [];
+    for (var p = 0; p < canvases.length; p++) {
+      var imgId = 3 + p * 3;
+      var contId = 4 + p * 3;
+      var pageId = 5 + p * 3;
+      pagesKids.push(pageId + ' 0 R');
+      pageObjs.push({ imgId: imgId, contId: contId, pageId: pageId, jpg: dataUrlToBytes(canvases[p].toDataURL('image/jpeg', 0.9)) });
+    }
+    var pagesStr = '2 0 obj << /Type /Pages /Kids [' + pagesKids.join(' ') + '] /Count ' + canvases.length + ' >> endobj\n';
+
+    offsets[1] = totalBytes; pushAscii(catStr);
+    offsets[2] = totalBytes; pushAscii(pagesStr);
+
+    for (var p = 0; p < pageObjs.length; p++) {
+      var po = pageObjs[p];
+      offsets[po.imgId] = totalBytes;
+      pushAscii(po.imgId + ' 0 obj << /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + po.jpg.length + ' >>\nstream\n');
+      pushBytes(po.jpg);
+      pushAscii('\nendstream\nendobj\n');
+
+      var streamCmd = 'q 595 0 0 842 0 0 cm /Im1 Do Q';
+      offsets[po.contId] = totalBytes;
+      pushAscii(po.contId + ' 0 obj << /Length ' + streamCmd.length + ' >>\nstream\n' + streamCmd + '\nendstream\nendobj\n');
+
+      offsets[po.pageId] = totalBytes;
+      pushAscii(po.pageId + ' 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ' + po.contId + ' 0 R /Resources << /XObject << /Im1 ' + po.imgId + ' 0 R >> >> >> endobj\n');
+    }
+
+    var xrefStart = totalBytes;
+    var maxObj = 2 + pageObjs.length * 3;
+    pushAscii('xref\n0 ' + (maxObj + 1) + '\n0000000000 65535 f \n');
+    for (var k = 1; k <= maxObj; k++) {
+      pushAscii(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushAscii('trailer << /Size ' + (maxObj + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+    var outPdf = new Uint8Array(totalBytes);
+    var pos = 0;
+    for (var c = 0; c < chunks.length; c++) {
+      outPdf.set(chunks[c], pos);
+      pos += chunks[c].length;
+    }
+    var blob = new Blob([outPdf], { type: 'application/pdf' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
