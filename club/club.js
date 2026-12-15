@@ -373,17 +373,258 @@
     }
   }
 
+  // Generador de Código QR real (ISO/IEC 18004, Modo Byte, ECC M)
+  var QR_ENCODE = (function () {
+    var EXP = new Array(256), LOG = new Array(256);
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x = x << 1;
+      if (x & 256) x ^= 0x11d;
+    }
+    EXP[255] = EXP[0];
+
+    function gfMul(a, b) {
+      return (a === 0 || b === 0) ? 0 : EXP[(LOG[a] + LOG[b]) % 255];
+    }
+
+    function rsGenPoly(ecLen) {
+      var g = [1];
+      for (var i = 0; i < ecLen; i++) {
+        var next = new Array(g.length + 1).fill(0);
+        var root = EXP[i];
+        for (var j = 0; j < g.length; j++) {
+          next[j] ^= g[j];
+          next[j + 1] ^= gfMul(g[j], root);
+        }
+        g = next;
+      }
+      return g;
+    }
+
+    function rsCompute(data, ecLen) {
+      var gen = rsGenPoly(ecLen);
+      var res = data.concat(new Array(ecLen).fill(0));
+      for (var i = 0; i < data.length; i++) {
+        var coef = res[i];
+        if (coef !== 0) {
+          for (var j = 0; j < gen.length; j++) {
+            res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    // Versiones 1, 2, 3 con ECC Nivel M (00)
+    var SPECS = [
+      { ver: 1, size: 21, dataCw: 16, ecCw: 10, align: [] },
+      { ver: 2, size: 25, dataCw: 28, ecCw: 16, align: [6, 18] },
+      { ver: 3, size: 29, dataCw: 44, ecCw: 26, align: [6, 22] }
+    ];
+
+    function utf8Bytes(str) {
+      var out = [];
+      for (var i = 0; i < str.length; i++) {
+        var c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+      return out;
+    }
+
+    function formatBits(maskId) {
+      var d = maskId << 10;
+      var g = 0x537;
+      for (var i = 4; i >= 0; i--) {
+        if ((d >> (i + 10)) & 1) d ^= (g << i);
+      }
+      return ((maskId << 10) | d) ^ 0x5412;
+    }
+
+    function maskBit(maskId, r, c) {
+      switch (maskId) {
+        case 0: return (r + c) % 2 === 0;
+        case 1: return r % 2 === 0;
+        case 2: return c % 3 === 0;
+        case 3: return (r + c) % 3 === 0;
+        case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+        case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+        case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+      }
+      return false;
+    }
+
+    function penalty(mat, n) {
+      var p = 0, r, c, run, last;
+      for (r = 0; r < n; r++) {
+        run = 0; last = -1;
+        for (c = 0; c < n; c++) {
+          if (mat[r][c] === last) { run++; if (run === 5) p += 3; else if (run > 5) p += 1; }
+          else { run = 1; last = mat[r][c]; }
+        }
+      }
+      for (c = 0; c < n; c++) {
+        run = 0; last = -1;
+        for (r = 0; r < n; r++) {
+          if (mat[r][c] === last) { run++; if (run === 5) p += 3; else if (run > 5) p += 1; }
+          else { run = 1; last = mat[r][c]; }
+        }
+      }
+      for (r = 0; r < n - 1; r++) {
+        for (c = 0; c < n - 1; c++) {
+          var v = mat[r][c];
+          if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) p += 3;
+        }
+      }
+      var dark = 0;
+      for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (mat[r][c]) dark++;
+      var pct = Math.abs((dark * 100) / (n * n) - 50);
+      p += Math.floor(pct / 5) * 10;
+      return p;
+    }
+
+    return function encode(text) {
+      var bytes = utf8Bytes(String(text || ''));
+      var spec = SPECS.find(function (s) { return bytes.length <= s.dataCw - 2; }) || SPECS[SPECS.length - 1];
+      if (bytes.length > spec.dataCw - 2) bytes = bytes.slice(0, spec.dataCw - 2);
+      var n = spec.size;
+
+      var bits = [];
+      function pushBits(val, len) {
+        for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      }
+      pushBits(4, 4);
+      pushBits(bytes.length, 8);
+      for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+      var capBits = spec.dataCw * 8;
+      pushBits(0, Math.min(4, capBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      var padBytes = [0xec, 0x11], pi = 0;
+      while (bits.length < capBits) { pushBits(padBytes[pi % 2], 8); pi++; }
+
+      var dataCw = [];
+      for (var i = 0; i < bits.length; i += 8) {
+        var b = 0;
+        for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        dataCw.push(b);
+      }
+      var ecCw = rsCompute(dataCw, spec.ecCw);
+      var allCw = dataCw.concat(ecCw);
+      var allBits = [];
+      for (var i = 0; i < allCw.length; i++) {
+        for (var j = 7; j >= 0; j--) allBits.push((allCw[i] >> j) & 1);
+      }
+
+      var base = [], fixed = [];
+      for (var r = 0; r < n; r++) {
+        base.push(new Array(n).fill(0));
+        fixed.push(new Array(n).fill(false));
+      }
+
+      function setFixed(r, c, val) {
+        if (r >= 0 && r < n && c >= 0 && c < n) { base[r][c] = val ? 1 : 0; fixed[r][c] = true; }
+      }
+      function drawFinder(r0, c0) {
+        for (var dr = -1; dr <= 7; dr++) {
+          for (var dc = -1; dc <= 7; dc++) {
+            var inSep = dr === -1 || dr === 7 || dc === -1 || dc === 7;
+            var isDark = !inSep && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setFixed(r0 + dr, c0 + dc, isDark);
+          }
+        }
+      }
+      drawFinder(0, 0);
+      drawFinder(0, n - 7);
+      drawFinder(n - 7, 0);
+
+      for (var i = 0; i < spec.align.length; i++) {
+        for (var j = 0; j < spec.align.length; j++) {
+          var ar = spec.align[i], ac = spec.align[j];
+          if (fixed[ar][ac]) continue;
+          for (var dr = -2; dr <= 2; dr++) {
+            for (var dc = -2; dc <= 2; dc++) {
+              setFixed(ar + dr, ac + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+            }
+          }
+        }
+      }
+
+      for (var i = 8; i < n - 8; i++) {
+        if (!fixed[6][i]) setFixed(6, i, i % 2 === 0);
+        if (!fixed[i][6]) setFixed(i, 6, i % 2 === 0);
+      }
+      setFixed(n - 8, 8, 1);
+
+      for (var i = 0; i < 9; i++) {
+        if (i !== 6) { fixed[8][i] = true; fixed[i][8] = true; }
+      }
+      for (var i = n - 8; i < n; i++) fixed[8][i] = true;
+      for (var i = n - 7; i < n; i++) fixed[i][8] = true;
+
+      var bitIdx = 0, up = true;
+      for (var col = n - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (var step = 0; step < n; step++) {
+          var r = up ? (n - 1 - step) : step;
+          for (var dc = 0; dc < 2; dc++) {
+            var c = col - dc;
+            if (!fixed[r][c]) {
+              base[r][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      var bestMat = null, bestScore = Infinity;
+      for (var m = 0; m < 8; m++) {
+        var mat = base.map(function (row, r) {
+          return row.map(function (v, c) {
+            return fixed[r][c] ? v : (maskBit(m, r, c) ? (v ^ 1) : v);
+          });
+        });
+        var fb = formatBits(m);
+        for (var i = 0; i < 15; i++) {
+          var bit = (fb >> i) & 1;
+          if (i < 6) mat[i][8] = bit;
+          else if (i < 8) mat[i + 1][8] = bit;
+          else mat[n - 15 + i][8] = bit;
+
+          if (i < 8) mat[8][n - 1 - i] = bit;
+          else if (i < 9) mat[8][15 - i] = bit;
+          else mat[8][14 - i] = bit;
+        }
+        var sc = penalty(mat, n);
+        if (sc < bestScore) { bestScore = sc; bestMat = mat; }
+      }
+      return bestMat;
+    };
+  })();
+
   function drawDemoQr(code) {
     var cv = document.getElementById('p-qr-canvas');
     if (!cv || !cv.getContext) return;
-    var ctx = cv.getContext('2d'), sz = 160, cell = 8, n = Math.floor(sz / cell);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, sz, sz);
+    var mat = QR_ENCODE(code || 'RCC-DEMO');
+    var n = mat.length;
+    var quiet = 2;
+    var total = n + quiet * 2;
+    var sz = 160;
+    var cell = Math.floor(sz / total);
+    var drawSz = cell * total;
+    var off = Math.floor((sz - drawSz) / 2);
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, sz, sz);
     ctx.fillStyle = '#0B0B0F';
-    var seed = 0; for (var i = 0; i < code.length; i++) seed = (seed * 31 + code.charCodeAt(i)) % 9973;
-    for (var y = 1; y < n - 1; y++) {
-      for (var x = 1; x < n - 1; x++) {
-        var inCorner = (x < 6 && y < 6) || (x > n - 7 && y < 6) || (x < 6 && y > n - 7);
-        if (inCorner || ((x * 17 + y * 31 + seed) % 3 === 0)) ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (mat[r][c]) {
+          ctx.fillRect(off + (c + quiet) * cell, off + (r + quiet) * cell, cell, cell);
+        }
       }
     }
     var lbl = document.getElementById('p-qr-label'); if (lbl) lbl.textContent = code;
