@@ -304,10 +304,16 @@
           <div class="hold-badge" id="r-ok" hidden role="status" aria-live="polite">
             <div class="hb-top">
               <span class="hb-pill">Cupo reservado hasta por 24 horas</span>
-              <span style="display:inline-flex;align-items:center;gap:6px">
-                <span class="hb-code" id="r-code">RCC-DEMO</span>
-                <button type="button" class="copy-btn" id="btn-copy-code" style="margin-top:0;padding:3px 10px">Copiar código</button>
-              </span>
+            </div>
+            <div style="background:var(--white);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:8px;margin:4px 0">
+              <div style="font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--violet)">⚠️ Guarda este código de reserva</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+                <span class="hb-code" id="r-code" style="font-size:22px;padding:6px 14px;border-width:2px;background:var(--cream)">RCC-DEMO</span>
+                <button type="button" class="btn b-yellow" id="btn-copy-code" style="padding:8px 16px;font-size:13.5px;margin-top:0">Copiar código</button>
+              </div>
+              <p style="font-size:13px;font-weight:700;color:var(--ink);margin:0">
+                Guárdalo en tus notas o tómale captura de pantalla: lo necesitarás junto con tu correo para revisar tu cupo y descargar tu pase QR.
+              </p>
             </div>
             <p id="r-ok-summary" style="font-size:13.5px"></p>
             <ul>
