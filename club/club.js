@@ -197,7 +197,6 @@
   var btnSelect = document.getElementById('btn-select-mentemilenial');
   var btnClose = document.getElementById('btn-close-reserva');
   var rFechaW = document.getElementById('r-fecha-wrap');
-  var rUsd = document.getElementById('r-total-usd'), rBs = document.getElementById('r-total-bs');
   var rEdad = document.getElementById('r-edad'), rLopnna = document.getElementById('r-lopnna');
   var rMetodo = document.getElementById('r-metodo'), rPayDetails = document.getElementById('r-pay-details');
 
@@ -259,10 +258,11 @@
   function renderPayDetails() {
     if (!rMetodo || !rPayDetails) return;
     var c = calcMonto(), m = c.metodo, copyStr = '';
+    var planLbl = c.plan === 'pase_mensual' ? '3 sesiones' : '1 sesión';
     if (m === 'Pago Móvil') {
       copyStr = '0172 Bancamiga\n26822956\n04120390423\nBs. ' + c.bs;
       rPayDetails.innerHTML =
-        '<b>Datos para Pago Móvil</b>' +
+        '<b>Datos para Pago Móvil · ' + planLbl + '</b>' +
         '<dl class="pay-list">' +
           '<div class="pay-row"><dt>Titular</dt><dd><code>Stefany Gonzalez</code></dd></div>' +
           '<div class="pay-row"><dt>Banco</dt><dd><code>0172 Bancamiga</code></dd></div>' +
@@ -270,33 +270,37 @@
           '<div class="pay-row"><dt>Teléfono</dt><dd><code>0412-0390423</code></dd></div>' +
           '<div class="pay-row"><dt>Monto exacto</dt><dd><code>Bs. ' + c.bs + '</code></dd></div>' +
         '</dl>' +
+        '<div class="pay-note">Equivale a <b>$' + c.base + ' USD</b> · Tasa BCV ' + bcv.tasa.toFixed(2) + ' (' + bcv.fecha + ') · 0% comisión</div>' +
         '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar datos</button>';
     } else if (m === 'Binance') {
       copyStr = 'stefanygonzalezgl@gmail.com';
       rPayDetails.innerHTML =
-        '<b>Datos para Binance Pay</b>' +
+        '<b>Datos para Binance Pay · ' + planLbl + '</b>' +
         '<dl class="pay-list">' +
           '<div class="pay-row"><dt>Correo / ID</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
           '<div class="pay-row"><dt>Monto exacto</dt><dd><code>' + c.total.toFixed(2) + ' USDT</code></dd></div>' +
         '</dl>' +
+        '<div class="pay-note">' + c.comNota + '</div>' +
         '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     } else if (m === 'Zinli') {
       copyStr = 'stefanygonzalezgl@gmail.com';
       rPayDetails.innerHTML =
-        '<b>Datos para Zinli</b>' +
+        '<b>Datos para Zinli · ' + planLbl + '</b>' +
         '<dl class="pay-list">' +
           '<div class="pay-row"><dt>Correo Zinli</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
           '<div class="pay-row"><dt>Monto exacto</dt><dd><code>$' + c.total.toFixed(2) + ' USD</code></dd></div>' +
         '</dl>' +
+        '<div class="pay-note">' + c.comNota + '</div>' +
         '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     } else {
       copyStr = 'stefanygonzalezgl@gmail.com';
       rPayDetails.innerHTML =
-        '<b>Datos para PayPal</b>' +
+        '<b>Datos para PayPal · ' + planLbl + '</b>' +
         '<dl class="pay-list">' +
           '<div class="pay-row"><dt>Correo PayPal</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
           '<div class="pay-row"><dt>Monto exacto a enviar</dt><dd><code>$' + c.total.toFixed(2) + ' USD</code></dd></div>' +
         '</dl>' +
+        '<div class="pay-note">' + c.comNota + '</div>' +
         '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     }
     var cb = document.getElementById('btn-copy-pay');
@@ -305,11 +309,7 @@
 
   function actTotal() {
     var c = calcMonto();
-    var rLbl = document.getElementById('r-total-label');
     if (rFechaW) rFechaW.hidden = (c.plan === 'pase_mensual');
-    if (rLbl) rLbl.textContent = 'Total a pagar · ' + c.metodo + (c.plan === 'pase_mensual' ? ' (3 sesiones)' : ' (1 sesión)');
-    if (rUsd) rUsd.textContent = (c.metodo === 'Pago Móvil') ? ('Bs. ' + c.bs + ' ($' + c.base + ' USD)') : ('$' + c.total.toFixed(2) + ' USD');
-    if (rBs) rBs.textContent = (c.metodo === 'Pago Móvil') ? ('Tasa BCV ' + bcv.tasa.toFixed(2) + ' · ' + bcv.fecha + ' (0% comisión)') : c.comNota;
     renderPayDetails();
   }
 

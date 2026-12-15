@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://retocreativofest.com/club/">
 <meta property="og:image" content="https://retocreativofest.com/assets/img/og-rcf.jpg">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=4">
+<link rel="stylesheet" href="/club/club.css?v=5">
 </head>
 <body>
 
@@ -206,13 +206,15 @@
               <div class="picks" role="radiogroup" aria-label="Tipo de ticket">
                 <label class="pk" style="--rc:var(--cyan)">
                   <input type="radio" name="r-plan" value="un_encuentro" checked>
-                  <b>Una sesión $15 USD</b>
+                  <span class="pk-title">UNA SESIÓN</span>
+                  <b class="pk-price">$15 USD</b>
                   <small>Incluye $5 de consumo en el local</small>
                 </label>
                 <label class="pk" id="pk-pase" style="--rc:var(--yellow)">
                   <input type="radio" name="r-plan" value="pase_mensual">
-                  <b>Pase mensual $30 USD</b>
-                  <small id="pk-pase-sub">Por 3 encuentros, incluye $2 consumibles por sesión</small>
+                  <span class="pk-title">PASE MENSUAL</span>
+                  <b class="pk-price">$30 USD</b>
+                  <small id="pk-pase-sub">Incluye tres sesiones y un consumo de $2 en el local en cada una.</small>
                 </label>
               </div>
 
@@ -286,12 +288,6 @@
               </label>
 
               <div class="pay-details" id="r-pay-details"></div>
-
-              <div class="paybox" id="r-total-box">
-                <span class="pay-sub" id="r-total-label">Total a pagar (Pago Móvil)</span>
-                <b class="pay-amt" id="r-total-usd">$15.00 USD</b>
-                <span class="pay-sub" id="r-total-bs">Calculando equivalente en Bs (tasa BCV)…</span>
-              </div>
 
               <label class="chk">
                 <input type="checkbox" id="r-acepto" required>
@@ -548,6 +544,6 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=5" defer></script>
+<script src="/club/club.js?v=6" defer></script>
 </body>
 </html>

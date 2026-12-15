@@ -176,17 +176,15 @@ figure{margin:0}
 .amb-col .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .amb-col .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.pk{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:3px solid var(--ink);border-radius:12px;padding:11px 10px;background:var(--white);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.pk{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:3px solid var(--ink);border-radius:20px;padding:16px 12px 14px;background:#F5F3E3;color:var(--ink);cursor:pointer;box-shadow:0 6px 0 var(--ink);transition:transform .12s ease,background-color .12s ease}
 .pk input{position:absolute;opacity:0;pointer-events:none}
-.pk b{font-family:var(--display);font-size:15px;line-height:1.2}
-.pk small{font-size:12.5px;font-weight:600;line-height:1.35;color:var(--muted)}
+.pk .pk-title{font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.03em;text-transform:uppercase;line-height:1.15;color:var(--ink)}
+.pk .pk-price{font-family:var(--display);font-weight:900;font-size:clamp(22px,2.2vw,28px);line-height:1.05;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.pk small{font-size:12px;font-weight:600;line-height:1.3;color:var(--ink);opacity:.9;text-wrap:balance}
 .pk:has(input:checked){background:var(--rc,var(--yellow));color:var(--rt,var(--ink))}
 .pk.off{opacity:.5;cursor:not-allowed;box-shadow:none;border-style:dashed}
 .chk{display:flex!important;gap:10px;align-items:flex-start;text-align:left;font-weight:700;font-size:13.5px;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;background:var(--soft)}
 .chk input{width:20px;height:20px;flex:0 0 20px;margin-top:2px;accent-color:var(--violet)}
-.paybox{background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:12px;display:grid;gap:4px;text-align:center;font-weight:600;font-size:14px}
-.paybox .pay-amt{font-family:var(--display);font-weight:900;font-size:24px;line-height:1.15;color:var(--ink)}
-.paybox .pay-sub{font-size:13px;font-weight:700;color:var(--violet)}
 .pay-details{background:var(--cyansoft);border:2.5px solid var(--ink);border-radius:12px;padding:12px 14px;display:grid;gap:8px;text-align:left;font-size:13px}
 .pay-details b{font-family:var(--display);color:var(--violet);font-size:13.5px}
 .pay-list{margin:0;display:grid;gap:6px}
@@ -196,6 +194,8 @@ figure{margin:0}
 .pay-row dd{margin:0;text-align:right;min-width:0;max-width:100%}
 .pay-details code{display:inline-block;font-family:ui-monospace,Menlo,monospace;background:var(--white);border:1.5px solid var(--ink);border-radius:6px;padding:2px 8px;font-weight:700;font-size:12.5px;white-space:nowrap;max-width:100%}
 .pay-details code.code-email{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.pay-note{font-size:12px;font-weight:700;color:var(--violet);background:var(--cream);border:1.5px solid var(--ink);border-radius:8px;padding:6px 10px;text-align:center;line-height:1.35}
+.pay-note b{font-family:var(--display);color:var(--ink);font-size:inherit}
 .copy-btn{justify-self:start;margin-top:4px;background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-family:var(--display);font-weight:800;font-size:12px;cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-decoration:none;display:inline-flex;align-items:center}
 .copy-btn:hover{background:var(--yellow)}
 .hold-badge{background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:16px 18px;display:grid;gap:8px;text-align:left;margin-top:16px;width:100%}
@@ -216,10 +216,15 @@ figure{margin:0}
 @media(max-width:520px){
   .amb-featured{padding:16px 14px}
   .amb-form-box{padding:16px 14px}
-  .amb-col .row,.amb-col .picks{grid-template-columns:1fr}
+  .amb-col .row{grid-template-columns:1fr}
+  .pk{padding:13px 8px 12px;border-radius:18px;gap:5px}
+  .pk .pk-title{font-size:11.5px}
+  .pk .pk-price{font-size:20px}
+  .pk small{font-size:11px}
   .pay-details .copy-btn{width:100%;justify-content:center}
 }
 @media(max-width:360px){
+  .amb-col .picks{grid-template-columns:1fr}
   .pay-row{flex-direction:column;align-items:flex-start;gap:3px}
   .pay-row dd{text-align:left}
 }
