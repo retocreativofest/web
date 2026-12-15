@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://retocreativofest.com/club/">
 <meta property="og:image" content="https://retocreativofest.com/assets/img/og-rcf.jpg">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=3">
+<link rel="stylesheet" href="/club/club.css?v=4">
 </head>
 <body>
 
@@ -183,8 +183,9 @@
               <span class="amb-meta hi">Distrito Capital · Caracas</span>
             </div>
             <div class="amb-place">Neo Café · C.C. San Ignacio (Chacao)</div>
-            <div class="amb-time">Miércoles de enero · 5:30 p. m. a 7:30 p. m.</div>
+            <div class="amb-time">Miércoles · 5:30 p. m. a 7:30 p. m.</div>
             <div class="amb-meta-row">
+              <span class="amb-meta">Encuentros: 13, 20 y 27 de enero 2027</span>
               <span class="amb-meta" id="cupo-counter-card">12 de 12 cupos disponibles</span>
             </div>
           </div>
@@ -205,13 +206,13 @@
               <div class="picks" role="radiogroup" aria-label="Tipo de ticket">
                 <label class="pk" style="--rc:var(--cyan)">
                   <input type="radio" name="r-plan" value="un_encuentro" checked>
-                  <b>Sesión + consumo</b>
-                  <small>$15 · $5 consumo</small>
+                  <b>Una sesión $15 USD</b>
+                  <small>Incluye $5 de consumo en el local</small>
                 </label>
                 <label class="pk" id="pk-pase" style="--rc:var(--yellow)">
                   <input type="radio" name="r-plan" value="pase_mensual">
-                  <b>Pase mensual</b>
-                  <small id="pk-pase-sub">$30 · 13, 20 y 27 ene ($2 consumo c/u)</small>
+                  <b>Pase mensual $30 USD</b>
+                  <small id="pk-pase-sub">Por 3 encuentros, incluye $2 consumibles por sesión</small>
                 </label>
               </div>
 
@@ -279,6 +280,10 @@
                   <input type="text" id="r-ref4" minlength="4" maxlength="4" placeholder="Ej. 4829 o 7A3F" required>
                 </label>
               </div>
+
+              <label>Fecha del pago *
+                <input type="date" id="r-fecha-pago" required>
+              </label>
 
               <div class="pay-details" id="r-pay-details"></div>
 
@@ -543,6 +548,6 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=4" defer></script>
+<script src="/club/club.js?v=5" defer></script>
 </body>
 </html>

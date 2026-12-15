@@ -261,16 +261,43 @@
     var c = calcMonto(), m = c.metodo, copyStr = '';
     if (m === 'Pago Móvil') {
       copyStr = '0172 Bancamiga\n26822956\n04120390423\nBs. ' + c.bs;
-      rPayDetails.innerHTML = '<b>Datos para Pago Móvil</b><div>Titular: <code>Stefany Gonzalez</code> · Banco: <code>0172 Bancamiga</code></div><div>C.I.: <code>26822956</code> · Teléfono: <code>0412-0390423</code></div><div>Monto exacto: <code>Bs. ' + c.bs + '</code></div><button type="button" class="copy-btn" id="btn-copy-pay">Copiar datos</button>';
+      rPayDetails.innerHTML =
+        '<b>Datos para Pago Móvil</b>' +
+        '<dl class="pay-list">' +
+          '<div class="pay-row"><dt>Titular</dt><dd><code>Stefany Gonzalez</code></dd></div>' +
+          '<div class="pay-row"><dt>Banco</dt><dd><code>0172 Bancamiga</code></dd></div>' +
+          '<div class="pay-row"><dt>C.I.</dt><dd><code>26822956</code></dd></div>' +
+          '<div class="pay-row"><dt>Teléfono</dt><dd><code>0412-0390423</code></dd></div>' +
+          '<div class="pay-row"><dt>Monto exacto</dt><dd><code>Bs. ' + c.bs + '</code></dd></div>' +
+        '</dl>' +
+        '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar datos</button>';
     } else if (m === 'Binance') {
       copyStr = 'stefanygonzalezgl@gmail.com';
-      rPayDetails.innerHTML = '<b>Datos para Binance Pay</b><div>Correo / ID: <code>stefanygonzalezgl@gmail.com</code></div><div>Monto exacto: <code>' + c.total.toFixed(2) + ' USDT</code></div><button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
+      rPayDetails.innerHTML =
+        '<b>Datos para Binance Pay</b>' +
+        '<dl class="pay-list">' +
+          '<div class="pay-row"><dt>Correo / ID</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
+          '<div class="pay-row"><dt>Monto exacto</dt><dd><code>' + c.total.toFixed(2) + ' USDT</code></dd></div>' +
+        '</dl>' +
+        '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     } else if (m === 'Zinli') {
       copyStr = 'stefanygonzalezgl@gmail.com';
-      rPayDetails.innerHTML = '<b>Datos para Zinli</b><div>Correo Zinli: <code>stefanygonzalezgl@gmail.com</code></div><div>Monto exacto: <code>$' + c.total.toFixed(2) + ' USD</code></div><button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
+      rPayDetails.innerHTML =
+        '<b>Datos para Zinli</b>' +
+        '<dl class="pay-list">' +
+          '<div class="pay-row"><dt>Correo Zinli</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
+          '<div class="pay-row"><dt>Monto exacto</dt><dd><code>$' + c.total.toFixed(2) + ' USD</code></dd></div>' +
+        '</dl>' +
+        '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     } else {
       copyStr = 'stefanygonzalezgl@gmail.com';
-      rPayDetails.innerHTML = '<b>Datos para PayPal</b><div>Correo PayPal: <code>stefanygonzalezgl@gmail.com</code></div><div>Monto exacto a enviar: <code>$' + c.total.toFixed(2) + ' USD</code></div><button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
+      rPayDetails.innerHTML =
+        '<b>Datos para PayPal</b>' +
+        '<dl class="pay-list">' +
+          '<div class="pay-row"><dt>Correo PayPal</dt><dd><code class="code-email">stefanygonzalezgl@gmail.com</code></dd></div>' +
+          '<div class="pay-row"><dt>Monto exacto a enviar</dt><dd><code>$' + c.total.toFixed(2) + ' USD</code></dd></div>' +
+        '</dl>' +
+        '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar correo</button>';
     }
     var cb = document.getElementById('btn-copy-pay');
     if (cb) { cb.addEventListener('click', function () { copyText(copyStr, cb); }); }
@@ -385,15 +412,22 @@
     drawDemoQr(ticketData.code);
   }
 
+  function formatFechaPago(iso) {
+    if (!iso) return '';
+    var p = String(iso).split('-');
+    return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+  }
+
   if (fRes) {
     fRes.addEventListener('submit', function (e) {
       e.preventDefault();
       var c = calcMonto();
       var fechaTxt = c.plan === 'pase_mensual' ? 'Miércoles 13, 20 y 27 de enero 2027 (5:30 – 7:30 p. m.)' : document.getElementById('r-fecha').selectedOptions[0].text;
-      var ticketTxt = c.plan === 'pase_mensual' ? 'Pase mensual ($30)' : 'Sesión + consumo ($15)';
+      var ticketTxt = c.plan === 'pase_mensual' ? 'Pase mensual ($30 USD)' : 'Una sesión ($15 USD)';
       var nombre = document.getElementById('r-nombre').value.trim();
       var correo = document.getElementById('r-correo').value.trim();
       var ref4 = document.getElementById('r-ref4').value.trim();
+      var fechaPago = (document.getElementById('r-fecha-pago') || {}).value || '';
       var code = 'RCC-' + Math.random().toString(36).substring(2, 7).toUpperCase();
       var consumible = c.plan === 'pase_mensual' ? '$2 USD' : '$5 USD';
       var montoTxt = c.metodo === 'Pago Móvil' ? ('$' + c.base + ' USD (Bs. ' + c.bs + ')') : ('$' + c.total.toFixed(2) + ' USD (' + c.comNota + ')');
@@ -403,7 +437,7 @@
         var btnCopyCode = document.getElementById('btn-copy-code');
         if (btnCopyCode) btnCopyCode.onclick = function () { copyText(finalCode, btnCopyCode); };
         document.getElementById('r-ok-summary').innerHTML =
-          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b> · Últimos 4: <b>*' + escHtml(ref4) + '</b>.';
+          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b>' + (fechaPago ? ' · Fecha del pago: <b>' + escHtml(formatFechaPago(fechaPago)) + '</b>' : '') + ' · Últimos 4: <b>*' + escHtml(ref4) + '</b>.';
         document.getElementById('r-ok').hidden = false;
         document.getElementById('r-ok').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         var pCode = document.getElementById('p-code'), pMail = document.getElementById('p-email');
@@ -435,7 +469,9 @@
               montoUsd: c.total,
               tasaBcv: bcv.tasa,
               metodoPago: c.metodo,
-              referencia4: ref4
+              referencia4: ref4,
+              fechaPago: fechaPago,
+              notas: fechaPago ? ('Fecha de pago: ' + fechaPago) : ''
             }
           })
         }).then(function (r) { return r.json(); }).then(function (res) {
