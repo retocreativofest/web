@@ -232,7 +232,7 @@
     var total = base, comNota = 'Sin comisión adicional';
     if (m === 'PayPal') {
       total = Number(((base + 0.30) / (1 - 0.054)).toFixed(2));
-      comNota = 'Incluye comisión PayPal (5,4% + $0,30) sobre $' + base;
+      comNota = 'Comisión PayPal (5,4% + $0,30) sobre $' + base;
     } else if (m === 'Zinli') {
       total = Number((base * 1.01).toFixed(2));
       comNota = 'Incluye 1% de comisión Zinli sobre $' + base;
@@ -270,7 +270,7 @@
           '<div class="pay-row"><dt>Teléfono</dt><dd><code>0412-0390423</code></dd></div>' +
           '<div class="pay-row"><dt>Monto exacto</dt><dd><code>Bs. ' + c.bs + '</code></dd></div>' +
         '</dl>' +
-        '<div class="pay-note">Equivale a <b>$' + c.base + ' USD</b> · Tasa BCV ' + bcv.tasa.toFixed(2) + ' (' + bcv.fecha + ') · 0% comisión</div>' +
+        '<div class="pay-note">Equivale a $' + c.base + ' USD · BCV ' + bcv.tasa.toFixed(2) + ' · 0% comisión</div>' +
         '<button type="button" class="copy-btn" id="btn-copy-pay">Copiar datos</button>';
     } else if (m === 'Binance') {
       copyStr = 'stefanygonzalezgl@gmail.com';
