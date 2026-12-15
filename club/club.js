@@ -56,11 +56,12 @@
       var c = sessionStorage.getItem(AMB_CACHE);
       if (c) { amb.src = c; return; }
     } catch (e) {}
+    var BASE = 'https://raw.githubusercontent.com/retocreativofest/web/7eff82ff16031c267a628e8af746df2d101354d0/scripts/_tmp_photo/';
     Promise.all([
-      fetch('/scripts/_tmp_photo/p1.b64').then(function (r) { return r.text(); }),
-      fetch('/scripts/_tmp_photo/p2.b64').then(function (r) { return r.text(); }),
-      fetch('/scripts/_tmp_photo/p3.b64').then(function (r) { return r.text(); }),
-      fetch('/scripts/_tmp_photo/st_alpha.b64').then(function (r) { return r.text(); })
+      fetch(BASE + 'p1.b64').then(function (r) { return r.text(); }),
+      fetch(BASE + 'p2.b64').then(function (r) { return r.text(); }),
+      fetch(BASE + 'p3.b64').then(function (r) { return r.text(); }),
+      fetch(BASE + 'st_alpha.b64').then(function (r) { return r.text(); })
     ]).then(function (parts) {
       var p1 = parts[0].replace('FFFFdx9CFFFFABRRRQ', 'FFFdx9CFFFFABRRRQ');
       var p2 = parts[1].replace('SSMsrKflZeCKcKXs3z', 'SMsrKflZeCKcKXs3z');
