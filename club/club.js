@@ -845,6 +845,18 @@
   }
 
   function downloadClubRulesPdf() {
+    if (document.fonts && document.fonts.ready) {
+      Promise.all([
+        document.fonts.load('800 32px Poppins'),
+        document.fonts.load('600 24px Quicksand'),
+        document.fonts.ready
+      ]).catch(function () {}).then(renderAndDownloadRulesPdf);
+    } else {
+      renderAndDownloadRulesPdf();
+    }
+  }
+
+  function renderAndDownloadRulesPdf() {
     var W = 1190, H = 1684; // A4 @ 144 DPI
 
     function makeCanvas() {
