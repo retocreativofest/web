@@ -66,7 +66,8 @@
        explica cada categoría. Los datos de 2026 (temporada de 43 semanas) no se muestran después del festival. */
     const post = typeof POST_EVENTO !== 'undefined' && POST_EVENTO;
     const soloExplica = post && (!w || +w[2] === 43 || !d.cats.some(c => c.items.some(it => it.status === 'Va ganando' || it.status === 'En carrera' || it.status === 'Nominado')));
-    if (w && !soloExplica && $('#weekBar')){
+    /* 30 nov 2026: la clasificación 2026 cerró; si la barra tiene data-fijo, el contador queda en la temporada 2027 (semana 0). */
+    if (w && !soloExplica && $('#weekBar') && !$('#weekBar').hasAttribute('data-fijo')){
       const a = +w[1], b = +w[2], bar = $('#weekBar');
       $('#weekTxt').textContent = `Semana ${a} de ${b}`;
       bar.setAttribute('aria-valuenow', a); bar.setAttribute('aria-valuemax', b);
