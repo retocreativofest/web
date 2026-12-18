@@ -19,7 +19,7 @@ const CONFIG = {
   premiacionesEdad: true,                   // 28 nov 2026: true = la página Premiaciones muestra la edad de cada ganador (Diego confirmó que tiene autorización). En false no se ve (hay menores: LOPNNA)
   postEvento: '2026-12-06T00:00:00-04:00',  // desde esta fecha la web deja el festival atrás: sin concurso, «Bazar creativo» → «Planes de patrocinio» y todo apunta a la app
   premiosCSV2027: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS6fo9pFeab6FLkjaZGivwzHtenKI-FiXMD8rLLoAvU1JlngyIN4aF5BHZ4wzpPy1HMJKQNyuzbA3Fp/pub?gid=1238618466&single=true&output=csv',   // «Así van los premios» del Tablero 2027 (3.ª temporada)
-  premiosCSV2027Desde: '2026-12-29T21:30:00-04:00',   // desde aquí la web lee el Tablero 2027 (ya con el podio de la Semana 0). Antes mostraría los datos de 2026
+  premiosCSV2027Desde: '2027-01-12T21:30:00-04:00',   // desde aquí la web lee el Tablero 2027 (ya con el podio del Reto 1). Antes mostraría los datos de 2026
   retoWeb: 'https://script.google.com/macros/s/AKfycbxk2KkAccQuJHmErsKb8VTIrJtKTaiN3jgsIlue3S3hgVabA_BjcD3j8qQZ36hyBKzh4g/exec'                               // URL del Apps Script «Reto de la semana · web» (termina en /exec). Vacío = la tarjeta del reto no aparece.
 };
 if (CONFIG.premiacionesEdad) document.documentElement.classList.add('con-edad');
