@@ -17,11 +17,11 @@ const ICO_GUARDAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
 const ICO_COMPARTIR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 
 const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
-/* Fase I se premia en el festival de julio; Fase II, en el de diciembre. */
+/* Fase I se premia en el festival de junio; Fase II, en el de diciembre. */
 export function festival(fase) {
   const hoy = new Date(), dic = /II/.test(fase || '');
-  const anio = dic ? hoy.getFullYear() : (hoy.getMonth() >= 7 ? hoy.getFullYear() + 1 : hoy.getFullYear());
-  return (dic ? 'diciembre ' : 'julio ') + anio;
+  const anio = dic ? hoy.getFullYear() : (hoy.getMonth() >= 6 ? hoy.getFullYear() + 1 : hoy.getFullYear());
+  return (dic ? 'diciembre ' : 'junio ') + anio;
 }
 
 export function abrirRecorrido(ctx) {
