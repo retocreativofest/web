@@ -773,3 +773,8 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .chispa-card .cc-ico .ico-arbol{width:26px;height:26px}
 .adv-ins-ico .ico-arbol{width:30px;height:30px}
 .pill .ico-arbol,.pill-ch .ico-arbol{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+/* 18 dic 2026: aviso destacado al terminar la Chispa del día (hábito diario, sin puntos). */
+.ch-habito{background:#F6F0FF;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:16px;padding:11px 14px;margin:2px 0 4px;text-align:center}
+.ch-habito-pill{display:inline-flex;align-items:center;gap:5px;background:#AA57F7;color:#fff;font:800 10.5px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1.8px solid var(--ink);margin-bottom:6px}
+.ch-habito p{margin:0;font:700 12.5px/1.4 var(--texto);color:var(--ink);text-wrap:balance}
+.ch-habito p b{color:#6B21A8}

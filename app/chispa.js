@@ -170,7 +170,7 @@ export function abrirChispa(ctx) {
   root.innerHTML = `
     <header class="barra ch-barra" style="padding-bottom:10px;gap:8px">
       <button type="button" class="volver" id="ch-v" aria-label="Volver">${ctx.icoVolver || '‹'}</button>
-      <div style="flex:1;min-width:0"><h1 style="font-size:19px">Chispa del día</h1><span class="sub">3 minutos · no suma puntos ni racha</span></div>
+      <div style="flex:1;min-width:0"><h1 style="font-size:19px">Chispa del día</h1><span class="sub">3 minutos · hábito diario, sin puntos</span></div>
       <button type="button" class="son-ch" id="ch-son" aria-pressed="${sonidoOn()}" aria-label="Sonido del reloj" title="Sonido del reloj">${sonidoOn() ? '🔊' : '🔇'}</button>
       <span class="reloj-ch" id="ch-reloj" role="timer" aria-live="off">3:00</span>
     </header>
@@ -546,6 +546,10 @@ export function abrirChispa(ctx) {
     ab.innerHTML = `
       ${S.video ? '<div class="caja agua" style="text-align:center">🎬 Grabando el video acelerado…</div>' : ''}
       ${adv && navidadGanada() ? '<div class="caja crema ch-insignia">' + ARBOL + ' <b>Insignia del Adviento ganada.</b> Tu marco ahora es verde navideño.</div>' : ''}
+      <div class="ch-habito" role="note">
+        <span class="ch-habito-pill">✦ Hábito diario · Sin puntos</span>
+        <p>La Chispa del día es solo para crear el hábito de dibujar a diario: <b>no suma puntos en ninguna categoría</b> ni cuenta para tu racha&nbsp;semanal.</p>
+      </div>
       <div class="compartir ch-fila">
         <button type="button" class="btn blanco chico cp-chico" id="ch-video" ${S.video ? 'disabled' : ''}>${ICO_VIDEO}<span>Video acelerado</span>${club ? '' : CANDADO}</button>
         <button type="button" class="btn blanco chico cp-chico" id="ch-marco" ${S.video ? 'disabled' : ''}>${ICO_MARCO}<span>Cambiar marco</span>${club ? '' : CANDADO}</button>
