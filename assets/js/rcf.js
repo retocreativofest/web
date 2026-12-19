@@ -502,7 +502,7 @@ function wireRetoWeb(){
     if (r && ahora < Date.parse(r.cierre)){
       const m = r.marca;
       html = `${m && m.logo ? `<img class="reto-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="110" height="110">` : ''}<span class="pill p-yellow">${cal ? 'Reto de calentamiento ' + esc(r.semana) + ' · no suma puntos' : 'Reto de la semana ' + esc(r.semana)}</span><h2>${esc(r.tema)}</h2><p class="reto-desc">${esc(r.descripcion)}</p>
-        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : cal ? '<p class="reto-premio">🎁 El 1.er lugar gana 1 mes de Estrella del reto</p>' : ''}
+        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : '<p class="reto-premio">🎁 El 1.er lugar gana 7 días gratis de Estrella del reto</p>'}
         <p class="reto-cierre">Sube tu dibujo desde la app antes del <b>${cuandoW(r.cierre)}</b>.</p>
         <div class="ctas">${appBtn}<a class="btn b-ghost" data-link="${cal ? 'padletCalentamiento' : 'padlet'}" href="#">Ver los dibujos en el Padlet</a></div>`;
     } else if (r && d.proximo){
