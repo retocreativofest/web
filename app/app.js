@@ -1,6 +1,6 @@
 /* #RetoMenteMilenial · app: entrar, registro, Hoy, subir al Padlet, rachas, ranking, amigos, Chispa del día y Estrella del reto */
 import * as PJ from './personaje.js?v=5';
-import { abrirRecorrido, festival } from './recorrido.js?v=1';
+import { abrirRecorrido, festival } from './recorrido.js?v=2';
 import { abrirChispa, chispaDeHoy, chispasDeLaSemana, chispaHechaHoy, adviento, navidadGanada, diasChispaSemana, fiestaDe, rachaChispas, chispasDelAnio, ajustarHora, mostrarPromoClub, bannerClub, CANDADO, ARBOL } from './chispa.js?v=28';
 const CONFIG = {
   api: 'https://script.google.com/macros/s/AKfycbz7iiWdZ0010hK6RzA7ue_bhtcc1WKcoP6n_zEM4pW_QX4Itfimn_A1wtxXtmu3VLVK/exec',
@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '126 · 6 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '127 · 18 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1425,11 +1425,12 @@ function dibujarHoy(h, error) {
       ${tarjetaVoto(h.votacion)}`;
   } else if (h.actual) {
     const a = h.actual, total = h.total || 1, cal = a.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman)
-    const pct = Math.max(4, Math.round((cal ? a.semana : a.semana + 1) / total * 100));
-    const premio = a.temporada === 'Fase II' ? 'diciembre' : 'julio';
+    const numFase = a.temporada === 'Fase II' && a.semana > total ? a.semana - total : a.semana;
+    const pct = Math.max(4, Math.min(100, Math.round(numFase / total * 100)));
+    const premio = a.temporada === 'Fase II' ? 'diciembre' : 'junio';
     cuerpo = `
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · las fechas son de ejemplo</div>' : ''}
-      <div class="progreso"><div class="t">${cal ? `<span>Calentamiento · reto ${a.semana} de ${total}</span><span>No suma puntos</span>` : `<span>${esc(a.temporada)} · semana ${a.semana} de ${total - 1}</span><span>Premiación: ${premio}</span>`}</div><div class="b"><i style="width:${pct}%"></i></div></div>
+      <div class="progreso"><div class="t">${cal ? `<span>Calentamiento · reto ${a.semana} de ${total}</span><span>No suma puntos</span>` : `<span>${esc(a.temporada)} · reto ${numFase} de ${total}</span><span>Premiación: ${premio}</span>`}</div><div class="b"><i style="width:${pct}%"></i></div></div>
       <div class="saludo">${toqueNuevo() ? imgToque(toqueNuevo(), 112) : `<img src="${imgGuia(E.guia)}" alt="${E.guia === 'tradi' ? 'Tradi' : 'Digi'} dibujando" width="112" height="108">`}<div class="burbuja">${burbujaHoy(nom, a)}</div></div><!--trasSaludo-->
       ${tarjetaVoto(h.votacion)}
       <section class="reto${marcaReto(a) && marcaReto(a).logo ? ' con-logo' : ''}" aria-labelledby="reto-h">
@@ -1520,7 +1521,7 @@ function dibujarHoy(h, error) {
     const cd = root.querySelector('#cd');
     if (cd && h) {
       const fin = h.actual ? h.actual.cierre : h.proximo && h.proximo.publica;
-      reloj = setInterval(() => { if (new Date(fin) <= ahora()) { clearInterval(reloj); vistaHoy(); } else cd.textContent = cuenta(fin); }, 30000);
+      reloj = setInterval(() => { if (estaEn !== 'hoy') { clearInterval(reloj); return; } if (new Date(fin) <= ahora()) { clearInterval(reloj); vistaHoy(); } else cd.textContent = cuenta(fin); }, 30000);
     }
   });
 }
@@ -2488,10 +2489,11 @@ function ir(donde) {
   if (donde === 'hoy' && leer('invitacion')) setTimeout(ventanaInvitacion, 1400);   // la primera vez en cada sección, el guía la explica
 }
 function mostrar(donde) {
+  clearInterval(reloj);
+  if (cerrarChispa) { cerrarChispa(); cerrarChispa = null; }
   if (donde === 'subir') return vistaSubir();
   if (donde === 'hoy') return vistaHoy();
   if (donde === 'yo') return vistaYo();
-  if (cerrarChispa) { cerrarChispa(); cerrarChispa = null; }
   if (donde === 'club') return vistaClub();
   if (donde === 'chispa') return vistaChispa();
   if (donde === 'ranking') return vistaRanking();
@@ -2515,7 +2517,7 @@ async function iniciar() {
     const recargar = () => { if (recargando) return; recargando = true; location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!habia) return;
-      if (['subir', 'chispa', 'club'].indexOf(estaEn) < 0 && !document.querySelector('.velo, .ban-ov, .club-modal')) recargar();
+      if (['subir', 'chispa', 'club', 'votar'].indexOf(estaEn) < 0 && !document.querySelector('.velo, .ban-ov, .club-modal')) recargar();
       else E.recargar = true;   // recarga en cuanto vuelva a Hoy
     });
   }
