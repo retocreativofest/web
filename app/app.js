@@ -70,7 +70,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '128 · 18 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '129 · 18 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -188,6 +188,10 @@ const ERRORES = {
   toque_hoy: 'Ya lo saludaste hoy. Mañana puedes saludarlo otra vez.',
   sticker: 'Elige un sticker.',
   codigo_club: 'Ese código no es válido.',
+  codigo_usado: 'Ese código ya fue canjeado en otra cuenta.',
+  codigo_pendiente: 'Tu pago del Pase mensual todavía está en verificación. Intenta apenas te confirmen.',
+  codigo_no_mensual: 'Ese código es de una sola sesión; el mes de Estrella del reto viene incluido con el Pase mensual.',
+  club_red: 'No pudimos validar tu código del Club en este momento. Intenta en unos segundos.',
   patreon: 'Patreon no confirmó tu cuenta. Intenta otra vez.',
   patreon_usado: 'Ese Patreon ya está vinculado con otra cuenta de la app.',
   patreon_vencido: 'El enlace de Patreon venció. Toca otra vez «Vincular mi Patreon».',
@@ -472,6 +476,7 @@ function vistaBienvenida(error) {
       </div>
     </div>
     <div class="cont">
+      ${leer('canjePendiente') ? `<div class="caja crema">★ Traes tu código del Club (<b>${esc(leer('canjePendiente'))}</b>) listo. Entra a tu cuenta y activamos tu mes de Estrella del reto al instante.</div>` : ''}
       ${leer('invitacion') ? `<div class="caja crema">👋 <b>@${esc(leer('invitacion'))}</b> te invitó al reto. Crea tu cuenta y te ayudamos a agregarlo.</div>` : ''}
       <div class="caja">Mira el reto de la semana, sube tu dibujo al <b>Padlet</b> y cuida tu racha con tus amigos.</div>
       <div class="fila-t"><strong>Elige tu guía</strong><span>Puedes cambiarla cuando quieras</span></div>
@@ -516,6 +521,7 @@ async function entrarGoogle(ev) {
 function despuesDeEntrar(r) {
   E.sesion = r.sesion; E.correo = r.correo; E.perfil = r.perfil;
   guardar('sesion', E.sesion); guardar('correo', E.correo); guardar('perfil', E.perfil);
+  canjearPendiente();
   if (r.perfil.completo) return ir('hoy');
   E.borrador = { nombre: r.perfil.nombre || r.perfil.sugerido || '', usuario: r.perfil.usuario || '' };
   /* 6 dic 2026: si vino por «Inicia sesión» y ese correo no tenía cuenta, se le avisa en el paso 1 (puede haberse registrado con otro). */
@@ -579,6 +585,7 @@ function onbBienvenida(error) {
     <span class="onb-tag">#RetoMenteMilenial</span>
     <h1 class="onb-tit3"><span>Dibuja</span><span>cada</span><span class="y">semana</span></h1>
     <div class="onb-guias"><img src="img/digi.webp" alt="Digi dibujando en su tableta" width="120" height="116"><img src="img/tradi.webp" alt="Tradi dibujando en papel" width="113" height="116"></div>
+    ${leer('canjePendiente') ? `<p class="onb-s">★ Traes tu código <b>${esc(leer('canjePendiente'))}</b> listo para activar 1 mes de Estrella del reto.</p>` : ''}
     ${leer('invitacion') ? `<p class="onb-s">@${esc(leer('invitacion'))} te invitó al reto.</p>` : ''}
     ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
     ${avisoNavInterno()}
@@ -2135,9 +2142,9 @@ function vistaClub(error, escribiendo) {
         <button type="button" class="btn turquesa chico" id="vincular">${c.patreon ? 'Vincular otra cuenta de Patreon' : 'Ya soy miembro: vincular mi Patreon'}</button>
         ${c.patreon ? '<button type="button" class="enlace" id="revisar">Revisar mi membresía</button>' : ''}
         <a class="btn blanco chico" href="https://wa.me/${CONFIG.whatsapp}?text=${pago}" target="_blank" rel="noopener">Pagar con Pago Móvil, Binance o Zinli</a>
-        <span class="nota">Si pagaste por Pago Móvil, Binance o Zinli, te activamos la membresía en menos de 24 horas. Luego toca «Revisar mi membresía» o vuelve a abrir la app.</span>
-        ${escribiendo ? `<form class="fila-ag" id="fc"><input id="cod-club" type="text" autocapitalize="characters" autocomplete="off" placeholder="Código" aria-label="Código de Estrella del reto" style="border:3px solid var(--ink);border-radius:12px;padding:10px;font-size:16px;font-weight:700"><button type="submit" class="btn turquesa chico mini">Desbloquear</button></form>`
-        : '<button type="button" class="enlace" id="ya" style="font-size:12px">Tengo un código de Estrella del reto</button>'}`}
+        <span class="nota">Si pagaste por Pago Móvil, Binance o Zinli, te activamos la membresía en menos de 24 horas. Luego toca «Revisar mi membresía» o vuelve a abrir la app.</span>`}
+      ${escribiendo ? `<form class="fila-ag" id="fc"><input id="cod-club" type="text" autocapitalize="characters" autocomplete="off" placeholder="Ej. RCC-AB12C" aria-label="Código del Club o de Estrella del reto" style="border:3px solid var(--ink);border-radius:12px;padding:10px;font-size:16px;font-weight:700"><button type="submit" class="btn turquesa chico mini">Canjear</button></form>`
+      : '<button type="button" class="enlace" id="ya" style="font-size:13px">★ Tengo un código del Club o de regalo</button>'}
       ${error ? `<div class="error" role="alert">${esc(error)}</div>` : ''}
       <span class="nota">Participar es gratis siempre. Quienes son Estrella del reto ven el reto 24 horas antes y pueden publicar desde ese momento: tienen más tiempo para dibujar y sus «Me gusta» empiezan a sumar antes. Eso ayuda sobre todo en el Relámpago creativo.</span>
     </main>`, root => {
@@ -2163,7 +2170,7 @@ function vistaClub(error, escribiendo) {
       const r = await api('club_codigo', { sesion: E.sesion, codigo: inp.value });
       if (!r.ok) return vistaClub(textoError(r.error), true);
       E.club = r.club; guardar('club', E.club); E.hoy = null;
-      aviso('★ ¡Bienvenid@ a Estrella del reto!'); vistaClub();
+      aviso(r.yaCanjeado ? '★ Ese código ya estaba activado en tu cuenta.' : '★ ¡Listo! Estrella del reto activa hasta el ' + fechaCorta(r.club.hasta) + '.'); vistaClub();
     });
   });
 }
@@ -2504,6 +2511,19 @@ function mostrar(donde) {
 
 const IR_AVISO = ['hoy', 'amigos', 'ranking', 'yo', 'club', 'votar'];
 const RUTAS = IR_AVISO.concat('chispa');   // secciones que se recuerdan al recargar
+/* 18 dic 2026: si la persona entró con ?canje=RCC-XXXXX (desde su Pase mensual del Club), lo canjea al instante al tener sesión. */
+async function canjearPendiente() {
+  const cod = leer('canjePendiente');
+  if (!cod || !E.sesion) return;
+  guardar('canjePendiente', null);
+  const r = await api('club_codigo', { sesion: E.sesion, codigo: cod });
+  if (r.ok && r.club) {
+    E.club = r.club; guardar('club', E.club); E.hoy = null;
+    ventana(`<h2 id="v-h" tabindex="-1">★ ¡Estrella del reto activada!</h2><p>${r.yaCanjeado ? 'Tu código <b>' + esc(cod) + '</b> ya estaba activado en tu cuenta.' : 'Canjeamos tu código <b>' + esc(cod) + '</b> y sumamos <b>+30 días</b> a tu membresía.'} Tienes Estrella del reto activa hasta el <b>${fechaCorta(r.club.hasta)}</b>.</p>`);
+  } else if (r.error && r.error !== 'sesion') {
+    aviso(textoError(r.error));
+  }
+}
 async function iniciar() {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); E.instalar = e; });
   if ('serviceWorker' in navigator) {
@@ -2524,14 +2544,17 @@ async function iniciar() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && RUTAS.indexOf(e.data.ir) >= 0 && E.sesion) ir(e.data.ir); });   // 9 nov: también el aviso de la Chispa
   const params = new URLSearchParams(location.search), pedido = params.get('ir');   // al tocar un aviso
   const invita = pjUsuario(params.get('amigo') || '');   // enlace de invitación de un amigo
+  const canje = String(params.get('canje') || '').trim().toUpperCase();   // enlace mágico del Pase mensual del Club
   if (/^[a-z0-9._]{3,30}$/.test(invita)) guardar('invitacion', invita);
-  if (pedido || params.has('amigo')) history.replaceState(null, '', location.pathname);
+  if (/^[A-Z0-9-]{4,24}$/.test(canje)) guardar('canjePendiente', canje);
+  if (pedido || params.has('amigo') || params.has('canje')) history.replaceState(null, '', location.pathname);
   if (!E.sesion) return vistaBienvenida();
   const enHash = location.hash.slice(1);
   /* 3 dic 2026: «subir» también se recuerda: en Android el teléfono a veces cierra la app mientras eliges la foto en la galería
      y, al volver, la app arrancaba en Hoy. Ahora vuelve a «Subir mi dibujo» con lo que habías escrito. */
   ir(RUTAS.indexOf(pedido) >= 0 ? pedido : RUTAS.indexOf(enHash) >= 0 || enHash === 'subir' ? enHash : 'hoy');
   refrescarAvisos();
+  canjearPendiente();
   const r = await api('perfil', { sesion: E.sesion });   // refresca los datos guardados en el teléfono
   if (r.ok) {
     E.perfil = r.perfil; guardar('perfil', E.perfil);

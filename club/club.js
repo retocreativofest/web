@@ -793,6 +793,17 @@
             consumible: res.consumible,
             guiaUrl: res.guia_s1 || res.guia_s2 || res.guia_s3 || ''
           });
+          var estCard = document.getElementById('portal-estrella-card');
+          var estCode = document.getElementById('p-estrella-code');
+          var estBtn = document.getElementById('btn-activar-estrella');
+          if (estCard) {
+            var esPase = String(res.tipo_ticket || '').toLowerCase() === 'pase_mensual' && res.codigo_qr;
+            estCard.hidden = !esPase;
+            if (esPase) {
+              if (estCode) estCode.textContent = res.codigo_qr;
+              if (estBtn) estBtn.href = '/app/?canje=' + encodeURIComponent(res.codigo_qr);
+            }
+          }
         }).catch(function () {
           setPortalMessage('No pudimos consultar tu cupo en este momento. Intenta de nuevo en unos segundos.');
         });
