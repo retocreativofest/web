@@ -506,7 +506,7 @@ function wireRetoWeb(){
         <p class="reto-cierre">Sube tu dibujo desde la app antes del <b>${cuandoW(r.cierre)}</b>.</p>
         <div class="ctas">${appBtn}<a class="btn b-ghost" data-link="${cal ? 'padletCalentamiento' : 'padlet'}" href="#">Ver los dibujos en el Padlet</a></div>`;
     } else if (r && d.proximo){
-      html = `<span class="pill p-yellow">${cal ? 'Calentamiento ' : 'Semana '}${esc(r.semana)} cerrada</span><h2>El próximo reto sale el ${cuandoW(d.proximo)}</h2>
+      html = `<span class="pill p-yellow">${cal ? 'Calentamiento ' + esc(r.semana) + ' cerrado' : 'Semana ' + esc(r.semana) + ' cerrada'}</span><h2>El próximo reto sale el ${cuandoW(d.proximo)}</h2>
         <p class="reto-desc">Instala la app para enterarte primero. Quienes son Estrella del reto lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
     } else if (!r && d.proximo){
       html = `<span class="pill p-yellow">#RetoMenteMilenial · Temporada 2027</span><h2>El primer reto sale el ${cuandoW(d.proximo)}</h2>
