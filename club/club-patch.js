@@ -105,3 +105,209 @@
     });
   }
 })();
+
+
+// === Portal de estatus de postulación de embajadores ===
+(function () {
+  var DEFAULT_EMB_API_URL = '';
+  var AMB_APP_URL = 'https://retocreativofest.github.io/rcc-embajadores/';
+  var qp = new URLSearchParams(location.search).get('emb_api');
+  if (qp) {
+    try { localStorage.setItem('rcc_emb_api_url', qp.trim()); } catch (e) {}
+  }
+  function getEmbApiUrl() {
+    var saved = '';
+    try { saved = localStorage.getItem('rcc_emb_api_url') || ''; } catch (e) {}
+    return (DEFAULT_EMB_API_URL || saved).trim();
+  }
+
+  var STAGES = [
+    {
+      key: 'En revisión',
+      pillClass: 's1',
+      desc: '¡Recibimos tu postulación! Nuestro equipo está revisando tu CV, tu portafolio y el local que propusiste para tu ciudad.',
+      unlocked: false
+    },
+    {
+      key: 'Entrevista inicial',
+      pillClass: 's2',
+      desc: '¡Tu perfil avanzó! El siguiente paso es una entrevista online breve para conocernos y hablar de los valores de la comunidad.',
+      unlocked: false
+    },
+    {
+      key: '1era capacitación',
+      pillClass: 's3',
+      desc: '¡Ya estás en formación! En esta 1era capacitación revisamos valores, reglas y cómo llenar tu club (captación y patrocinios).',
+      unlocked: false
+    },
+    {
+      key: '2da capacitación',
+      pillClass: 's4',
+      desc: '¡Último paso de formación! En esta 2da capacitación vemos cómo dar tu primer encuentro y el uso de la APP para embajadores.',
+      unlocked: true
+    },
+    {
+      key: 'Verificado',
+      pillClass: 's5',
+      desc: '¡Eres oficialmente Embajador del Club! Tu sede y tu perfil están verificados. Gestiona tus encuentros y escanea los QR desde la app.',
+      unlocked: true
+    }
+  ];
+
+  function stageIndexFor(raw) {
+    var s = String(raw || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (s.indexOf('verificad') !== -1) return 4;
+    if (s.indexOf('2da') !== -1 || s.indexOf('segunda') !== -1) return 3;
+    if (s.indexOf('1era') !== -1 || s.indexOf('primera') !== -1) return 2;
+    if (s.indexOf('entrevista') !== -1) return 1;
+    return 0;
+  }
+
+  var btnToggle = document.getElementById('btn-toggle-emb-portal');
+  var btnClose = document.getElementById('btn-close-emb-portal');
+  var portal = document.getElementById('portal-embajador');
+  var form = document.getElementById('emb-lookup-form');
+  var emailInput = document.getElementById('emb-email');
+  var submitBtn = document.getElementById('emb-lookup-btn');
+  var msgBox = document.getElementById('emb-status-msg');
+  var resultBox = document.getElementById('emb-status-result');
+
+  if (!portal || !form) return;
+
+  function setPortalOpen(open) {
+    portal.hidden = !open;
+    if (btnToggle) btnToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      portal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (emailInput) setTimeout(function () { emailInput.focus(); }, 250);
+    }
+  }
+
+  if (btnToggle) {
+    btnToggle.addEventListener('click', function () {
+      setPortalOpen(portal.hidden);
+    });
+  }
+  if (btnClose) {
+    btnClose.addEventListener('click', function () { setPortalOpen(false); });
+  }
+
+  if (location.hash === '#estatus-embajador') {
+    setPortalOpen(true);
+  }
+
+  function renderResult(data) {
+    var idx = stageIndexFor(data.estatus);
+    var st = STAGES[idx];
+
+    document.getElementById('emb-res-name').textContent = data.nombre || 'Postulante';
+    var placeParts = [];
+    if (data.estado) placeParts.push(data.estado);
+    if (data.local) placeParts.push('Local propuesto: ' + data.local);
+    document.getElementById('emb-res-place').textContent = placeParts.join(' · ') || 'Reto Creativo Club';
+
+    var pill = document.getElementById('emb-res-pill');
+    pill.className = 'amb-status-pill ' + st.pillClass;
+    pill.textContent = idx === 4 ? '★ Verificado' : st.key;
+
+    var stepper = document.getElementById('emb-stepper');
+    stepper.innerHTML = '';
+    STAGES.forEach(function (item, i) {
+      var step = document.createElement('div');
+      step.className = 'amb-step ' + (i < idx ? 'done' : (i === idx ? 'active' : ''));
+      step.setAttribute('role', 'listitem');
+      var dot = document.createElement('span');
+      dot.className = 'amb-step-dot';
+      dot.textContent = i < idx ? '✓' : (i === 4 ? '★' : String(i + 1));
+      var title = document.createElement('span');
+      title.className = 'amb-step-title';
+      title.textContent = item.key;
+      step.appendChild(dot);
+      step.appendChild(title);
+      stepper.appendChild(step);
+    });
+
+    document.getElementById('emb-step-desc').textContent = st.desc;
+
+    var noteEl = document.getElementById('emb-sheet-note');
+    var cleanNote = String(data.nota || '').trim();
+    if (cleanNote) {
+      noteEl.textContent = cleanNote;
+      noteEl.hidden = false;
+    } else {
+      noteEl.hidden = true;
+    }
+
+    var appCard = document.getElementById('emb-app-card');
+    var isUnlocked = Boolean(data.unlocked) || st.unlocked;
+    var appHref = String(data.appUrl || AMB_APP_URL);
+    if (isUnlocked) {
+      appCard.className = 'amb-app-card unlocked';
+      appCard.innerHTML =
+        '<span class="amb-unlock-pill">📲 Desbloqueada · ' + st.key + '</span>' +
+        '<h4>App de Embajadores lista para descargar</h4>' +
+        '<p>Ya puedes instalarla en tu teléfono para practicar el escaneo QR y gestionar los encuentros de tu club.</p>' +
+        '<a class="btn b-ink" href="' + appHref.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" style="width:100%;font-size:15px;min-height:46px;padding:10px 16px;">📲 Abrir / Descargar App</a>' +
+        '<div class="amb-app-steps"><b>Android (Chrome):</b> abre el enlace → menú <b>⋮</b> → <b>Instalar app</b>.<br><b>iPhone (Safari):</b> abre el enlace → <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>.</div>';
+    } else {
+      appCard.className = 'amb-app-card locked';
+      appCard.innerHTML =
+        '<span class="amb-lock-pill">🔒 App bloqueada por etapa</span>' +
+        '<h4>App de Embajadores</h4>' +
+        '<p>El botón de descarga se desbloqueará automáticamente aquí cuando tu estatus avance a <b>2da capacitación</b>.</p>' +
+        '<div class="amb-app-steps" style="background:#FAF8FC;border-style:dashed;">Etapa actual: <b>' + st.key + '</b> · Te faltan <b>' + (3 - idx) + '</b> paso(s) para habilitar la descarga.</div>';
+    }
+
+    resultBox.hidden = false;
+    msgBox.hidden = true;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
+    if (!email || email.indexOf('@') === -1) {
+      resultBox.hidden = true;
+      msgBox.hidden = false;
+      msgBox.textContent = 'Escribe un correo electrónico válido para consultar tu postulación.';
+      return;
+    }
+
+    var apiUrl = getEmbApiUrl();
+    if (!apiUrl) {
+      resultBox.hidden = true;
+      msgBox.hidden = false;
+      msgBox.textContent = 'El buscador está casi listo: falta activar el enlace de consulta de Google Sheets. Mientras tanto, revisa tu correo para novedades de tu postulación.';
+      return;
+    }
+
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Buscando...'; }
+    resultBox.hidden = true;
+    msgBox.hidden = false;
+    msgBox.textContent = 'Consultando el estatus de tu postulación...';
+
+    var sep = apiUrl.indexOf('?') !== -1 ? '&' : '?';
+    fetch(apiUrl + sep + 'action=consultar_postulacion&email=' + encodeURIComponent(email), {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'follow'
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) {
+          msgBox.textContent = (data && data.error) ? data.error : 'No pudimos consultar tu postulación en este momento. Intenta de nuevo en unos minutos.';
+          return;
+        }
+        if (!data.found) {
+          msgBox.textContent = 'No encontramos una postulación registrada con ese correo. Verifica que esté escrito igual que en el formulario.';
+          return;
+        }
+        renderResult(data);
+      })
+      .catch(function () {
+        msgBox.textContent = 'No se pudo conectar con el servidor de consulta. Revisa tu conexión e intenta de nuevo.';
+      })
+      .finally(function () {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Consultar estatus'; }
+      });
+  });
+})();

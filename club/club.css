@@ -297,3 +297,52 @@ figure{margin:0}
 .foot .wrap{display:grid;gap:12px;justify-items:center;padding-block:34px}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-weight:600;color:var(--white)}
 .foot nav a{text-decoration:none}
+
+/* Portal de estatus de postulación de embajadores */
+.b-cyan{background:var(--cyan);color:var(--ink);box-shadow:5px 5px 0 var(--pink)}
+.amb-portal{max-width:960px;margin:28px auto 0;background:var(--white);color:var(--ink);border:3px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--cyan);padding:22px 24px;text-align:left;display:grid;gap:14px}
+.amb-portal[hidden]{display:none!important}
+.amb-portal h3,.amb-portal h4,.amb-portal p,.amb-portal label,.amb-portal b{color:var(--ink)}
+.amb-lookup-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.amb-lookup-field{flex:1 1 260px;display:grid;gap:5px;font-weight:700;font-size:13.5px}
+.amb-lookup-field input{border:2.5px solid var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-weight:700;background:var(--paper);color:var(--ink);min-height:48px}
+.amb-lookup-btn{min-height:48px;padding:10px 22px;font-size:15px;box-shadow:4px 4px 0 var(--ink)}
+.amb-result{display:grid;gap:14px}
+.amb-result[hidden]{display:none!important}
+.amb-status-top{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.amb-applicant-meta h4{margin:0;font-family:var(--display);font-size:18px}
+.amb-applicant-meta p{margin:2px 0 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.amb-status-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-size:12.5px;font-weight:800;padding:6px 14px;border-radius:999px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--yellow);color:var(--ink)}
+.amb-status-pill.s1{background:var(--soft);color:var(--violet)}
+.amb-status-pill.s2{background:var(--cyansoft);color:#0B4A54}
+.amb-status-pill.s3{background:#EDE9FE;color:#4C1D95}
+.amb-status-pill.s4{background:var(--yellow);color:var(--ink)}
+.amb-status-pill.s5{background:#3CC76A;color:#052E16}
+.amb-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.amb-step{border:2.5px solid var(--ink);border-radius:12px;padding:10px 8px;text-align:center;background:#F4F2F8;color:#6B6578;display:grid;gap:5px;justify-items:center;align-content:start}
+.amb-step-dot{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:var(--white);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:12.5px}
+.amb-step-title{font-family:var(--display);font-size:11px;font-weight:700;line-height:1.2}
+.amb-step.done{background:#DCFCE7;color:#14532D}
+.amb-step.done .amb-step-dot{background:#3CC76A;color:var(--ink)}
+.amb-step.active{background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink);transform:translateY(-2px)}
+.amb-step.active .amb-step-dot{background:var(--pink);color:var(--white)}
+.amb-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
+.amb-info-card{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:8px}
+.amb-info-card h4{margin:0;font-family:var(--display);font-size:15.5px;color:var(--violet)}
+.amb-info-card p{margin:0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.amb-note-box{margin-top:auto;background:var(--white);border:2px dashed var(--violet);border-radius:10px;padding:9px 11px;font-size:13px;font-weight:700;color:var(--ink)}
+.amb-app-card{border:3px solid var(--ink);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:9px}
+.amb-app-card.locked{background:#F4F2F8;border-style:dashed;color:var(--muted)}
+.amb-app-card.unlocked{background:#FFF7CC;box-shadow:5px 5px 0 var(--purple);color:var(--ink)}
+.amb-app-card h4{margin:0;font-family:var(--display);font-size:15.5px}
+.amb-app-card p{margin:0;font-size:13.5px;font-weight:600}
+.amb-app-steps{background:var(--white);border:2px solid var(--ink);border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:600;line-height:1.45}
+.amb-lock-pill,.amb-unlock-pill{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-family:var(--display);font-size:11px;font-weight:800;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 10px}
+.amb-lock-pill{background:var(--white);color:var(--violet)}
+.amb-unlock-pill{background:#3CC76A;color:#052E16}
+@media(max-width:820px){
+  .amb-stepper{grid-template-columns:1fr}
+  .amb-step{grid-template-columns:30px 1fr;text-align:left;justify-items:start;align-items:center;padding:8px 12px}
+  .amb-info-grid{grid-template-columns:1fr}
+  .amb-portal{padding:18px 14px}
+}

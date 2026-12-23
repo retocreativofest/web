@@ -11,9 +11,17 @@
 <meta property="og:title" content="Reto Creativo Club">
 <meta property="og:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
 <meta property="og:url" content="https://retocreativofest.com/club/">
-<meta property="og:image" content="https://retocreativofest.com/assets/img/og-rcf.jpg">
+<meta property="og:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reto Creativo Club — Encuentros de dibujo cada semana">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reto Creativo Club">
+<meta name="twitter:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
+<meta name="twitter:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=7">
+<link rel="stylesheet" href="/club/club.css?v=8">
 </head>
 <body>
 
@@ -501,10 +509,10 @@
 
       <ol class="route">
         <li style="--c:var(--yellow)"><span class="n">1</span><h3>Revisamos tu postulación</h3><p>Leemos tu CV, tu portafolio y el local que propones para tu club.</p></li>
-        <li style="--c:var(--cyan)"><span class="n">2</span><h3>Entrevista online</h3><p>Una reunión contigo para conocernos y hablar de los valores de la comunidad.</p></li>
-        <li style="--c:var(--pink)"><span class="n">3</span><h3>Talleres</h3><p>Los valores del proyecto y cómo dar tu primer encuentro.</p></li>
-        <li style="--c:var(--lav,#C5A6D9)"><span class="n">4</span><h3>Taller de captación</h3><p>Grupal y online: cómo llenar tu club y cerrar patrocinios.</p></li>
-        <li style="--c:var(--yellow)"><span class="n">★</span><h3>Firma y arranque</h3><p>Firmas el compromiso de 2 meses y agendamos tu primer encuentro.</p></li>
+        <li style="--c:var(--cyan)"><span class="n">2</span><h3>Entrevista inicial</h3><p>Una reunión online contigo para conocernos y hablar de los valores de la comunidad.</p></li>
+        <li style="--c:var(--pink)"><span class="n">3</span><h3>1era capacitación</h3><p>Valores, reglas y cómo llenar tu club (captación y patrocinios).</p></li>
+        <li style="--c:var(--lav,#C5A6D9)"><span class="n">4</span><h3>2da capacitación</h3><p>Cómo dar tu primer encuentro y uso de la APP para embajadores.</p></li>
+        <li style="--c:var(--yellow)"><span class="n">★</span><h3>Firma y arranque</h3><p>Firmas el compromiso de 2 meses, quedas verificado y agendamos tu primer encuentro.</p></li>
       </ol>
       <p class="fine" style="color:#D9D0E6">Empezamos en Caracas. En los demás estados armamos la lista por orden de llegada.</p>
       <p class="fine" style="color:#D9D0E6">Revisamos cada postulación y te escribimos a tu correo.</p>
@@ -521,8 +529,51 @@
         <div class="lvl" style="--c:var(--yellow)"><span class="lv">Patrocinio de tu sede</span><h3>Una marca apoya tu Club</h3><span class="goal">Una papelería o tienda, distinta del local</span><div class="big-pct">Comisión</div><ul><li>Más alta si eres Líder regional</li><li>Los productos se quedan en tu Club</li></ul></div>
       </div>
 
-      <div class="ctas" id="postula" style="margin-top:40px"><a class="btn b-yellow" href="https://docs.google.com/forms/d/1DVaoCAVDffhl5mGqECMXH05FM1YdNTb2Thy6y4geUs0/viewform" target="_blank" rel="noopener">Postúlate como embajador</a></div>
+      <div class="ctas" id="postula" style="margin-top:40px">
+        <a class="btn b-yellow" href="https://docs.google.com/forms/d/1DVaoCAVDffhl5mGqECMXH05FM1YdNTb2Thy6y4geUs0/viewform" target="_blank" rel="noopener">Postúlate como embajador</a>
+        <button type="button" class="btn b-cyan" id="btn-toggle-emb-portal" aria-expanded="false" aria-controls="portal-embajador">¿Ya te postulaste? Revisa tu estatus</button>
+      </div>
       <p class="fine" style="color:#D9D0E6">Solo mayores de 18 años. Te pedimos tu portafolio y el enlace a tu CV en PDF.</p>
+
+      <!-- Portal de consulta de estatus de postulación de embajadores -->
+      <section class="amb-portal" id="portal-embajador" hidden aria-label="Estatus de postulación de embajador">
+        <div class="amb-form-head">
+          <h3>Mi postulación de embajador</h3>
+          <button type="button" class="amb-close" id="btn-close-emb-portal">Cerrar ✕</button>
+        </div>
+
+        <form id="emb-lookup-form" class="amb-lookup-form">
+          <label class="amb-lookup-field">
+            Correo electrónico con el que te postulaste
+            <input type="email" id="emb-email" placeholder="tu@correo.com" required>
+          </label>
+          <button type="submit" class="btn b-yellow amb-lookup-btn" id="emb-lookup-btn">Consultar estatus</button>
+        </form>
+
+        <div class="part-card" id="emb-status-msg">Ingresa el correo electrónico que usaste en tu postulación para ver tu etapa actual y próximos pasos.</div>
+
+        <div id="emb-status-result" class="amb-result" hidden>
+          <div class="amb-status-top">
+            <div class="amb-applicant-meta">
+              <h4 id="emb-res-name">—</h4>
+              <p id="emb-res-place">—</p>
+            </div>
+            <span class="amb-status-pill" id="emb-res-pill">En revisión</span>
+          </div>
+
+          <div class="amb-stepper" id="emb-stepper" role="list" aria-label="Progreso de postulación"></div>
+
+          <div class="amb-info-grid">
+            <div class="amb-info-card">
+              <h4>Siguiente paso de tu proceso</h4>
+              <p id="emb-step-desc"></p>
+              <div class="amb-note-box" id="emb-sheet-note" hidden></div>
+            </div>
+
+            <div class="amb-app-card locked" id="emb-app-card"></div>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -562,6 +613,6 @@
 </footer>
 
 <script src="/club/club.js?v=12" defer></script>
-<script src="/club/club-patch.js?v=1" defer></script>
+<script src="/club/club-patch.js?v=2" defer></script>
 </body>
 </html>
