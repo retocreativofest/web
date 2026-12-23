@@ -109,7 +109,7 @@
 
 // === Portal de estatus de postulación de embajadores ===
 (function () {
-  var DEFAULT_EMB_API_URL = '';
+  var DEFAULT_EMB_API_URL = 'https://script.google.com/macros/s/AKfycbx_1Ah0WNB7rfxPBviEIbVM1G2Bsfi9GxGg9G7UbpGfTBqhA2aA3iqQDWFxMM-e-uAW/exec';
   var AMB_APP_URL = 'https://retocreativofest.github.io/rcc-embajadores/';
   var qp = new URLSearchParams(location.search).get('emb_api');
   if (qp) {
