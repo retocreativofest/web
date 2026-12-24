@@ -247,6 +247,7 @@ figure{margin:0}
 .part-qr-box canvas{width:144px;height:144px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px;display:block}
 .part-tabs{display:grid;gap:12px}
 .part-card{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:14px;display:grid;gap:6px}
+.part-card[hidden]{display:none!important}
 .part-card h4{margin:0;font-family:var(--display);font-size:15px;color:var(--violet)}
 .part-card ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;font-weight:600}
 @media(max-width:720px){.part-grid{grid-template-columns:1fr}}

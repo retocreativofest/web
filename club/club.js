@@ -805,6 +805,7 @@
           if (estCard) {
             var esPase = String(res.tipo_ticket || '').toLowerCase() === 'pase_mensual' && res.codigo_qr;
             estCard.hidden = !esPase;
+            estCard.style.display = esPase ? '' : 'none';
             if (esPase) {
               if (estCode) estCode.textContent = res.codigo_qr;
               if (estBtn) estBtn.href = '/app/?canje=' + encodeURIComponent(res.codigo_qr);
