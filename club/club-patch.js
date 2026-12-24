@@ -12,8 +12,9 @@
     var syncGuiaText = function () {
       var isVerif = /verificado/i.test(pill.textContent || '');
       var disabled = guiaBtn.getAttribute('aria-disabled') === 'true';
-      if (isVerif && disabled) {
-        guiaBtn.textContent = 'Pago verificado · Guía en preparación';
+      var targetTxt = 'Pago verificado · Guía en preparación';
+      if (isVerif && disabled && guiaBtn.textContent !== targetTxt) {
+        guiaBtn.textContent = targetTxt;
       }
     };
     new MutationObserver(syncGuiaText).observe(pill, { childList: true, characterData: true, subtree: true });

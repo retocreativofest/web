@@ -767,8 +767,14 @@
         setPortalMessage('El servicio de consulta no está disponible en este momento.');
         return;
       }
+      var lookupBtn = pLookup.querySelector('button[type="submit"]');
+      if (lookupBtn) { lookupBtn.disabled = true; lookupBtn.textContent = 'Consultando…'; }
       setPortalMessage('Consultando el estado de tu cupo…');
-      fetch(APPS_SCRIPT_URL + '?action=consultar_cupo&email=' + encodeURIComponent(mailVal) + '&ref=' + encodeURIComponent(refVal))
+      var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      var fetchOpts = { method: 'GET', credentials: 'omit', redirect: 'follow' };
+      if (ctrl) fetchOpts.signal = ctrl.signal;
+      fetch(APPS_SCRIPT_URL + '?action=consultar_cupo&email=' + encodeURIComponent(mailVal) + '&ref=' + encodeURIComponent(refVal), fetchOpts)
         .then(function (r) { return r.json(); })
         .then(function (res) {
           if (!res || !res.ok) {
@@ -804,8 +810,14 @@
               if (estBtn) estBtn.href = '/app/?canje=' + encodeURIComponent(res.codigo_qr);
             }
           }
-        }).catch(function () {
-          setPortalMessage('No pudimos consultar tu cupo en este momento. Intenta de nuevo en unos segundos.');
+        }).catch(function (err) {
+          var isTimeout = err && err.name === 'AbortError';
+          setPortalMessage(isTimeout
+            ? 'La consulta tardó demasiado. Revisa tu conexión e intenta de nuevo.'
+            : 'No pudimos consultar tu cupo en este momento. Intenta de nuevo en unos segundos.');
+        }).finally(function () {
+          if (timer) clearTimeout(timer);
+          if (lookupBtn) { lookupBtn.disabled = false; lookupBtn.textContent = 'Consultar'; }
         });
     });
   }
