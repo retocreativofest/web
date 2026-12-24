@@ -630,6 +630,12 @@
     var lbl = document.getElementById('p-qr-label'); if (lbl) lbl.textContent = code;
   }
 
+  var GUIAS_ENERO_2027 = [
+    { key: '2027-01-13', short: 'S1', desc: 'Enero · S1: Acrílicos y color expresivo — Mezclas limpias y transiciones de tono.', url: '/club/guias/01-Enero-Encuentro-1-Participante.pdf', field: 'guia_s1' },
+    { key: '2027-01-20', short: 'S2', desc: 'Enero · S2: Acrílicos y color expresivo — Temperatura y complementarios.', url: '/club/guias/01-Enero-Encuentro-2-Participante.pdf', field: 'guia_s2' },
+    { key: '2027-01-27', short: 'S3', desc: 'Enero · S3: Acrílicos y color expresivo — Color expresivo: emoción y pincelada.', url: '/club/guias/01-Enero-Encuentro-3-Participante.pdf', field: 'guia_s3' }
+  ];
+
   function updateTicketPass(data) {
     if (data.nombre) ticketData.nombre = data.nombre;
     if (data.club) ticketData.club = data.club;
@@ -642,11 +648,13 @@
     if (guiaBtn) {
       if (ticketData.guiaUrl) {
         guiaBtn.href = ticketData.guiaUrl;
-        guiaBtn.textContent = 'Descargar guía (PDF)';
+        guiaBtn.textContent = data.guiaLabel || 'Descargar guía (PDF)';
+        guiaBtn.setAttribute('download', '');
         guiaBtn.removeAttribute('aria-disabled');
       } else {
         guiaBtn.href = '#';
         guiaBtn.textContent = 'Guía disponible al verificar el pago';
+        guiaBtn.removeAttribute('download');
         guiaBtn.setAttribute('aria-disabled', 'true');
       }
     }
@@ -792,18 +800,48 @@
             pill.style.background = 'var(--cyan)';
           }
           showVerifiedPortal();
+          var esPaseMensual = String(res.tipo_ticket || '').toLowerCase() === 'pase_mensual';
+          var rawIds = String(res.encuentro_ids || '');
+          var matchedGuias = esPaseMensual
+            ? GUIAS_ENERO_2027.slice()
+            : GUIAS_ENERO_2027.filter(function (g) { return rawIds.indexOf(g.key) !== -1; });
+          if (!matchedGuias.length) matchedGuias = [GUIAS_ENERO_2027[0]];
+          var primaryGuia = matchedGuias[0];
+          var primaryUrl = res[primaryGuia.field] || primaryGuia.url;
+          var guiaDescEl = document.getElementById('p-guia-desc');
+          var guiaExtraEl = document.getElementById('p-guia-extra');
+          if (guiaDescEl) {
+            guiaDescEl.innerHTML = matchedGuias.length > 1
+              ? '<b>Enero · Pase mensual (S1, S2 y S3):</b> Acrílicos y color expresivo.'
+              : '<b>' + escHtml(primaryGuia.desc.split(':')[0]) + ':</b>' + escHtml(primaryGuia.desc.split(':').slice(1).join(':'));
+          }
           updateTicketPass({
             nombre: res.nombre,
             club: res.club,
             code: res.codigo_qr,
             consumible: res.consumible,
-            guiaUrl: res.guia_s1 || res.guia_s2 || res.guia_s3 || ''
+            guiaUrl: primaryUrl,
+            guiaLabel: matchedGuias.length > 1
+              ? ('Descargar guía ' + primaryGuia.short + ' (PDF)')
+              : ('Descargar guía Enero · ' + primaryGuia.short + ' (PDF)')
           });
+          if (guiaExtraEl) {
+            if (matchedGuias.length > 1) {
+              guiaExtraEl.innerHTML = matchedGuias.slice(1).map(function (g) {
+                var u = res[g.field] || g.url;
+                return '<a class="copy-btn" href="' + escHtml(u) + '" target="_blank" rel="noopener" download>Descargar guía ' + escHtml(g.short) + ' (PDF)</a>';
+              }).join('');
+              guiaExtraEl.hidden = false;
+            } else {
+              guiaExtraEl.innerHTML = '';
+              guiaExtraEl.hidden = true;
+            }
+          }
           var estCard = document.getElementById('portal-estrella-card');
           var estCode = document.getElementById('p-estrella-code');
           var estBtn = document.getElementById('btn-activar-estrella');
           if (estCard) {
-            var esPase = String(res.tipo_ticket || '').toLowerCase() === 'pase_mensual' && res.codigo_qr;
+            var esPase = esPaseMensual && res.codigo_qr;
             estCard.hidden = !esPase;
             estCard.style.display = esPase ? '' : 'none';
             if (esPase) {
