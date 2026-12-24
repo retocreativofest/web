@@ -962,9 +962,13 @@
             });
             if (guiaExtraEl) { guiaExtraEl.innerHTML = ''; guiaExtraEl.hidden = true; }
           }
+          var TELEGRAM_SEDES = {
+            fucsia: 'https://t.me/+Tj2zgaEXY2gyOWVh'
+          };
           var estCard = document.getElementById('portal-estrella-card');
           var estCode = document.getElementById('p-estrella-code');
           var estBtn = document.getElementById('btn-activar-estrella');
+          var tgBtn = document.getElementById('btn-telegram-sede');
           if (estCard) {
             var esPase = esPaseMensual && res.codigo_qr;
             estCard.hidden = !esPase;
@@ -972,6 +976,14 @@
             if (esPase) {
               if (estCode) estCode.textContent = res.codigo_qr;
               if (estBtn) estBtn.href = '/app/?canje=' + encodeURIComponent(res.codigo_qr);
+              if (tgBtn) {
+                var clubTxt = String(res.club || '').toLowerCase();
+                var tgUrl = TELEGRAM_SEDES.fucsia;
+                Object.keys(TELEGRAM_SEDES).forEach(function (k) {
+                  if (clubTxt.indexOf(k) !== -1) tgUrl = TELEGRAM_SEDES[k];
+                });
+                tgBtn.href = tgUrl;
+              }
             }
           }
         }).catch(function (err) {
