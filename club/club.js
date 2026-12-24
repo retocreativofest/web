@@ -630,11 +630,57 @@
     var lbl = document.getElementById('p-qr-label'); if (lbl) lbl.textContent = code;
   }
 
-  var GUIAS_ENERO_2027 = [
-    { key: '2027-01-13', short: 'S1', desc: 'Enero · S1: Acrílicos y color expresivo — Mezclas limpias y transiciones de tono.', url: '/club/guias/01-Enero-Encuentro-1-Participante.pdf', field: 'guia_s1' },
-    { key: '2027-01-20', short: 'S2', desc: 'Enero · S2: Acrílicos y color expresivo — Temperatura y complementarios.', url: '/club/guias/01-Enero-Encuentro-2-Participante.pdf', field: 'guia_s2' },
-    { key: '2027-01-27', short: 'S3', desc: 'Enero · S3: Acrílicos y color expresivo — Color expresivo: emoción y pincelada.', url: '/club/guias/01-Enero-Encuentro-3-Participante.pdf', field: 'guia_s3' }
-  ];
+  var CATALOGO_GUIAS_2027 = {
+    1:  { slug: '01-Enero',      mes: 'Enero',      tema: 'Acrílicos y color expresivo',                sesiones: ['Mezclas limpias y transiciones de tono', 'Temperatura y complementarios', 'Color expresivo: emoción y pincelada'] },
+    2:  { slug: '02-Febrero',    mes: 'Febrero',    tema: 'Collage y composición',                      sesiones: ['Equilibrio visual en tríptico', 'Jerarquía visual para portada', 'Diseño de 3 arcanos mayores (tarot simbólico)', 'Encuentro de integración: portada de tu revista o libro biográfico'] },
+    3:  { slug: '03-Marzo',      mes: 'Marzo',      tema: 'Lettering y tipografía ilustrada',           sesiones: ['Estructura y esqueleto en líneas guía', 'Engrosamiento, remates y sombra a 45°', 'Integración de letra e ícono', 'Encuentro de integración: tu propia marca o firma ilustrada'] },
+    4:  { slug: '04-Abril',      mes: 'Abril',      tema: 'Tinta y línea gestual',                      sesiones: ['Control del trazo y tres versiones de línea', 'Velocidad y ritmo en trazo continuo', 'Tramas paralelas y cruzadas para volumen', 'Encuentro de integración: lámina doble de tu objeto personal'] },
+    5:  { slug: '05-Mayo',       mes: 'Mayo',       tema: 'Puntillismo y ritmo visual',                 sesiones: ['Escala tonal de 5 cuadros con puntos', 'Degradado de puntos de claro a oscuro', 'Ritmos y patrones con puntos', 'Encuentro de integración: pieza natural o botánica sin contornos'] },
+    7:  { slug: '07-Julio',      mes: 'Julio',      tema: 'Acuarela y control del agua',                sesiones: ['Las 4 técnicas base y forma botánica', 'Control de humedad y fusión cromática', 'Veladuras y capas sobre seco', 'Encuentro de integración: ilustración principal integrando capas'] },
+    8:  { slug: '08-Agosto',     mes: 'Agosto',     tema: 'Anatomía expresiva y proporción estilizada', sesiones: ['Maniquí de cajas, cilindros y línea de acción', 'Línea de acción y equilibrio en poses dinámicas', 'Expresión corporal y lenguaje de la postura', 'Encuentro de integración: personaje original con postura y emoción'] },
+    9:  { slug: '09-Septiembre', mes: 'Septiembre', tema: 'Luz, sombra y claroscuro',                   sesiones: ['Mapeo de 3 valores tonales en sólidos', 'Caída de la luz alrededor de un foco', 'Luz lateral, sombra propia y sombra proyectada', 'Encuentro de integración: escena íntima con iluminación focalizada'] },
+    10: { slug: '10-Octubre',    mes: 'Octubre',    tema: 'Narrativa visual, monstruos y fantasía',     sesiones: ['Texturas orgánicas e hibridación animal', 'Diseño de objetos y reliquias fantásticas', 'Entornos y espacios fantásticos en miniatura', 'Encuentro de integración: página de guía ilustrada de tu universo'] },
+    11: { slug: '11-Noviembre',  mes: 'Noviembre',  tema: 'Creación de portafolios y marketing',        sesiones: ['Síntesis de identidad y propuesta de valor', 'Curaduría y ficha de 3 piezas del año', 'Estructura de presentación para clientes o redes', 'Encuentro de integración: mini-portafolio frente al grupo'] }
+  };
+
+  function resolverGuiasPorFechas(encuentroIdsRaw, res) {
+    var raw = String(encuentroIdsRaw || '');
+    var matches = raw.match(/\d{4}-\d{2}-\d{2}/g) || [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < matches.length; i++) {
+      var dateStr = matches[i];
+      if (seen[dateStr]) continue;
+      seen[dateStr] = true;
+      var parts = dateStr.split('-');
+      var m = parseInt(parts[1], 10);
+      var d = parseInt(parts[2], 10);
+      var info = CATALOGO_GUIAS_2027[m];
+      if (!info) continue;
+      var sIdx;
+      if (m === 1) {
+        sIdx = d <= 15 ? 1 : (d <= 22 ? 2 : 3);
+      } else {
+        sIdx = Math.min(4, Math.floor((d - 1) / 7) + 1);
+      }
+      var maxS = info.sesiones.length;
+      if (sIdx > maxS) sIdx = maxS;
+      var isIntegracion = (sIdx === 4);
+      var shortLbl = isIntegracion ? 'Integración' : ('S' + sIdx);
+      var filePart = isIntegracion ? 'Integracion' : String(sIdx);
+      var defaultUrl = '/club/guias/' + info.slug + '-Encuentro-' + filePart + '-Participante.pdf';
+      var sheetUrl = (m === 1 && sIdx >= 1 && sIdx <= 3 && res && res['guia_s' + sIdx]) ? res['guia_s' + sIdx] : '';
+      out.push({
+        date: dateStr,
+        mes: info.mes,
+        tema: info.tema,
+        short: shortLbl,
+        desc: info.mes + ' · ' + shortLbl + ': ' + info.tema + ' — ' + info.sesiones[sIdx - 1] + '.',
+        url: sheetUrl || defaultUrl
+      });
+    }
+    return out;
+  }
 
   function updateTicketPass(data) {
     if (data.nombre) ticketData.nombre = data.nombre;
@@ -801,41 +847,51 @@
           }
           showVerifiedPortal();
           var esPaseMensual = String(res.tipo_ticket || '').toLowerCase() === 'pase_mensual';
-          var rawIds = String(res.encuentro_ids || '');
-          var matchedGuias = esPaseMensual
-            ? GUIAS_ENERO_2027.slice()
-            : GUIAS_ENERO_2027.filter(function (g) { return rawIds.indexOf(g.key) !== -1; });
-          if (!matchedGuias.length) matchedGuias = [GUIAS_ENERO_2027[0]];
-          var primaryGuia = matchedGuias[0];
-          var primaryUrl = res[primaryGuia.field] || primaryGuia.url;
+          var matchedGuias = resolverGuiasPorFechas(res.encuentro_ids, res);
           var guiaDescEl = document.getElementById('p-guia-desc');
           var guiaExtraEl = document.getElementById('p-guia-extra');
-          if (guiaDescEl) {
-            guiaDescEl.innerHTML = matchedGuias.length > 1
-              ? '<b>Enero · Pase mensual (S1, S2 y S3):</b> Acrílicos y color expresivo.'
-              : '<b>' + escHtml(primaryGuia.desc.split(':')[0]) + ':</b>' + escHtml(primaryGuia.desc.split(':').slice(1).join(':'));
-          }
-          updateTicketPass({
-            nombre: res.nombre,
-            club: res.club,
-            code: res.codigo_qr,
-            consumible: res.consumible,
-            guiaUrl: primaryUrl,
-            guiaLabel: matchedGuias.length > 1
-              ? ('Descargar guía ' + primaryGuia.short + ' (PDF)')
-              : ('Descargar guía Enero · ' + primaryGuia.short + ' (PDF)')
-          });
-          if (guiaExtraEl) {
-            if (matchedGuias.length > 1) {
-              guiaExtraEl.innerHTML = matchedGuias.slice(1).map(function (g) {
-                var u = res[g.field] || g.url;
-                return '<a class="copy-btn" href="' + escHtml(u) + '" target="_blank" rel="noopener" download>Descargar guía ' + escHtml(g.short) + ' (PDF)</a>';
-              }).join('');
-              guiaExtraEl.hidden = false;
-            } else {
-              guiaExtraEl.innerHTML = '';
-              guiaExtraEl.hidden = true;
+          if (matchedGuias.length) {
+            var primaryGuia = matchedGuias[0];
+            if (guiaDescEl) {
+              if (matchedGuias.length > 1) {
+                var shortsList = matchedGuias.map(function (g) { return g.short; }).join(', ');
+                guiaDescEl.innerHTML = '<b>' + escHtml(primaryGuia.mes) + ' · ' + escHtml(shortsList) + ':</b> ' + escHtml(primaryGuia.tema) + '.';
+              } else {
+                var colonIdx = primaryGuia.desc.indexOf(':');
+                guiaDescEl.innerHTML = '<b>' + escHtml(primaryGuia.desc.slice(0, colonIdx)) + ':</b>' + escHtml(primaryGuia.desc.slice(colonIdx + 1));
+              }
             }
+            updateTicketPass({
+              nombre: res.nombre,
+              club: res.club,
+              code: res.codigo_qr,
+              consumible: res.consumible,
+              guiaUrl: primaryGuia.url,
+              guiaLabel: matchedGuias.length > 1
+                ? ('Descargar guía ' + primaryGuia.mes + ' · ' + primaryGuia.short + ' (PDF)')
+                : ('Descargar guía ' + primaryGuia.mes + ' · ' + primaryGuia.short + ' (PDF)')
+            });
+            if (guiaExtraEl) {
+              if (matchedGuias.length > 1) {
+                guiaExtraEl.innerHTML = matchedGuias.slice(1).map(function (g) {
+                  return '<a class="copy-btn" href="' + escHtml(g.url) + '" target="_blank" rel="noopener" download>Descargar guía ' + escHtml(g.mes) + ' · ' + escHtml(g.short) + ' (PDF)</a>';
+                }).join('');
+                guiaExtraEl.hidden = false;
+              } else {
+                guiaExtraEl.innerHTML = '';
+                guiaExtraEl.hidden = true;
+              }
+            }
+          } else {
+            if (guiaDescEl) guiaDescEl.textContent = 'Tu guía se habilitará aquí al confirmar la fecha exacta de tu encuentro.';
+            updateTicketPass({
+              nombre: res.nombre,
+              club: res.club,
+              code: res.codigo_qr,
+              consumible: res.consumible,
+              guiaUrl: ''
+            });
+            if (guiaExtraEl) { guiaExtraEl.innerHTML = ''; guiaExtraEl.hidden = true; }
           }
           var estCard = document.getElementById('portal-estrella-card');
           var estCode = document.getElementById('p-estrella-code');
