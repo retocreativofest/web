@@ -982,6 +982,9 @@
                 Object.keys(TELEGRAM_SEDES).forEach(function (k) {
                   if (clubTxt.indexOf(k) !== -1) tgUrl = TELEGRAM_SEDES[k];
                 });
+                if (res.telegram_bot_user) {
+                  tgUrl = 'https://t.me/' + encodeURIComponent(String(res.telegram_bot_user).replace(/^@/, '')) + '?start=' + encodeURIComponent(res.codigo_qr);
+                }
                 tgBtn.href = tgUrl;
               }
             }
