@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
 <meta name="twitter:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=9">
+<link rel="stylesheet" href="/club/club.css?v=10">
 </head>
 <body>
 
@@ -245,18 +245,8 @@
 
               <label>Correo electrónico *<input type="email" id="r-correo" placeholder="Para tu guía y QR" required></label>
 
-              <label>Edad *
-                <select id="r-edad" required>
-                  <option value="16-17">Menos de 18 años (16–17, requiere autorización)</option>
-                  <option value="18-22" selected>18 a 22 años</option>
-                  <option value="23-27">23 a 27 años</option>
-                  <option value="28-32">28 a 32 años</option>
-                  <option value="33-37">33 a 37 años</option>
-                  <option value="38-42">38 a 42 años</option>
-                  <option value="43-47">43 a 47 años</option>
-                  <option value="48-50">48 a 50 años</option>
-                  <option value="50+">Más de 50 años</option>
-                </select>
+              <label>Fecha de nacimiento (DD/MM/AA) *
+                <input type="text" id="r-edad" inputmode="numeric" maxlength="8" placeholder="Ej. 14/05/03" pattern="\d{2}/\d{2}/\d{2}" autocomplete="bday" required>
               </label>
 
               <div id="r-lopnna" hidden style="background:var(--pinksoft);padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;font-size:13px">
@@ -613,7 +603,7 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=16" defer></script>
+<script src="/club/club.js?v=17" defer></script>
 <script src="/club/club-patch.js?v=4" defer></script>
 </body>
 </html>

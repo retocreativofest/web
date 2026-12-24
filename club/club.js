@@ -336,7 +336,70 @@
   });
   document.querySelectorAll('input[name="r-plan"]').forEach(function (r) { r.addEventListener('change', actTotal); });
   if (rMetodo) rMetodo.addEventListener('change', actTotal);
-  if (rEdad && rLopnna) rEdad.addEventListener('change', function () { rLopnna.hidden = (rEdad.value !== '16-17'); });
+  function parseFechaNac(val) {
+    var m = String(val || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+    if (!m) return null;
+    var dd = parseInt(m[1], 10);
+    var mm = parseInt(m[2], 10);
+    var yy = parseInt(m[3], 10);
+    var now = new Date();
+    var curYY = now.getFullYear() % 100;
+    var yyyy = (yy <= curYY ? 2000 : 1900) + yy;
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+    var dt = new Date(yyyy, mm - 1, dd);
+    if (dt.getFullYear() !== yyyy || dt.getMonth() !== (mm - 1) || dt.getDate() !== dd) return null;
+    var edad = now.getFullYear() - yyyy;
+    var mDiff = (now.getMonth() + 1) - mm;
+    if (mDiff < 0 || (mDiff === 0 && now.getDate() < dd)) edad--;
+    if (edad < 0 || edad > 110) return null;
+    return { formatted: m[1] + '/' + m[2] + '/' + m[3], edad: edad };
+  }
+
+  function actualizarFechaNac() {
+    if (!rEdad) return null;
+    var val = String(rEdad.value || '').trim();
+    if (!val) {
+      rEdad.setCustomValidity('');
+      if (rLopnna) rLopnna.hidden = true;
+      return null;
+    }
+    if (val.length < 8) {
+      rEdad.setCustomValidity('Usa el formato DD/MM/AA (ej. 14/05/03).');
+      if (rLopnna) rLopnna.hidden = true;
+      return null;
+    }
+    var parsed = parseFechaNac(val);
+    if (!parsed) {
+      rEdad.setCustomValidity('Ingresa una fecha válida en formato DD/MM/AA.');
+      if (rLopnna) rLopnna.hidden = true;
+      return null;
+    }
+    if (parsed.edad < 16) {
+      rEdad.setCustomValidity('La edad mínima para participar en el Club es 16 años.');
+      if (rLopnna) rLopnna.hidden = true;
+      return null;
+    }
+    rEdad.setCustomValidity('');
+    if (rLopnna) rLopnna.hidden = !(parsed.edad >= 16 && parsed.edad < 18);
+    return parsed;
+  }
+
+  if (rEdad) {
+    rEdad.addEventListener('input', function () {
+      var digits = String(rEdad.value || '').replace(/\D/g, '').slice(0, 6);
+      var out = digits;
+      if (digits.length > 4) out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+      else if (digits.length > 2) out = digits.slice(0, 2) + '/' + digits.slice(2);
+      if (rEdad.value !== out) rEdad.value = out;
+      if (digits.length === 6) {
+        actualizarFechaNac();
+      } else {
+        rEdad.setCustomValidity('');
+        if (rLopnna) rLopnna.hidden = true;
+      }
+    });
+    rEdad.addEventListener('blur', actualizarFechaNac);
+  }
   actTotal();
 
   var ticketData = { nombre: '', club: 'Fucsia Creativa · Neo Café', code: '', consumible: '$5 USD', guiaUrl: '' };
@@ -743,6 +806,12 @@
         setPortalMessage('<span class="hb-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px;justify-self:start">Pago en verificación (hasta 24 h)</span><p style="font-size:13.5px;margin-top:4px">Tu código de referencia es <b>' + escHtml(finalCode) + '</b>. Una vez verificado tu pago, aquí se habilitará tu tarjeta QR descargable, la guía de tu semana y las tareas previas.</p>', true);
       }
 
+      var parsedNac = actualizarFechaNac();
+      if (!parsedNac) {
+        if (rEdad && rEdad.reportValidity) rEdad.reportValidity();
+        return;
+      }
+      var edadRangoVal = parsedNac.formatted + ' (' + parsedNac.edad + ' años)';
       var encIds = c.plan === 'pase_mensual' ? ['2027-01-13', '2027-01-20', '2027-01-27'] : [document.getElementById('r-fecha').value];
       var subBtn = document.getElementById('r-submit-btn');
       if (APPS_SCRIPT_URL && subBtn) {
@@ -758,7 +827,7 @@
               nombre: nombre,
               correo: correo,
               whatsapp: document.getElementById('r-wa').value.trim(),
-              edadRango: document.getElementById('r-edad').value,
+              edadRango: edadRangoVal,
               tecnica: document.getElementById('r-tecnica').value,
               nivel: (document.getElementById('r-nivel') || {}).value || '',
               montoUsd: c.total,
