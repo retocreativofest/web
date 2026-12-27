@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <title>Reto Creativo Club · Encuentros de dibujo cada semana</title>
 <meta name="description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas (Neo Café · C.C. San Ignacio).">
 <link rel="canonical" href="https://retocreativofest.com/club/">
@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
 <meta name="twitter:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=11">
+<link rel="stylesheet" href="/club/club.css?v=12">
 </head>
 <body>
 
@@ -404,6 +404,94 @@
             </div>
           </div>
         </div>
+
+        <div class="portal-report-bar">
+          <span>¿Tuviste algún inconveniente en tu sede?</span>
+          <button type="button" class="recover-toggle" id="btn-open-reporte-portal">Reportar a Dirección (confidencial)</button>
+        </div>
+      </section>
+
+      <!-- Buzón confidencial de Dirección (reportes de embajadores) -->
+      <section class="part-portal report-portal" id="buzon-confidencial" hidden aria-label="Buzón confidencial de Dirección">
+        <div class="amb-form-head">
+          <h3>Buzón confidencial de Dirección</h3>
+          <button type="button" class="amb-close" id="btn-close-reporte">Cerrar ✕</button>
+        </div>
+        <div class="report-intro">
+          <span class="report-pill">🔒 Solo lo lee Dirección · El embajador nunca tiene acceso</span>
+          <p>Usa este espacio si presenciaste o viviste alguna mala práctica en tu sede. Puedes enviar tu reporte con tu código de reserva o de forma anónima.</p>
+        </div>
+        <form id="reporte-emb-form" class="report-form">
+          <div class="row">
+            <label>Sede o embajador *
+              <input type="text" id="rep-sede" list="rep-sedes-list" value="Fucsia Creativa · Neo Café (@mentemilenial)" required>
+              <datalist id="rep-sedes-list">
+                <option value="Fucsia Creativa · Neo Café (@mentemilenial)"></option>
+              </datalist>
+            </label>
+            <label>Fecha aproximada del encuentro
+              <input type="date" id="rep-fecha">
+            </label>
+          </div>
+
+          <label>Motivo del reporte *
+            <select id="rep-motivo" required>
+              <option value="">Selecciona un motivo…</option>
+              <option value="Cobro directo de dinero fuera de la web">Cobro directo de dinero fuera de la web</option>
+              <option value="Trato irrespetuoso, acoso o discriminación">Trato irrespetuoso, acoso o discriminación</option>
+              <option value="Situación con menor de edad (16–17 años · LOPNNA)">Situación con menor de edad (16–17 años · LOPNNA)</option>
+              <option value="Invitación a grupos, clubes o talleres paralelos fuera del Club">Invitación a grupos, clubes o talleres paralelos fuera del Club</option>
+              <option value="No escanearon QR, incumplimiento de horario o consumo">No escanearon QR, incumplimiento de horario o consumo</option>
+              <option value="Uso de IA, plagio o venta/difusión indebida de guías">Uso de IA, plagio o venta/difusión indebida de guías</option>
+              <option value="Otro inconveniente">Otro inconveniente</option>
+            </select>
+          </label>
+
+          <label>Cuéntanos qué ocurrió *
+            <textarea id="rep-detalle" rows="4" minlength="10" maxlength="2000" required placeholder="Describe con claridad qué pasó, cuándo y cualquier detalle importante..."></textarea>
+          </label>
+
+          <label class="chk">
+            <input type="checkbox" id="rep-menor">
+            <span>Este reporte involucra a un menor de edad (16–17 años).</span>
+          </label>
+
+          <div class="report-note" id="rep-menor-note" hidden>
+            Para proteger al menor (LOPNNA), por favor deja el correo o WhatsApp de su representante legal en el campo de contacto para que Dirección se comunique directamente.
+          </div>
+
+          <div class="row">
+            <label>Tu código de reserva (opcional)
+              <input type="text" id="rep-codigo" placeholder="Ej. RCC-AB12C" autocomplete="off">
+            </label>
+            <label>Tu nombre (opcional)
+              <input type="text" id="rep-nombre" placeholder="Déjalo vacío si prefieres anonimato">
+            </label>
+          </div>
+
+          <label>Correo o WhatsApp para responderte (opcional)
+            <input type="text" id="rep-contacto" placeholder="tu@correo.com o 0414-0000000">
+          </label>
+
+          <label class="chk">
+            <input type="checkbox" id="rep-confidencial" checked>
+            <span>Mantener mi identidad confidencial frente al embajador.</span>
+          </label>
+
+          <div class="upload-box" id="rep-evidencia-box">
+            <label class="upload-label" for="rep-evidencia">
+              <span>Adjuntar prueba o captura (opcional)</span>
+              <input type="file" id="rep-evidencia" accept="image/*,application/pdf">
+              <span class="upload-hint" id="rep-evidencia-hint">Opcional: captura de chat, foto o PDF (máx. 5 MB · se guarda de forma privada para Dirección)</span>
+            </label>
+            <div class="upload-preview" id="rep-evidencia-preview" hidden></div>
+          </div>
+
+          <div style="display:flex;justify-content:center">
+            <button type="submit" class="btn b-yellow" id="btn-rep-submit">Enviar reporte confidencial</button>
+          </div>
+          <div id="rep-status-msg" class="recover-msg" role="status" aria-live="polite" hidden></div>
+        </form>
       </section>
 
       <div class="amb-soon-grid">
@@ -623,12 +711,12 @@
 
 <footer class="foot">
   <div class="wrap">
-    <nav aria-label="Pie"><a href="/reto-semanal.html">Reto semanal</a><a href="/la-app.html">La app</a><a href="/club/">Club</a><a href="/bazar-creativo.html#planes">Planes de patrocinio</a><a href="/privacidad.html">Privacidad</a></nav>
+    <nav aria-label="Pie"><a href="/reto-semanal.html">Reto semanal</a><a href="/la-app.html">La app</a><a href="/club/">Club</a><a href="/bazar-creativo.html#planes">Planes de patrocinio</a><a href="/privacidad.html">Privacidad</a><a href="#buzon-confidencial" id="link-foot-reporte">Buzón confidencial</a></nav>
     <span>Reto Creativo Fest · @retocreativofest · Caracas, Venezuela</span>
   </div>
 </footer>
 
-<script src="/club/club.js?v=20" defer></script>
+<script src="/club/club.js?v=21" defer></script>
 <script src="/club/club-patch.js?v=4" defer></script>
 </body>
 </html>

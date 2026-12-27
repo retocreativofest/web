@@ -1134,6 +1134,212 @@
   if (btnClosePortal) btnClosePortal.addEventListener('click', function () { if (portal) portal.hidden = true; });
   if (location.hash === '#mi-cupo') showPortal();
 
+  // Buzón confidencial de Dirección (reporte de embajadores)
+  var repSection = document.getElementById('buzon-confidencial');
+  var repForm = document.getElementById('reporte-emb-form');
+  var btnOpenRepPortal = document.getElementById('btn-open-reporte-portal');
+  var linkFootRep = document.getElementById('link-foot-reporte');
+  var btnCloseRep = document.getElementById('btn-close-reporte');
+  var repMotivo = document.getElementById('rep-motivo');
+  var repMenor = document.getElementById('rep-menor');
+  var repMenorNote = document.getElementById('rep-menor-note');
+  var repEvidencia = document.getElementById('rep-evidencia');
+  var repEvPreview = document.getElementById('rep-evidencia-preview');
+  var repEvHint = document.getElementById('rep-evidencia-hint');
+  var repStatusMsg = document.getElementById('rep-status-msg');
+  var btnRepSubmit = document.getElementById('btn-rep-submit');
+
+  function setRepStatus(text, kind) {
+    if (!repStatusMsg) return;
+    repStatusMsg.textContent = text;
+    repStatusMsg.className = 'recover-msg' + (kind ? (' ' + kind) : '');
+    repStatusMsg.hidden = !text;
+  }
+
+  function syncRepMenorNote() {
+    if (!repMenorNote) return;
+    var byCheck = repMenor && repMenor.checked;
+    var byMotivo = repMotivo && /LOPNNA|menor/i.test(repMotivo.value || '');
+    repMenorNote.hidden = !(byCheck || byMotivo);
+  }
+
+  function clearRepPreview() {
+    if (repEvPreview) {
+      repEvPreview.innerHTML = '';
+      repEvPreview.hidden = true;
+    }
+    if (repEvHint) {
+      repEvHint.textContent = 'Opcional: captura de chat, foto o PDF (máx. 5 MB · se guarda de forma privada para Dirección)';
+    }
+  }
+
+  function openReporteModal(prefillFromPortal) {
+    if (!repSection) return;
+    repSection.hidden = false;
+    var repCodeEl = document.getElementById('rep-codigo');
+    var repNameEl = document.getElementById('rep-nombre');
+    var repContactEl = document.getElementById('rep-contacto');
+    var lastSaved = null;
+    try { lastSaved = JSON.parse(localStorage.getItem('rcc_last_reserva') || 'null'); } catch (e) {}
+    if (repCodeEl && !repCodeEl.value) {
+      var autoCode = (ticketData && ticketData.code) || (lastSaved && lastSaved.code) || '';
+      if (autoCode && prefillFromPortal !== false) repCodeEl.value = autoCode;
+    }
+    if (prefillFromPortal) {
+      if (repNameEl && !repNameEl.value && ((ticketData && ticketData.nombre) || (lastSaved && lastSaved.nombre))) {
+        repNameEl.value = (ticketData && ticketData.nombre) || (lastSaved && lastSaved.nombre) || '';
+      }
+      var pMailEl = document.getElementById('p-email');
+      if (repContactEl && !repContactEl.value && ((pMailEl && pMailEl.value) || (lastSaved && lastSaved.correo))) {
+        repContactEl.value = (pMailEl && pMailEl.value.trim()) || (lastSaved && lastSaved.correo) || '';
+      }
+    }
+    repSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (btnOpenRepPortal) btnOpenRepPortal.addEventListener('click', function () { openReporteModal(true); });
+  if (linkFootRep) {
+    linkFootRep.addEventListener('click', function (e) {
+      e.preventDefault();
+      openReporteModal(false);
+    });
+  }
+  if (btnCloseRep) btnCloseRep.addEventListener('click', function () { if (repSection) repSection.hidden = true; });
+  if (repMenor) repMenor.addEventListener('change', syncRepMenorNote);
+  if (repMotivo) {
+    repMotivo.addEventListener('change', function () {
+      if (repMenor && /LOPNNA|menor/i.test(repMotivo.value || '')) repMenor.checked = true;
+      syncRepMenorNote();
+    });
+  }
+  if (location.hash === '#buzon-confidencial') openReporteModal(false);
+
+  if (repEvidencia) {
+    repEvidencia.addEventListener('change', function () {
+      var file = repEvidencia.files && repEvidencia.files[0];
+      if (!file) {
+        repEvidencia.setCustomValidity('');
+        clearRepPreview();
+        return;
+      }
+      var isImg = /^image\//i.test(file.type || '');
+      var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+      if (!isImg && !isPdf) {
+        repEvidencia.value = '';
+        repEvidencia.setCustomValidity('Solo se permiten imágenes (JPG, PNG, WEBP) o archivos PDF.');
+        clearRepPreview();
+        alert('Solo se permiten imágenes (JPG, PNG, WEBP) o archivos PDF.');
+        return;
+      }
+      if (isPdf && file.size > 4 * 1024 * 1024) {
+        repEvidencia.value = '';
+        repEvidencia.setCustomValidity('El PDF supera los 4 MB permitidos.');
+        clearRepPreview();
+        alert('El PDF supera los 4 MB permitidos. Comprímelo o sube una captura de pantalla.');
+        return;
+      }
+      if (isImg && file.size > 10 * 1024 * 1024) {
+        repEvidencia.value = '';
+        repEvidencia.setCustomValidity('La imagen supera los 10 MB permitidos.');
+        clearRepPreview();
+        alert('La imagen es muy pesada (máx. 10 MB). Elige otra captura o foto.');
+        return;
+      }
+      repEvidencia.setCustomValidity('');
+      if (repEvPreview) {
+        repEvPreview.innerHTML = '';
+        if (isImg) {
+          var pUrl = URL.createObjectURL(file);
+          var im = document.createElement('img');
+          im.src = pUrl;
+          im.alt = 'Vista previa de la prueba';
+          im.onload = function () { URL.revokeObjectURL(pUrl); };
+          repEvPreview.appendChild(im);
+        }
+        var meta = document.createElement('div');
+        meta.className = 'upload-preview-meta';
+        meta.innerHTML = '<b>' + (isPdf ? '📄 ' : '✅ ') + escHtml(file.name) + '</b><span>' + escHtml(formatFileSize(file.size)) + (isImg ? ' · Se guardará privada para Dirección' : ' · PDF privado para Dirección') + '</span>';
+        repEvPreview.appendChild(meta);
+        repEvPreview.hidden = false;
+      }
+      if (repEvHint) {
+        repEvHint.textContent = 'Prueba lista. Si necesitas cambiarla, elige otro archivo.';
+      }
+    });
+  }
+
+  if (repForm) {
+    repForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var sede = ((document.getElementById('rep-sede') || {}).value || '').trim();
+      var fecha = ((document.getElementById('rep-fecha') || {}).value || '').trim();
+      var motivo = (repMotivo && repMotivo.value || '').trim();
+      var detalle = ((document.getElementById('rep-detalle') || {}).value || '').trim();
+      var esMenor = Boolean(repMenor && repMenor.checked);
+      var codigo = ((document.getElementById('rep-codigo') || {}).value || '').trim().toUpperCase();
+      var nombreR = ((document.getElementById('rep-nombre') || {}).value || '').trim();
+      var contacto = ((document.getElementById('rep-contacto') || {}).value || '').trim();
+      var confEl = document.getElementById('rep-confidencial');
+      var confidencial = confEl ? confEl.checked : true;
+      var file = repEvidencia && repEvidencia.files ? repEvidencia.files[0] : null;
+
+      if (!motivo) {
+        setRepStatus('Selecciona el motivo del reporte.', 'err');
+        return;
+      }
+      if (detalle.length < 10) {
+        setRepStatus('Cuéntanos con un poco más de detalle qué ocurrió (mínimo 10 caracteres).', 'err');
+        return;
+      }
+      if (!APPS_SCRIPT_URL) {
+        setRepStatus('El buzón no está disponible en este momento. Escríbenos a retocreativofest@gmail.com.', 'err');
+        return;
+      }
+
+      if (btnRepSubmit) { btnRepSubmit.disabled = true; btnRepSubmit.textContent = file ? 'Subiendo prueba…' : 'Enviando reporte…'; }
+      setRepStatus('Enviando tu reporte de forma confidencial…', '');
+
+      (file ? prepareReceiptDataUrl(file) : Promise.resolve(null)).then(function (evData) {
+        var payload = {
+          sedeEmbajador: sede,
+          fechaEncuentro: fecha,
+          motivo: motivo,
+          detalle: detalle,
+          esMenor: esMenor,
+          codigoReserva: codigo,
+          nombre: nombreR,
+          contacto: contacto,
+          confidencial: confidencial
+        };
+        if (evData) {
+          payload.evidenciaDataUrl = evData.dataUrl;
+          payload.evidenciaNombre = evData.name;
+        }
+        return fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'reportar_embajador', reporte: payload })
+        }).then(function (r) { return r.json(); });
+      }).then(function (res) {
+        if (res && res.ok) {
+          setRepStatus(res.message || ('Recibimos tu reporte de forma confidencial (' + (res.reporteId || '') + '). Solo Dirección tiene acceso a esta información.'), 'ok');
+          repForm.reset();
+          if (confEl) confEl.checked = true;
+          clearRepPreview();
+          syncRepMenorNote();
+        } else {
+          setRepStatus((res && res.error) || 'No pudimos enviar tu reporte en este momento.', 'err');
+        }
+      }).catch(function (err) {
+        setRepStatus((err && err.message && /PDF|Formato/.test(err.message))
+          ? err.message
+          : 'Error de conexión al enviar el reporte. Verifica tu conexión o escríbenos a retocreativofest@gmail.com.', 'err');
+      }).finally(function () {
+        if (btnRepSubmit) { btnRepSubmit.disabled = false; btnRepSubmit.textContent = 'Enviar reporte confidencial'; }
+      });
+    });
+  }
+
   var btnToggleRecover = document.getElementById('btn-toggle-recover');
   var recoverBox = document.getElementById('portal-recover-box');
   var recoverEmail = document.getElementById('recover-email');
@@ -1594,7 +1800,7 @@
       y3 += ch3 + 22;
     }
 
-    drawCard(ctx3, 75, y3 + 8, W - 150, 150, '#FFF9DB', true, false);
+    drawCard(ctx3, 75, y3 + 8, W - 150, 184, '#FFF9DB', true, false);
     ctx3.fillStyle = '#0B0B0F';
     ctx3.font = '800 25px Poppins, sans-serif';
     ctx3.textAlign = 'left';
@@ -1602,6 +1808,7 @@
     ctx3.font = '600 23px Quicksand, sans-serif';
     ctx3.fillText('• Trato respetuoso, puntualidad, cero IA y cero plagio.', 108, y3 + 92);
     ctx3.fillText('• Presenta tu tarjeta QR descargada de Mi espacio de participante al llegar.', 108, y3 + 128);
+    ctx3.fillText('• ¿Inconvenientes en tu sede? Repórtalo a Dirección: retocreativofest.com/club/#buzon-confidencial', 108, y3 + 164);
 
     drawFooter(ctx3, 3, 3);
 
