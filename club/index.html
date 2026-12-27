@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
 <meta name="twitter:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=10">
+<link rel="stylesheet" href="/club/club.css?v=11">
 </head>
 <body>
 
@@ -279,16 +279,21 @@
                     <option value="PayPal">PayPal (USD)</option>
                   </select>
                 </label>
-                <label>Últimos 4 caracteres del pago *
-                  <input type="text" id="r-ref4" minlength="4" maxlength="4" placeholder="Ej. 4829 o 7A3F" required>
+                <label>Fecha del pago *
+                  <input type="date" id="r-fecha-pago" required>
                 </label>
               </div>
 
-              <label>Fecha del pago *
-                <input type="date" id="r-fecha-pago" required>
-              </label>
-
               <div class="pay-details" id="r-pay-details"></div>
+
+              <div class="upload-box" id="r-comprobante-box">
+                <label class="upload-label" for="r-comprobante">
+                  <span>Comprobante de pago *</span>
+                  <input type="file" id="r-comprobante" accept="image/*,application/pdf" required>
+                  <span class="upload-hint" id="r-comprobante-hint">Sube la captura o PDF de tu pago (JPG, PNG o PDF · máx. 5 MB)</span>
+                </label>
+                <div class="upload-preview" id="r-comprobante-preview" hidden></div>
+              </div>
 
               <label class="chk">
                 <input type="checkbox" id="r-acepto" required>
@@ -305,12 +310,13 @@
             </div>
             <div style="background:var(--white);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:8px;margin:4px 0">
               <div style="font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--violet)">⚠️ Guarda este código de reserva</div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px">
                 <span class="hb-code" id="r-code" style="font-size:22px;padding:6px 14px;border-width:2px;background:var(--cream)">RCC-DEMO</span>
                 <button type="button" class="btn b-yellow" id="btn-copy-code" style="padding:8px 16px;font-size:13.5px;margin-top:0">Copiar código</button>
+                <button type="button" class="btn b-white" id="btn-dl-code-card" style="padding:8px 16px;font-size:13.5px;margin-top:0">Guardar tarjeta con mi código</button>
               </div>
-              <p style="font-size:13px;font-weight:700;color:var(--ink);margin:0">
-                Guárdalo en tus notas o tómale captura de pantalla: lo necesitarás junto con tu correo para revisar tu cupo y descargar tu pase QR.
+              <p id="r-code-note" style="font-size:13px;font-weight:700;color:var(--ink);margin:0">
+                También enviamos este código a tu correo. Guárdalo o descarga tu tarjeta; si algún día lo pierdes, podrás recuperarlo con tu correo en «Revisar mi cupo».
               </p>
             </div>
             <p id="r-ok-summary" style="font-size:13.5px"></p>
@@ -334,8 +340,8 @@
         </div>
 
         <form id="portal-lookup" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-          <label style="flex:1 1 220px;display:grid;gap:4px;font-weight:700;font-size:13px">Últimos 4 del pago (o código de referencia)
-            <input type="text" id="p-code" placeholder="Ej. 4829 o RCC-DEMO" style="border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font:inherit;font-weight:700;background:var(--paper);color:var(--ink)">
+          <label style="flex:1 1 220px;display:grid;gap:4px;font-weight:700;font-size:13px">Código de reserva
+            <input type="text" id="p-code" placeholder="Ej. RCC-AB12C" autocomplete="off" style="border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font:inherit;font-weight:700;background:var(--paper);color:var(--ink)">
           </label>
           <label style="flex:1 1 220px;display:grid;gap:4px;font-weight:700;font-size:13px">Correo electrónico
             <input type="email" id="p-email" placeholder="tu@correo.com" style="border:2px solid var(--ink);border-radius:10px;padding:9px 11px;font:inherit;font-weight:600;background:var(--paper);color:var(--ink)">
@@ -343,7 +349,21 @@
           <button type="submit" class="btn b-yellow" style="padding:10px 22px;font-size:14px">Consultar</button>
         </form>
 
-        <div class="part-card" id="portal-status-msg">Ingresa los últimos 4 caracteres de tu pago (o tu código de referencia) y tu correo electrónico para consultar el estado de tu cupo.</div>
+        <div class="recover-wrap">
+          <button type="button" class="recover-toggle" id="btn-toggle-recover" aria-expanded="false" aria-controls="portal-recover-box">¿Perdiste tu código? Recupéralo aquí</button>
+          <form id="portal-recover-box" class="recover-box" hidden>
+            <p class="recover-desc">Escribe el correo con el que te inscribiste y te reenviaremos tu código de reserva de inmediato.</p>
+            <div class="recover-row">
+              <label style="flex:1 1 220px;display:grid;gap:4px;font-weight:700;font-size:13px">Correo electrónico
+                <input type="email" id="recover-email" placeholder="tu@correo.com" required>
+              </label>
+              <button type="submit" class="btn b-cyan" id="btn-recover-submit" style="padding:10px 18px;font-size:14px;min-height:44px">Enviarme mi código</button>
+            </div>
+            <div id="recover-msg" class="recover-msg" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+
+        <div class="part-card" id="portal-status-msg">Ingresa tu código de reserva (ej. RCC-AB12C) y tu correo electrónico para consultar el estado de tu cupo.</div>
 
         <div class="part-grid" id="portal-content" hidden style="display:none">
           <div class="part-qr-box">
@@ -608,7 +628,7 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=19" defer></script>
+<script src="/club/club.js?v=20" defer></script>
 <script src="/club/club-patch.js?v=4" defer></script>
 </body>
 </html>

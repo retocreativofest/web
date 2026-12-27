@@ -776,6 +776,232 @@
     return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
   }
 
+  var rComprobante = document.getElementById('r-comprobante');
+  var rCompPreview = document.getElementById('r-comprobante-preview');
+  var rCompHint = document.getElementById('r-comprobante-hint');
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function clearReceiptPreview() {
+    if (rCompPreview) {
+      rCompPreview.innerHTML = '';
+      rCompPreview.hidden = true;
+    }
+    if (rCompHint) {
+      rCompHint.textContent = 'Sube la captura o PDF de tu pago (JPG, PNG o PDF · máx. 5 MB)';
+    }
+  }
+
+  if (rComprobante) {
+    rComprobante.addEventListener('change', function () {
+      var file = rComprobante.files && rComprobante.files[0];
+      if (!file) {
+        rComprobante.setCustomValidity('');
+        clearReceiptPreview();
+        return;
+      }
+      var isImg = /^image\//i.test(file.type || '');
+      var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+      if (!isImg && !isPdf) {
+        rComprobante.value = '';
+        rComprobante.setCustomValidity('Solo se permiten imágenes (JPG, PNG, WEBP) o archivos PDF.');
+        clearReceiptPreview();
+        alert('Solo se permiten imágenes (JPG, PNG, WEBP) o archivos PDF.');
+        return;
+      }
+      if (isPdf && file.size > 4 * 1024 * 1024) {
+        rComprobante.value = '';
+        rComprobante.setCustomValidity('El PDF supera los 4 MB permitidos.');
+        clearReceiptPreview();
+        alert('El PDF supera los 4 MB permitidos. Comprímelo o sube una captura de pantalla.');
+        return;
+      }
+      if (isImg && file.size > 10 * 1024 * 1024) {
+        rComprobante.value = '';
+        rComprobante.setCustomValidity('La imagen supera los 10 MB permitidos.');
+        clearReceiptPreview();
+        alert('La imagen es muy pesada (máx. 10 MB). Elige otra captura o foto.');
+        return;
+      }
+      rComprobante.setCustomValidity('');
+      if (rCompPreview) {
+        rCompPreview.innerHTML = '';
+        if (isImg) {
+          var previewUrl = URL.createObjectURL(file);
+          var im = document.createElement('img');
+          im.src = previewUrl;
+          im.alt = 'Vista previa del comprobante';
+          im.onload = function () { URL.revokeObjectURL(previewUrl); };
+          rCompPreview.appendChild(im);
+        }
+        var meta = document.createElement('div');
+        meta.className = 'upload-preview-meta';
+        meta.innerHTML = '<b>' + (isPdf ? '📄 ' : '✅ ') + escHtml(file.name) + '</b><span>' + escHtml(formatFileSize(file.size)) + (isImg ? ' · Se optimizará al enviar' : ' · PDF listo para subir') + '</span>';
+        rCompPreview.appendChild(meta);
+        rCompPreview.hidden = false;
+      }
+      if (rCompHint) {
+        rCompHint.textContent = 'Comprobante listo. Si necesitas cambiarlo, elige otro archivo.';
+      }
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || '')); };
+      reader.onerror = function () { reject(new Error('No se pudo leer el archivo.')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function prepareReceiptDataUrl(file) {
+    var isImg = /^image\//i.test(file.type || '');
+    var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
+    if (isPdf) {
+      if (file.size > 4 * 1024 * 1024) {
+        return Promise.reject(new Error('El PDF supera los 4 MB permitidos.'));
+      }
+      return readFileAsDataUrl(file).then(function (dataUrl) {
+        return { dataUrl: dataUrl, name: file.name || 'comprobante.pdf' };
+      });
+    }
+    if (!isImg) {
+      return Promise.reject(new Error('Formato de comprobante no soportado. Usa imagen o PDF.'));
+    }
+    return new Promise(function (resolve, reject) {
+      var objUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxSide = 1400;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, w);
+          cv.height = Math.max(1, h);
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          var dataUrl = cv.toDataURL('image/jpeg', 0.82);
+          URL.revokeObjectURL(objUrl);
+          var baseName = String(file.name || 'comprobante').replace(/\.[^.]+$/, '');
+          resolve({ dataUrl: dataUrl, name: baseName + '.jpg' });
+        } catch (err) {
+          URL.revokeObjectURL(objUrl);
+          readFileAsDataUrl(file).then(function (dataUrl) {
+            resolve({ dataUrl: dataUrl, name: file.name || 'comprobante.jpg' });
+          }).catch(reject);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(objUrl);
+        readFileAsDataUrl(file).then(function (dataUrl) {
+          resolve({ dataUrl: dataUrl, name: file.name || 'comprobante.jpg' });
+        }).catch(reject);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  function downloadReserveCodeCard(info) {
+    var codeVal = info.code || 'RCC-DEMO';
+    var out = document.createElement('canvas');
+    out.width = 720;
+    out.height = 900;
+    var ctx = out.getContext('2d');
+    function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+
+    ctx.fillStyle = '#0B0B0F';
+    ctx.fillRect(0, 0, 720, 900);
+
+    // Destellos decorativos
+    function spark(cx, cy, s, col) {
+      ctx.save(); ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(cx, cy - s); ctx.quadraticCurveTo(cx + s * 0.14, cy - s * 0.14, cx + s, cy);
+      ctx.quadraticCurveTo(cx + s * 0.14, cy + s * 0.14, cx, cy + s);
+      ctx.quadraticCurveTo(cx - s * 0.14, cy + s * 0.14, cx - s, cy);
+      ctx.quadraticCurveTo(cx - s * 0.14, cy - s * 0.14, cx, cy - s); ctx.fill(); ctx.restore();
+    }
+    spark(90, 110, 26, '#FFD60A');
+    spark(630, 145, 22, '#84D7DF');
+    spark(615, 795, 24, '#F0479B');
+
+    // Pastilla superior
+    ctx.fillStyle = '#FFD60A';
+    rr(140, 72, 440, 56, 28); ctx.fill();
+    ctx.fillStyle = '#0B0B0F'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 22px Poppins, sans-serif';
+    ctx.fillText('COMPROBANTE DE RESERVA', 360, 101);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 30px Poppins, sans-serif';
+    ctx.fillText('Reto Creativo Club', 360, 174);
+
+    // Tarjeta blanca principal
+    ctx.fillStyle = '#AA57F7';
+    rr(72, 228, 592, 520, 28); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    rr(62, 218, 592, 520, 28); ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#0B0B0F'; ctx.stroke();
+
+    ctx.fillStyle = '#6B3FA0';
+    ctx.font = '800 20px Poppins, sans-serif';
+    ctx.fillText('TU CÓDIGO DE RESERVA', 358, 282);
+
+    // Recuadro del código
+    ctx.fillStyle = '#FFF3C4';
+    rr(112, 314, 492, 114, 20); ctx.fill();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0B0B0F'; ctx.stroke();
+    ctx.fillStyle = '#0B0B0F';
+    ctx.font = '800 54px ui-monospace, Menlo, monospace';
+    ctx.fillText(codeVal, 358, 374);
+
+    // Datos
+    ctx.fillStyle = '#0B0B0F';
+    ctx.font = '800 26px Poppins, sans-serif';
+    ctx.fillText(String(info.nombre || '').slice(0, 32), 358, 488);
+    ctx.fillStyle = '#3A3446';
+    ctx.font = '600 21px Quicksand, sans-serif';
+    ctx.fillText(String(info.correo || '').slice(0, 40), 358, 526);
+
+    ctx.fillStyle = '#6B3FA0';
+    ctx.font = '700 22px Poppins, sans-serif';
+    ctx.fillText(String(info.ticketTxt || '').slice(0, 36), 358, 586);
+
+    ctx.fillStyle = '#3A3446';
+    ctx.font = '600 19px Quicksand, sans-serif';
+    var fechaLine = String(info.fechaTxt || '');
+    if (fechaLine.length > 44) fechaLine = fechaLine.slice(0, 42) + '…';
+    ctx.fillText(fechaLine, 358, 624);
+
+    ctx.fillStyle = '#84D7DF';
+    rr(178, 660, 360, 44, 22); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0B0B0F'; ctx.stroke();
+    ctx.fillStyle = '#0B0B0F';
+    ctx.font = '800 17px Poppins, sans-serif';
+    ctx.fillText('EN VERIFICACIÓN (HASTA 24 H)', 358, 683);
+
+    // Pie
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 19px Quicksand, sans-serif';
+    ctx.fillText('GUARDA ESTA IMAGEN · RETOCREATIVOFEST.COM/CLUB', 360, 818);
+
+    var a = document.createElement('a');
+    a.download = codeVal + '-reserva.png';
+    a.href = out.toDataURL('image/png');
+    a.click();
+  }
+
   if (fRes) {
     fRes.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -784,39 +1010,69 @@
       var ticketTxt = c.plan === 'pase_mensual' ? 'Pase mensual ($30 USD)' : 'Una sesión ($15 USD)';
       var nombre = document.getElementById('r-nombre').value.trim();
       var correo = document.getElementById('r-correo').value.trim();
-      var ref4 = document.getElementById('r-ref4').value.trim();
       var fechaPago = (document.getElementById('r-fecha-pago') || {}).value || '';
-      var code = 'RCC-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      var receiptFile = rComprobante && rComprobante.files ? rComprobante.files[0] : null;
       var consumible = c.plan === 'pase_mensual' ? '$2.50 USD' : '$5 USD';
       var montoTxt = c.metodo === 'Pago Móvil' ? ('$' + c.base + ' USD (Bs. ' + c.bs + ')') : ('$' + c.total.toFixed(2) + ' USD (' + c.comNota + ')');
-
-      function mostrarConfirmacion(finalCode) {
-        document.getElementById('r-code').textContent = finalCode;
-        var btnCopyCode = document.getElementById('btn-copy-code');
-        if (btnCopyCode) btnCopyCode.onclick = function () { copyText(finalCode, btnCopyCode); };
-        document.getElementById('r-ok-summary').innerHTML =
-          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b>' + (fechaPago ? ' · Fecha del pago: <b>' + escHtml(formatFechaPago(fechaPago)) + '</b>' : '') + ' · Últimos 4: <b>*' + escHtml(ref4) + '</b>.';
-        document.getElementById('r-ok').hidden = false;
-        document.getElementById('r-ok').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        var pCode = document.getElementById('p-code'), pMail = document.getElementById('p-email');
-        if (pCode) pCode.value = ref4;
-        if (pMail) pMail.value = correo;
-        var savedObj = { code: finalCode, ref4: ref4, correo: correo, nombre: nombre, club: 'Fucsia Creativa · Neo Café', consumible: consumible };
-        try { localStorage.setItem('rcc_last_reserva', JSON.stringify(savedObj)); } catch (err) {}
-        setPortalMessage('<span class="hb-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px;justify-self:start">Pago en verificación (hasta 24 h)</span><p style="font-size:13.5px;margin-top:4px">Tu código de referencia es <b>' + escHtml(finalCode) + '</b>. Una vez verificado tu pago, aquí se habilitará tu tarjeta QR descargable, la guía de tu semana y las tareas previas.</p>', true);
-      }
 
       var parsedNac = actualizarFechaNac();
       if (!parsedNac) {
         if (rEdad && rEdad.reportValidity) rEdad.reportValidity();
         return;
       }
+      if (!receiptFile) {
+        if (rComprobante) {
+          rComprobante.setCustomValidity('Adjunta la captura o PDF de tu comprobante de pago.');
+          if (rComprobante.reportValidity) rComprobante.reportValidity();
+        }
+        return;
+      }
+      if (rComprobante) rComprobante.setCustomValidity('');
+
+      function mostrarConfirmacion(finalCode, correoEnviado) {
+        document.getElementById('r-code').textContent = finalCode;
+        var btnCopyCode = document.getElementById('btn-copy-code');
+        if (btnCopyCode) btnCopyCode.onclick = function () { copyText(finalCode, btnCopyCode); };
+        var btnDlCode = document.getElementById('btn-dl-code-card');
+        if (btnDlCode) {
+          btnDlCode.onclick = function () {
+            downloadReserveCodeCard({
+              code: finalCode,
+              nombre: nombre,
+              correo: correo,
+              ticketTxt: ticketTxt,
+              fechaTxt: fechaTxt
+            });
+          };
+        }
+        var codeNote = document.getElementById('r-code-note');
+        if (codeNote) {
+          codeNote.innerHTML = correoEnviado === false
+            ? 'Copia este código o descarga tu tarjeta ahora mismo: lo necesitarás junto con tu correo para revisar tu cupo y descargar tu pase QR.'
+            : 'También enviamos este código a tu correo (<b>' + escHtml(correo) + '</b>). Guárdalo o descarga tu tarjeta; si algún día lo pierdes, puedes recuperarlo con tu correo en «Revisar mi cupo».';
+        }
+        document.getElementById('r-ok-summary').innerHTML =
+          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b>' + (fechaPago ? ' · Fecha del pago: <b>' + escHtml(formatFechaPago(fechaPago)) + '</b>' : '') + ' · <b>Comprobante adjunto ✔</b>.';
+        document.getElementById('r-ok').hidden = false;
+        document.getElementById('r-ok').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        var pCode = document.getElementById('p-code'), pMail = document.getElementById('p-email');
+        if (pCode) pCode.value = finalCode;
+        if (pMail) pMail.value = correo;
+        var savedObj = { code: finalCode, correo: correo, nombre: nombre, club: 'Fucsia Creativa · Neo Café', consumible: consumible };
+        try { localStorage.setItem('rcc_last_reserva', JSON.stringify(savedObj)); } catch (err) {}
+        setPortalMessage('<span class="hb-pill" style="background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-family:var(--display);font-weight:800;font-size:12px;justify-self:start">Pago en verificación (hasta 24 h)</span><p style="font-size:13.5px;margin-top:4px">Tu código de reserva es <b>' + escHtml(finalCode) + '</b>. Una vez verificado tu pago, aquí se habilitará tu tarjeta QR descargable, la guía de tu semana y las tareas previas.</p>', true);
+      }
+
       var edadRangoVal = parsedNac.formatted + ' (' + parsedNac.edad + ' años)';
       var encIds = c.plan === 'pase_mensual' ? ['2027-01-13', '2027-01-20', '2027-01-27'] : [document.getElementById('r-fecha').value];
       var subBtn = document.getElementById('r-submit-btn');
-      if (APPS_SCRIPT_URL && subBtn) {
-        subBtn.disabled = true; subBtn.textContent = 'Registrando...';
-        fetch(APPS_SCRIPT_URL, {
+      if (!APPS_SCRIPT_URL) {
+        alert('El servicio de inscripciones no está disponible en este momento.');
+        return;
+      }
+      if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Subiendo comprobante…'; }
+      prepareReceiptDataUrl(receiptFile).then(function (receipt) {
+        return fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
@@ -833,26 +1089,27 @@
               montoUsd: c.total,
               tasaBcv: bcv.tasa,
               metodoPago: c.metodo,
-              referencia4: ref4,
               fechaPago: fechaPago,
-              notas: fechaPago ? ('Fecha de pago: ' + fechaPago) : ''
+              notas: '',
+              comprobanteDataUrl: receipt.dataUrl,
+              comprobanteNombre: receipt.name
             }
           })
-        }).then(function (r) { return r.json(); }).then(function (res) {
-          if (res && res.ok && res.code) {
-            mostrarConfirmacion(res.code);
-            cargarDisponibilidad();
-          } else {
-            alert((res && res.error) || 'No se pudo registrar la reserva.');
-          }
-        }).catch(function () {
-          mostrarConfirmacion(code);
-        }).finally(function () {
-          subBtn.disabled = false; subBtn.textContent = 'Confirmar inscripción';
-        });
-      } else {
-        mostrarConfirmacion(code);
-      }
+        }).then(function (r) { return r.json(); });
+      }).then(function (res) {
+        if (res && res.ok && res.code) {
+          mostrarConfirmacion(res.code, res.correoEnviado);
+          cargarDisponibilidad();
+        } else {
+          alert((res && res.error) || 'No se pudo registrar la reserva.');
+        }
+      }).catch(function (err) {
+        alert((err && err.message && /PDF|Formato/.test(err.message))
+          ? err.message
+          : 'No pudimos registrar tu inscripción. Verifica tu conexión o intenta con una imagen más liviana.');
+      }).finally(function () {
+        if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Confirmar inscripción'; }
+      });
     });
   }
 
@@ -860,7 +1117,7 @@
     var saved = JSON.parse(localStorage.getItem('rcc_last_reserva') || 'null');
     if (saved && saved.code) {
       var pc = document.getElementById('p-code'), pm = document.getElementById('p-email');
-      if (pc) pc.value = saved.ref4 || saved.code;
+      if (pc) pc.value = saved.code;
       if (pm && saved.correo) pm.value = saved.correo;
     }
   } catch (err) {}
@@ -875,6 +1132,71 @@
   if (btnTogglePortal) btnTogglePortal.addEventListener('click', showPortal);
   if (btnHeroCupo) btnHeroCupo.addEventListener('click', showPortal);
   if (btnClosePortal) btnClosePortal.addEventListener('click', function () { if (portal) portal.hidden = true; });
+  if (location.hash === '#mi-cupo') showPortal();
+
+  var btnToggleRecover = document.getElementById('btn-toggle-recover');
+  var recoverBox = document.getElementById('portal-recover-box');
+  var recoverEmail = document.getElementById('recover-email');
+  var recoverMsg = document.getElementById('recover-msg');
+  var btnRecoverSubmit = document.getElementById('btn-recover-submit');
+
+  function setRecoverMsg(text, kind) {
+    if (!recoverMsg) return;
+    recoverMsg.textContent = text;
+    recoverMsg.className = 'recover-msg' + (kind ? (' ' + kind) : '');
+    recoverMsg.hidden = !text;
+  }
+
+  if (btnToggleRecover && recoverBox) {
+    btnToggleRecover.addEventListener('click', function () {
+      var open = recoverBox.hidden;
+      recoverBox.hidden = !open;
+      btnToggleRecover.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        var pMailEl = document.getElementById('p-email');
+        if (recoverEmail && !recoverEmail.value && pMailEl && pMailEl.value) {
+          recoverEmail.value = pMailEl.value.trim();
+        }
+        setRecoverMsg('', '');
+        if (recoverEmail) setTimeout(function () { recoverEmail.focus(); }, 100);
+      }
+    });
+  }
+
+  if (recoverBox) {
+    recoverBox.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var mail = String((recoverEmail && recoverEmail.value) || '').trim().toLowerCase();
+      if (!mail || mail.indexOf('@') === -1) {
+        setRecoverMsg('Escribe un correo electrónico válido.', 'err');
+        return;
+      }
+      if (!APPS_SCRIPT_URL) {
+        setRecoverMsg('El servicio de recuperación no está disponible en este momento.', 'err');
+        return;
+      }
+      if (btnRecoverSubmit) { btnRecoverSubmit.disabled = true; btnRecoverSubmit.textContent = 'Enviando…'; }
+      setRecoverMsg('Buscando tu inscripción…', '');
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'recuperar_codigo', email: mail })
+      }).then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok) {
+            setRecoverMsg(res.message || ('Listo: te enviamos tu código de reserva a ' + mail + '.'), 'ok');
+          } else {
+            setRecoverMsg((res && res.error) || 'No pudimos recuperar tu código en este momento.', 'err');
+          }
+        })
+        .catch(function () {
+          setRecoverMsg('Error de conexión. Intenta de nuevo en unos segundos.', 'err');
+        })
+        .finally(function () {
+          if (btnRecoverSubmit) { btnRecoverSubmit.disabled = false; btnRecoverSubmit.textContent = 'Enviarme mi código'; }
+        });
+    });
+  }
 
   var pLookup = document.getElementById('portal-lookup');
   if (pLookup) {
@@ -883,7 +1205,7 @@
       var refVal = (document.getElementById('p-code').value || '').trim().toUpperCase();
       var mailVal = (document.getElementById('p-email').value || '').trim().toLowerCase();
       if (!refVal || !mailVal) {
-        setPortalMessage('Ingresa los últimos 4 caracteres de tu pago (o tu código de referencia) y tu correo electrónico para consultar el estado de tu cupo.');
+        setPortalMessage('Ingresa tu código de reserva (ej. RCC-AB12C) y tu correo electrónico para consultar el estado de tu cupo.');
         return;
       }
       if (!APPS_SCRIPT_URL) {
