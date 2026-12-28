@@ -1,11 +1,6 @@
 (function () {
   var DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMhyegwapvy7VFM3uaK0wEqRsc2a9KrhQeP47JRveGNDynncI-tE3X7bJqNLCSAQXGQA/exec';
   var APPS_SCRIPT_URL = DEFAULT_APPS_SCRIPT_URL;
-  try {
-    var qp = new URLSearchParams(location.search).get('api');
-    if (qp) localStorage.setItem('rcc_api_url', qp);
-    APPS_SCRIPT_URL = APPS_SCRIPT_URL || localStorage.getItem('rcc_api_url') || '';
-  } catch (e) {}
 
   document.body.classList.add('limpio');
 
@@ -804,7 +799,7 @@
         clearReceiptPreview();
         return;
       }
-      var isImg = /^image\//i.test(file.type || '');
+      var isImg = ['image/jpeg', 'image/png', 'image/webp'].indexOf((file.type || '').toLowerCase()) !== -1;
       var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
       if (!isImg && !isPdf) {
         rComprobante.value = '';
@@ -1222,7 +1217,7 @@
         clearRepPreview();
         return;
       }
-      var isImg = /^image\//i.test(file.type || '');
+      var isImg = ['image/jpeg', 'image/png', 'image/webp'].indexOf((file.type || '').toLowerCase()) !== -1;
       var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(file.name || '');
       if (!isImg && !isPdf) {
         repEvidencia.value = '';

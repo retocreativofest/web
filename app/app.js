@@ -292,8 +292,10 @@ async function cargarBanner(a) {
     E.banner = { t: Date.now(), b: r && r.ok ? r.banner : null };
   }
   const b = E.banner.b;
-  if (b && b.url && a && Number(b.semana) === Number(a.semana) && String(b.temporada) === String(a.temporada) && !E.banner.img) {
-    const img = new Image(); img.src = b.url; E.banner.img = img;   // se descarga antes, así sale al instante
+  const urlSegura = (u, re) => typeof u === 'string' && (re || /^https:\/\//i).test(u.trim()) ? u.trim() : '';
+  const bUrl = b && urlSegura(b.url);
+  if (b && bUrl && a && Number(b.semana) === Number(a.semana) && String(b.temporada) === String(a.temporada) && !E.banner.img) {
+    const img = new Image(); img.src = bUrl; E.banner.img = img;   // se descarga antes, así sale al instante
   }
 }
 function bannerListo(a) {
@@ -305,7 +307,8 @@ function mostrarBanner(b) {
   const MIN = 4000, t0 = Date.now();
   const ov = document.createElement('div');
   ov.className = 'ban-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Presentado por ' + (b.marca || 'nuestra marca aliada'));
-  ov.innerHTML = `<img src="${esc(b.url)}" alt="${esc(b.descripcion || 'Banner de ' + (b.marca || 'la marca aliada'))}">
+  const bUrl = typeof b.url === 'string' && /^https:\/\//i.test(b.url.trim()) ? b.url.trim() : '';
+  ov.innerHTML = `<img src="${esc(bUrl)}" alt="${esc(b.descripcion || 'Banner de ' + (b.marca || 'la marca aliada'))}">
     <button type="button" class="ban-x" aria-label="Cerrar" hidden>✕</button>
     <div class="ban-pie"><span class="ban-txt" role="status">Subiendo tu dibujo…</span><div class="ban-barra"><i></i></div><small>Reto presentado por ${esc(b.marca || 'nuestra marca aliada')}</small></div>`;
   document.body.appendChild(ov);
@@ -2154,7 +2157,9 @@ function vistaClub(error, escribiendo) {
       const b = root.querySelector('#vincular'); b.disabled = true; b.textContent = 'Abriendo Patreon…';
       const r = await api('club_codigo', { sesion: E.sesion, patreon: 'inicio' });
       if (!r.ok || !r.url) { if (r.error === 'sesion') return cerrarSesion(true); return vistaClub(textoError(r.error)); }
-      location.href = r.url;   // Patreon vuelve a /app/patreon.html
+      const patUrl = typeof r.url === 'string' && /^https:\/\/(www\.)?patreon\.com\//i.test(r.url.trim()) ? r.url.trim() : '';
+      if (!patUrl) return vistaClub('No se pudo abrir Patreon. Intenta de nuevo.');
+      location.href = patUrl;   // Patreon vuelve a /app/patreon.html
     });
     on('#revisar', 'click', async () => {
       const b = root.querySelector('#revisar'); b.disabled = true; b.textContent = 'Revisando…';

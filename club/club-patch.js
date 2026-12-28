@@ -112,14 +112,8 @@
 (function () {
   var DEFAULT_EMB_API_URL = 'https://script.google.com/macros/s/AKfycbx_1Ah0WNB7rfxPBviEIbVM1G2Bsfi9GxGg9G7UbpGfTBqhA2aA3iqQDWFxMM-e-uAW/exec';
   var AMB_APP_URL = 'https://retocreativofest.github.io/rcc-embajadores/';
-  var qp = new URLSearchParams(location.search).get('emb_api');
-  if (qp) {
-    try { localStorage.setItem('rcc_emb_api_url', qp.trim()); } catch (e) {}
-  }
   function getEmbApiUrl() {
-    var saved = '';
-    try { saved = localStorage.getItem('rcc_emb_api_url') || ''; } catch (e) {}
-    return (DEFAULT_EMB_API_URL || saved).trim();
+    return DEFAULT_EMB_API_URL.trim();
   }
 
   var STAGES = [
@@ -241,7 +235,8 @@
 
     var appCard = document.getElementById('emb-app-card');
     var isUnlocked = Boolean(data.unlocked) || st.unlocked;
-    var appHref = String(data.appUrl || AMB_APP_URL);
+    var rawAppUrl = String(data.appUrl || '').trim();
+    var appHref = /^https:\/\//i.test(rawAppUrl) ? rawAppUrl : AMB_APP_URL;
     if (isUnlocked) {
       appCard.className = 'amb-app-card unlocked';
       appCard.innerHTML =
