@@ -468,7 +468,7 @@ function wirePostEvento(){
   const ini = $('.nav a[href="index.html"]');
   if (ini) ini.insertAdjacentHTML('afterend', `<a class="nav-app" href="la-app.html"${enApp ? ' aria-current="page"' : ''}>Descarga la app</a>`);
   $$('.foot a[data-link="canal"]').forEach(a => { const li = a.closest('li'); if (li) li.insertAdjacentHTML('beforebegin', '<li><a href="la-app.html">La app y Estrella del reto</a></li>'); });
-  $$('.foot .fgrid > div:first-child p').forEach(p => p.innerHTML = 'Temporada 2027 del #RetoMenteMilenial<br>Descarga gratis la app del reto');
+  $$('.foot .fgrid > div:first-child p').forEach(p => p.innerHTML = 'Edición 2027 · #RetoMenteMilenial<br>Festival, clubes presenciales y app oficial');
   if (/bazar-creativo/.test(location.pathname)) document.title = 'Planes de patrocinio · Reto Creativo Fest';
   if (/concurso/.test(location.pathname)) document.title = 'Concurso de dibujo · 4.ª edición · Reto Creativo Fest';
   /* 11 nov 2026: el Inicio ya es todo sobre la app (portada con «Descargar la app»), así que ahí no va la franja amarilla
