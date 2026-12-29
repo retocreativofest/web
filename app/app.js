@@ -295,8 +295,17 @@ async function cargarBanner(a) {
   const b = E.banner.b;
   const urlSegura = (u, re) => typeof u === 'string' && (re || /^https:\/\//i).test(u.trim()) ? u.trim() : '';
   const bUrl = b && urlSegura(b.url);
-  if (b && bUrl && a && Number(b.semana) === Number(a.semana) && String(b.temporada) === String(a.temporada) && !E.banner.img) {
-    const img = new Image(); img.src = bUrl; E.banner.img = img;   // se descarga antes, así sale al instante
+  if (b && bUrl && a && Number(b.semana) === Number(a.semana) && String(b.temporada) === String(a.temporada)) {
+    if (!E.banner.img) { const img = new Image(); img.src = bUrl; E.banner.img = img; }   // se descarga antes, así sale al instante
+    const img = E.banner.img;
+    if (!img.complete) {
+      await new Promise(ok => {
+        const done = () => ok();
+        const t = setTimeout(done, 6000);
+        img.addEventListener('load', () => { clearTimeout(t); done(); }, { once: true });
+        img.addEventListener('error', () => { clearTimeout(t); done(); }, { once: true });
+      });
+    }
   }
 }
 function bannerListo(a) {
@@ -328,6 +337,50 @@ function mostrarBanner(b) {
     ov.querySelector('.ban-barra').classList.add('llena');
     setTimeout(cerrar, Math.max(MIN - (Date.now() - t0), 0) + 4000);
   });
+}
+/* Pop-up del banner patrocinado al abrir la app cuando el usuario aún no ha subido su dibujo esta semana. */
+function mostrarBannerInicio(b) {
+  const bUrl = typeof b.url === 'string' && /^https:\/\//i.test(b.url.trim()) ? b.url.trim() : '';
+  if (!bUrl) return;
+  const ov = document.createElement('div');
+  ov.className = 'ban-ini-ov';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', 'Reto patrocinado por ' + (b.marca || 'nuestra marca aliada'));
+  ov.innerHTML = `<div class="ban-ini-wrap">
+      <div class="ban-ini-card">
+        <img src="${esc(bUrl)}" alt="${esc(b.descripcion || 'Banner de ' + (b.marca || 'la marca aliada'))}">
+        <button type="button" class="ban-x" aria-label="Cerrar">✕</button>
+      </div>
+      <button type="button" class="btn ban-ini-btn">CONTINUAR</button>
+    </div>`;
+  document.body.appendChild(ov);
+  try { fetch(CONFIG.banner + '?visto=1&t=' + encodeURIComponent(b.temporada) + '&s=' + encodeURIComponent(b.semana), { credentials: 'omit', mode: 'no-cors' }).catch(() => {}); } catch (e) {}
+  let cerrado = false;
+  const onKey = ev => { if (ev.key === 'Escape') cerrar(); };
+  const cerrar = () => {
+    if (cerrado) return;
+    cerrado = true;
+    document.removeEventListener('keydown', onKey);
+    ov.remove();
+  };
+  ov.querySelector('.ban-x').addEventListener('click', cerrar);
+  ov.querySelector('.ban-ini-btn').addEventListener('click', cerrar);
+  ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(); });
+  document.addEventListener('keydown', onKey);
+  ov.querySelector('.ban-ini-btn').focus();
+}
+function ventanaBannerInicio(a) {
+  if (ventanaAuto || PLAY || estaEn !== 'hoy' || !a || yaSubio() || bloqueado() || document.querySelector('.velo, .ban-ov, .ban-ini-ov')) return false;
+  const b = bannerListo(a);
+  if (!b) return false;
+  const dia = new Date(ahora() - 4 * 36e5).toISOString().slice(0, 10);
+  const clave = dia + ':' + semanaId(a);
+  if (leer('bannerInicio') === clave) return false;
+  guardar('bannerInicio', clave);
+  ventanaAuto = true;
+  mostrarBannerInicio(b);
+  return true;
 }
 /* 8 nov 2026: pantalla «Subiendo tu dibujo…» cuando la semana NO tiene banner de marca.
    Con tu guía (Tradi o Digi) y, si corresponde, la promo de Estrella del reto (mismas reglas: solo mayores,
@@ -1276,7 +1329,13 @@ async function vistaHoy() {
     if (estaEn === 'hoy') {
       dibujarHoy(E.hoy);
       if (toqueNuevo()) api('toques_vistos', { sesion: E.sesion });   // se muestra una vez; luego desaparece
-      setTimeout(ventanaMolesto, 900);
+      if (r.actual && !yaSubio()) {
+        cargarBanner(r.actual).then(() => {
+          if (!ventanaBannerInicio(r.actual)) setTimeout(ventanaMolesto, 900);
+        });
+      } else {
+        setTimeout(ventanaMolesto, 900);
+      }
     }
   } else if (m.error === 'sesion') cerrarSesion(true);
   v = await v;
