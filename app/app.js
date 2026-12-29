@@ -11,6 +11,7 @@ const CONFIG = {
   web: 'https://retocreativofest.com',
   whatsapp: '584120390423',   // pagos del Club por Pago Móvil, Binance o Zinli
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
+  estrellaForm: 'https://forms.gle/CgNzzLoXHZdwvN9Q6',
   extra: 'https://script.google.com/macros/s/AKfycbxk2KkAccQuJHmErsKb8VTIrJtKTaiN3jgsIlue3S3hgVabA_BjcD3j8qQZ36hyBKzh4g/exec',
   banner: 'https://script.google.com/macros/s/AKfycbxhkh2pzpAtBkoDXof1U7P5TT7p-m9F1S70eanz58PqVaKVKj3wOgxjYs2ZbipwyBnMcA/exec'   // URL /exec del Apps Script «Banner del patrocinador · app». Vacío = sin banner mientras se sube el dibujo.   // URL /exec del Apps Script «Reto de la semana · web» (reenviar el correo del representante y ver rebotes). Vacío = sin botón de reenviar.
 };
@@ -2123,7 +2124,6 @@ function esMayor() { return !!(E.perfil && E.perfil.mayor === 'Sí'); }
 function vistaClub(error, escribiendo) {
   const c = E.club || {};
   const menor = !PLAY && !esMayor();
-  const pago = encodeURIComponent('Hola. Quiero unirme a Estrella del reto (#RetoMenteMilenial) pagando con Pago Móvil, Binance o Zinli.');
   pintar(`
     <header class="barra club-barra">
       <button type="button" class="volver" id="v" aria-label="Volver">${ICO.volver}</button>
@@ -2144,7 +2144,7 @@ function vistaClub(error, escribiendo) {
         <a class="btn amarillo" href="${CONFIG.patreon}" target="_blank" rel="noopener">UNIRME POR PATREON</a>
         <button type="button" class="btn turquesa chico" id="vincular">${c.patreon ? 'Vincular otra cuenta de Patreon' : 'Ya soy miembro: vincular mi Patreon'}</button>
         ${c.patreon ? '<button type="button" class="enlace" id="revisar">Revisar mi membresía</button>' : ''}
-        <a class="btn blanco chico" href="https://wa.me/${CONFIG.whatsapp}?text=${pago}" target="_blank" rel="noopener">Pagar con Pago Móvil, Binance o Zinli</a>
+        <a class="btn blanco chico" href="${CONFIG.estrellaForm}" target="_blank" rel="noopener">Pagar con Pago Móvil, Binance o Zinli</a>
         <span class="nota">Si pagaste por Pago Móvil, Binance o Zinli, te activamos la membresía en menos de 24 horas. Luego toca «Revisar mi membresía» o vuelve a abrir la app.</span>`}
       ${escribiendo ? `<form class="fila-ag" id="fc"><input id="cod-club" type="text" autocapitalize="characters" autocomplete="off" placeholder="Ej. RCC-AB12C" aria-label="Código del Club o de Estrella del reto" style="border:3px solid var(--ink);border-radius:12px;padding:10px;font-size:16px;font-weight:700"><button type="submit" class="btn turquesa chico mini">Canjear</button></form>`
       : '<button type="button" class="enlace" id="ya" style="font-size:13px">★ Tengo un código del Club o de regalo</button>'}
