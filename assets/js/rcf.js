@@ -539,6 +539,10 @@ function wireRetoWeb(){
     const ahora = Date.parse(d.ahora) || Date.now(), r = d.reto;
     let html = '';
     const cal = r && r.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman puntos)
+    const padActivo = cal ? 'padletCalentamiento' : 'padlet';
+    $$('a[data-link="padlet"], a[data-link="padletCalentamiento"]').forEach(a => {
+      if (!a.classList.contains('gg-win')) a.setAttribute('data-link', padActivo);
+    });
     if (r && ahora < Date.parse(r.cierre)){
       const m = r.marca;
       html = `${m && m.logo ? `<img class="reto-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="110" height="110">` : ''}<span class="pill p-yellow">${cal ? 'Reto de calentamiento ' + esc(r.semana) + ' · no suma puntos' : 'Reto de la semana ' + esc(r.semana)}</span><h2>${esc(r.tema)}</h2><p class="reto-desc">${esc(r.descripcion)}</p>
