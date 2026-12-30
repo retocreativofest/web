@@ -86,9 +86,13 @@ button,input,textarea,select{font:inherit;color:inherit}
 .polaroid figcaption span{font-size:14px;color:var(--muted)}
 
 /* bandas */
-.hero-photo{position:relative;color:var(--white);background-color:#1b1722;background-position:center;background-size:cover;background-repeat:no-repeat;overflow:hidden}
-.hero-photo::before{content:"";position:absolute;inset:0;background:rgba(11,11,15,.68)}
+.hero-photo{position:relative;color:var(--white);background-color:#1b1722;background-position:center;background-size:cover;background-repeat:no-repeat;overflow:hidden;overflow:clip}
+.hero-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,15,.54) 0%,rgba(11,11,15,.62) 55%,rgba(11,11,15,.68) 100%)}
 .hero-photo>.wrap{position:relative}
+.hero-photo.has-parallax .hero-bg{top:-25%;height:150%;will-change:transform;transform:translate3d(0,0,0)}
+.hero-photo .wrap.rv-init{opacity:0;transform:translateY(18px)}
+.hero-photo .wrap.rv-in{opacity:1;transform:translateY(0);transition:opacity .65s ease-out,transform .65s ease-out}
+@media (prefers-reduced-motion:reduce){.hero-photo.has-parallax .hero-bg{top:0;height:100%;transform:none!important}.hero-photo .wrap.rv-init{opacity:1;transform:none}}
 .band-yellow{background:var(--yellow);border-top:3px solid var(--ink)}
 .band-yellow .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-block:64px}
 .band-yellow h2{font-size:clamp(28px,3.4vw,42px)}

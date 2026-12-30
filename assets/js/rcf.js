@@ -556,4 +556,38 @@ function wireTienda(){
   $$('.nav a[href="tienda.html"], .foot a[href="tienda.html"], .cartbtn, section[aria-label="Tienda"]').forEach(el => (el.closest('.foot li') || el).remove());
 }
 
-wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireDescargas(); wirePremDesplegable(); wireMasMarcas(); wireRedes(); renderAll();
+/* ---------- parallax suave en portadas y secciones con foto (30 dic 2026) ---------- */
+function wireParallax(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const secs = $$('.hero-photo').filter(s => s.querySelector('.hero-bg'));
+  if (!secs.length) return;
+  const vh0 = window.innerHeight || document.documentElement.clientHeight;
+  secs.forEach(s => {
+    s.classList.add('has-parallax');
+    const w = s.querySelector(':scope > .wrap');
+    if (w && 'IntersectionObserver' in window && s.getBoundingClientRect().top > vh0 * 0.75){
+      w.classList.add('rv-init');
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting){ w.classList.add('rv-in'); w.classList.remove('rv-init'); io.disconnect(); }
+      }), { threshold: 0.12 });
+      io.observe(s);
+    }
+  });
+  const update = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    for (const s of secs){
+      const r = s.getBoundingClientRect();
+      const raw = ((vh / 2) - (r.top + r.height / 2)) * 0.42;
+      const max = r.height * 0.24;
+      const y = Math.max(-max, Math.min(max, raw));
+      const img = s.querySelector('.hero-bg');
+      if (img) img.style.transform = 'translate3d(0, ' + y.toFixed(1) + 'px, 0)';
+    }
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  document.addEventListener('scroll', update, { passive: true, capture: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireDescargas(); wirePremDesplegable(); wireMasMarcas(); wireRedes(); wireParallax(); renderAll();

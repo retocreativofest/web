@@ -10,7 +10,7 @@
     function applyAssets(imgs) {
       if (!imgs || imgs.length < 6) return;
       var hero = document.querySelector('.hero-foto');
-      if (hero) {
+      if (hero && !hero.querySelector('.hero-bg')) {
         hero.style.background = 'linear-gradient(rgba(11,11,15,.62),rgba(11,11,15,.72)),url(' + imgs[0] + ') center/cover no-repeat,var(--ink)';
       }
       var map = [
@@ -1885,4 +1885,24 @@
 
   var btnDlRules = document.getElementById('btn-dl-rules-pdf');
   if (btnDlRules) btnDlRules.addEventListener('click', downloadClubRulesPdf);
+
+  // Parallax suave GPU en la portada del Club (estilo Polar "El programa")
+  (function wireClubParallax() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hero = document.querySelector('.hero-foto');
+    var img = hero && hero.querySelector('.hero-bg');
+    if (!hero || !img) return;
+    function update() {
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var r = hero.getBoundingClientRect();
+      var raw = ((vh / 2) - (r.top + r.height / 2)) * 0.42;
+      var max = r.height * 0.24;
+      var y = Math.max(-max, Math.min(max, raw));
+      img.style.transform = 'translate3d(0, ' + y.toFixed(1) + 'px, 0)';
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('scroll', update, { passive: true, capture: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  })();
 })();
