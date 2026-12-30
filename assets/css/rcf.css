@@ -611,7 +611,7 @@ html,body{overflow-x:clip}
 .app-sec .aliados-web{max-width:100%;color:var(--ink)}
 .planes .plan-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:clamp(20px,2.2vw,26px);margin-top:44px}
 .planes .stand .mas{font-weight:700;color:var(--violet);font-size:14px}
-.planes .plan-extra{margin-top:22px;font-size:16px;max-width:70ch}
+.planes .plan-extra{margin-top:18px;font-size:16px;max-width:none;line-height:1.6}
 
 /* Video «Nuestra historia» (mente-milenial.html) */
 .video-frame{margin:28px 0 0;background:var(--white);border:3px solid var(--ink);border-radius:var(--r);padding:14px;box-shadow:10px 10px 0 var(--pink);max-width:900px}
