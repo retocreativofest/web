@@ -72,7 +72,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '135 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '136 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -848,11 +848,17 @@ async function onbMision(h) {
     }, 'onb-mision');
   }
   return onbPintar(`
-    ${onbHeroe()}
-    <h1 class="onb-q">¡Ya casi sale <span class="y">el reto</span>!</h1>
-    ${p ? `<p class="onb-s">${esc(sinViuda(fecha(p.publica) + ' a las ' + hora(p.publica)))}</p><span class="onb-reloj claro">${cuenta(p.publica)}</span>` : '<p class="onb-s">El próximo reto sale el miércoles a las 8:00&nbsp;p.&nbsp;m.</p>'}
-    ${estadoAvisos() === 'pedir' ? `<button type="button" class="onb-b blanco" id="av">${ICO_ONB.campana} AVÍSAME</button>` : '<button type="button" class="onb-b" id="hoy">IR A HOY</button>'}
-    <button type="button" class="onb-lk" id="chispa">${ICO_ONB.chispa} Mientras, haz la Chispa</button>`, () => {
+    ${onbHeroe('s')}
+    <h1 class="onb-q onb-q-sm">¡Ya casi sale <span class="y">el reto</span>!</h1>
+    ${p ? `<span class="onb-pausa-pill">⏳ ${esc(DIAS[new Date(p.publica).getDay()].replace(/^./, c => c.toUpperCase()))} ${esc(hora(p.publica))} · <b>${cuenta(p.publica)}</b></span>` : '<span class="onb-pausa-pill">⏳ Próximo reto: miércoles 8:00&nbsp;p.&nbsp;m.</span>'}
+    <section class="onb-reto chispa-pro">
+      <span class="onb-pill onb-pill-ico">${ICO_ONB.chispa} Chispa del día · 3 min</span>
+      <h2>¡Ya puedes dibujar&nbsp;hoy!</h2>
+      <p>Calienta la mano con un mini reto rápido dentro de la&nbsp;app.</p>
+      <button type="button" class="onb-b" id="chispa">${ICO_ONB.chispa} HACER LA CHISPA DE HOY</button>
+    </section>
+    ${estadoAvisos() === 'pedir' ? `<button type="button" class="onb-b sec-chico" id="av">${ICO_ONB.campana} Avísame cuando salga el reto</button>` : ''}
+    <button type="button" class="onb-lk onb-lk-sm" id="hoy">Ir al inicio</button>`, () => {
     on('#av', 'click', async ev => {
       ev.currentTarget.disabled = true;
       const r = await activarAvisos();

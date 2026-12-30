@@ -776,6 +776,20 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .onb-cuenta button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;font-weight:800;min-height:44px;padding:0 4px;cursor:pointer}
 .onb .ico{vertical-align:-4px;width:24px;height:24px}
 @media (max-height:700px){.onb-heroe{width:180px;height:156px}.onb-heroe.xl{width:220px;height:190px}.onb .onb-q{font-size:32px}.onb-tit3{font-size:56px}.onb-guias img{height:120px}}
+/* 30 dic 2026: pantalla en pausa (onb-pausa) con tarjeta protagonista de la Chispa del día */
+.onb .onb-q.onb-q-sm{font-size:32px}
+.onb-pausa-pill{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 14px;font-family:var(--display);font-weight:700;font-size:13.5px;line-height:1.2}
+.onb-pausa-pill b{color:var(--amarillo);font-weight:800}
+.onb-pill-ico{display:inline-flex;align-items:center;gap:5px}
+.onb-pill-ico .ico{width:16px;height:16px;vertical-align:0}
+.onb-reto.chispa-pro{gap:10px;padding:20px 18px 18px;border:3px solid var(--ink);box-shadow:6px 6px 0 #F0479B;margin-top:2px}
+.onb-reto.chispa-pro h2{font-size:25px;line-height:1.12}
+.onb-reto.chispa-pro p{margin:0;font-size:14.5px;font-weight:700;line-height:1.35;color:var(--muted);text-wrap:balance}
+.onb-reto.chispa-pro .onb-b{margin-top:6px;font-size:15.5px;gap:6px;padding:10px 8px;white-space:nowrap;min-height:56px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.onb-b.sec-chico{min-height:48px;font-size:15px;padding:8px 14px;background:rgba(255,255,255,.12);color:#fff;border:2.5px solid rgba(255,255,255,.65);box-shadow:none;margin-top:4px}
+.onb-b.sec-chico:active{transform:translateY(2px);box-shadow:none}
+.onb-lk.onb-lk-sm{font-size:15px;opacity:.9}
+@media (max-height:700px){.onb .onb-q.onb-q-sm{font-size:27px}.onb-reto.chispa-pro{padding:15px 14px;gap:8px}.onb-reto.chispa-pro h2{font-size:22px}.onb-reto.chispa-pro .onb-b{min-height:52px;font-size:16px}}
 /* 4 dic 2026: tiras cortas arriba del reto (permiso, cumpleaños, avisos): misma altura, ícono, texto y botón. */
 .caja.tira{display:flex;align-items:center;gap:10px;text-align:left;font-size:14px;line-height:1.35}
 .caja.tira>span{flex:1;min-width:0}
