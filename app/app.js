@@ -13,7 +13,8 @@ const CONFIG = {
   patreon: 'https://www.patreon.com/RetoMenteMilenial',
   estrellaForm: 'https://forms.gle/CgNzzLoXHZdwvN9Q6',
   extra: 'https://script.google.com/macros/s/AKfycbxk2KkAccQuJHmErsKb8VTIrJtKTaiN3jgsIlue3S3hgVabA_BjcD3j8qQZ36hyBKzh4g/exec',
-  banner: 'https://script.google.com/macros/s/AKfycbxhkh2pzpAtBkoDXof1U7P5TT7p-m9F1S70eanz58PqVaKVKj3wOgxjYs2ZbipwyBnMcA/exec'   // URL /exec del Apps Script «Banner del patrocinador · app». Vacío = sin banner mientras se sube el dibujo.   // URL /exec del Apps Script «Reto de la semana · web» (reenviar el correo del representante y ver rebotes). Vacío = sin botón de reenviar.
+  banner: 'https://script.google.com/macros/s/AKfycbxhkh2pzpAtBkoDXof1U7P5TT7p-m9F1S70eanz58PqVaKVKj3wOgxjYs2ZbipwyBnMcA/exec',   // URL /exec del Apps Script «Banner del patrocinador · app». Vacío = sin banner mientras se sube el dibujo.
+  edge: ''   // URL del Cloudflare Worker (rcf-edge-cache) cuando esté desplegado; si está vacío va directo a Apps Script con caché local.
 };
 
 /* ---------- utilidades ---------- */
@@ -71,7 +72,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '129 · 18 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '133 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -267,12 +268,20 @@ function pintar(html, alPintar, vista) {
 /* ---------- patrocinio: logo del Reto Aliado y franja «Con el apoyo de» ----------
    Viene del Apps Script aparte (CONFIG.extra), pestañas «Retos» (columnas marca, logo, premio) y «aliados». */
 async function cargarPatrocinio() {
-  if (!CONFIG.extra || (E.patro && Date.now() - E.patro.t < 6e5)) return;
-  const r = await pedirExtra({ accion: 'patrocinio' });
-  if (!r || !r.ok) return;
+  if (!CONFIG.extra) return;
+  const PATRO_TTL = 15 * 60000;
+  if (!E.patro) {
+    const g = leer('patroCache');
+    if (g && g.r && Date.now() - g.t < PATRO_TTL) E.patro = g;
+  }
+  if (E.patro && Date.now() - E.patro.t < PATRO_TTL) return;
+  const r = (CONFIG.edge ? await pedirJSON(CONFIG.edge + '/patrocinio', {}, 8000) : null);
+  const res = r && r.ok ? r : await pedirExtra({ accion: 'patrocinio' });
+  if (!res || !res.ok) return;
   const antes = JSON.stringify(E.patro && E.patro.r);
-  E.patro = { t: Date.now(), r };
-  if (antes !== JSON.stringify(r) && estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+  E.patro = { t: Date.now(), r: res };
+  guardar('patroCache', E.patro);
+  if (antes !== JSON.stringify(res) && estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
 }
 /* 21 nov 2026: en la app de Google Play no se muestran marcas (logo, nombre, banner ni códigos de descuento).
    La app declara audiencia desde 9 años y Play no permite anuncios fuera de sus redes certificadas en esas apps.
@@ -287,10 +296,17 @@ function marcaReto(a) {
    Se ve al menos 4 segundos; después aparece la X. La barra muestra que el dibujo se está subiendo. */
 async function cargarBanner(a) {
   if (PLAY || !CONFIG.banner || !E.perfil || E.perfil.mayor !== 'Sí') return;   // 21 nov 2026: nunca en Google Play
-  if (!(E.banner && Date.now() - E.banner.t < 6e5)) {
-    const r = await pedirJSON(CONFIG.banner, {}, 15000);
+  const BAN_TTL = 15 * 60000;
+  if (!E.banner) {
+    const g = leer('bannerCache');
+    if (g && typeof g.t === 'number' && Date.now() - g.t < BAN_TTL) E.banner = { t: g.t, b: g.b || null };
+  }
+  if (!(E.banner && Date.now() - E.banner.t < BAN_TTL)) {
+    const re = CONFIG.edge ? await pedirJSON(CONFIG.edge + '/banner', {}, 8000) : null;
+    const r = re && re.ok ? re : await pedirJSON(CONFIG.banner, {}, 15000);
     if (!r.ok && ['red', 'lento', 'saturado', 'servidor'].indexOf(r.error) >= 0) return;
     E.banner = { t: Date.now(), b: r && r.ok ? r.banner : null };
+    guardar('bannerCache', { t: E.banner.t, b: E.banner.b });
   }
   const b = E.banner.b;
   const urlSegura = (u, re) => typeof u === 'string' && (re || /^https:\/\//i).test(u.trim()) ? u.trim() : '';
@@ -916,11 +932,14 @@ function vistaCorreo(estado) {
           <span class="ayuda">Si eres menor de edad, usa tu correo o el de tu representante.</span>
         </label>`}
       ${estado.error ? `<div class="error" role="alert">${esc(estado.error)}</div>` : ''}
+      ${estado.limite ? `<button type="button" class="btn google" id="g-lim">${ICO.google} ENTRAR CON GOOGLE (AL INSTANTE)</button>` : ''}
       <button type="submit" class="btn" id="ok">${paso2 ? 'ENTRAR' : 'MANDAR EL CÓDIGO'}</button>
       ${paso2 ? '<button type="button" class="enlace" id="otro">Usar otro correo o pedir otro código</button>' : ''}
     </form>`, root => {
     on('#v', 'click', () => paso2 ? vistaCorreo({ correo: estado.correo }) : volverInicio());
     on('#otro', 'click', () => vistaCorreo({ correo: estado.correo }));
+    const gLim = root.querySelector('#g-lim');
+    if (gLim) gLim.addEventListener('click', entrarGoogle);
     const campo = root.querySelector(paso2 ? '#cod' : '#cor'); campo.focus();
     on('#f', 'submit', async ev => {
       ev.preventDefault();
@@ -929,7 +948,7 @@ function vistaCorreo(estado) {
         const correo = campo.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return vistaCorreo({ correo, error: ERRORES.correo });
         const r = await api('codigo_pedir', { correo });
-        if (!r.ok) return vistaCorreo({ correo, error: textoError(r.error) });
+        if (!r.ok) return vistaCorreo({ correo, error: textoError(r.error), limite: r.error === 'limite' });
         return vistaCorreo({ correo, enviado: true });
       }
       const r = await api('codigo_entrar', { correo: estado.correo, codigo: campo.value });
@@ -2360,10 +2379,23 @@ function recorridoHtml() {
 }
 async function cargarRecorrido() {
   if (E.recorridoPedido || !E.sesion) return;
+  const sKey = String(E.sesion).slice(0, 12);
+  const g = leer('recorridoCache');
+  if (g && g.s === sKey && g.r) {
+    const ttl = g.r.abierto ? 30 * 60000 : 6 * 3600000;
+    if (Date.now() - g.t < ttl) {
+      E.recorridoPedido = true;
+      E.recorrido = g.r;
+      if (estaEn === 'yo') vistaYo();
+      else if (estaEn === 'hoy' && g.r.abierto && E.hoy) dibujarHoy(E.hoy);
+      return;
+    }
+  }
   E.recorridoPedido = true;
   const r = await api('recorrido', { sesion: E.sesion });
   if (!r.ok) { E.recorridoPedido = false; return; }   // si el servidor todavía no tiene la ruta («accion»), no se muestra nada
   E.recorrido = r;
+  guardar('recorridoCache', { t: Date.now(), s: sKey, r });
   if (estaEn === 'yo') vistaYo();
   else if (estaEn === 'hoy' && r.abierto && E.hoy) dibujarHoy(E.hoy);
 }
