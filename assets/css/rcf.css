@@ -923,3 +923,18 @@ a.aliados-item:hover{transform:scale(1.04)}
   .mk-ph:last-child{grid-column:1 / -1;max-width:190px}
   .mk-tu-logo{font-size:12px}
 }
+
+/* 30 dic 2026 · Aliado Prueba: separación clara Opción A (Club) vs Opción B (RMM) */
+.plan-shared{background:#F5F2DF;border:2px solid var(--ink);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4;color:var(--ink)}
+.opt-stack{display:flex;flex-direction:column;gap:0;margin-top:2px}
+.opt-box{border:2.5px solid var(--ink);border-radius:14px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.opt-a{background:#E8FBF4}
+.opt-b{background:#F2ECFF}
+.opt-tag{display:inline-flex;align-self:flex-start;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.02em;padding:3px 10px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);background:var(--white)}
+.opt-a .opt-tag{background:#A8F0D8}
+.opt-b .opt-tag{background:#DEC8FF}
+.opt-box ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.42}
+.opt-box ul li+li{margin-top:4px}
+.opt-or{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0;position:relative;z-index:2}
+.opt-or::before,.opt-or::after{content:"";height:2px;flex:1;background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 9px);opacity:.28}
+.opt-or span{width:28px;height:28px;border-radius:50%;background:var(--yellow);color:var(--ink);border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:13px;line-height:1;box-shadow:0 2px 0 var(--ink)}
