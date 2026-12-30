@@ -14,7 +14,7 @@ const CONFIG = {
   estrellaForm: 'https://forms.gle/CgNzzLoXHZdwvN9Q6',
   extra: 'https://script.google.com/macros/s/AKfycbxk2KkAccQuJHmErsKb8VTIrJtKTaiN3jgsIlue3S3hgVabA_BjcD3j8qQZ36hyBKzh4g/exec',
   banner: 'https://script.google.com/macros/s/AKfycbxhkh2pzpAtBkoDXof1U7P5TT7p-m9F1S70eanz58PqVaKVKj3wOgxjYs2ZbipwyBnMcA/exec',   // URL /exec del Apps Script «Banner del patrocinador · app». Vacío = sin banner mientras se sube el dibujo.
-  edge: ''   // URL del Cloudflare Worker (rcf-edge-cache) cuando esté desplegado; si está vacío va directo a Apps Script con caché local.
+  edge: 'https://rcf-edge-cache.retocreativofest.workers.dev'   // Cloudflare Worker (rcf-edge-cache) activo; si falla vuelve solo a Apps Script con caché local.
 };
 
 /* ---------- utilidades ---------- */
@@ -72,7 +72,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '133 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '134 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 

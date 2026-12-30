@@ -1,6 +1,6 @@
 /* #RetoMenteMilenial · funciona sin conexión para la parte visual. Los datos siempre se piden en línea. */
-const VERSION = 'rmm-app-v139';
-const BASE = ['./', 'index.html', 'app.css?v=64', 'app.js?v=133', 'splash.js?v=1', 'personaje.js?v=5', 'manifest.webmanifest',
+const VERSION = 'rmm-app-v140';
+const BASE = ['./', 'index.html', 'app.css?v=64', 'app.js?v=134', 'splash.js?v=1', 'personaje.js?v=5', 'manifest.webmanifest',
   'img/digi.webp', 'img/tradi.webp', 'img/digi-cara.webp', 'img/tradi-cara.webp', 'img/icon-lila-192.png', 'recorrido.js?v=2',
   'img/sticker-1.webp', 'img/sticker-2.webp', 'img/sticker-3.webp', 'chispa.js?v=29', 'img/badge-96.png',
   'img/estrella-1.webp', 'img/estrella-3.webp', 'img/estrella-6.webp',
