@@ -319,7 +319,7 @@ function wireDescargas(){
   const els = $$('[data-descargas]'); if (!els.length || !CONFIG.descargasCSV) return;
   fetch(CONFIG.descargasCSV, {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
     const m = t.match(/\d+/); const n = m ? Number(m[0]) : 0;
-    if (n > 0) els.forEach(el => el.textContent = n.toLocaleString('es-VE'));
+    if (n >= 1000) els.forEach(el => el.textContent = '+' + n.toLocaleString('es-VE'));
   }).catch(() => {});
 }
 
