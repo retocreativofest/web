@@ -509,11 +509,33 @@ function cuandoW(iso){
   return `${DIAS_W[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES_W[d.getUTCMonth()]} a las ${h}:${m} ${pm ? 'p. m.' : 'a. m.'}`;
 }
 function wireRetoWeb(){
-  const cajas = $$('[data-reto-web]');
-  if (!cajas.length || !CONFIG.retoWeb) return;
+  const cajas = $$('[data-reto-web]'), galerias = $$('[data-galeria-ganador]');
+  if ((!cajas.length && !galerias.length) || !CONFIG.retoWeb) return;
   const appBtn = '<a class="btn b-yellow" href="la-app.html">Participa desde la app</a>';
+  const icoCorona = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 17.5L5 7.5l4.4 4.2L12 5.5l2.6 6.2L19 7.5l1.5 10H3.5z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><rect x="4" y="17.5" width="16" height="2.4" rx="1.1" fill="#0B0B0F"/></svg>';
+  const icoStar = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.5 5.4 5.9.7-4.3 4.1 1.1 5.8L12 15.6l-5.2 2.9 1.1-5.8-4.3-4.1 5.9-.7z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   fetch(CONFIG.retoWeb, {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
     if (!d || !d.ok) return;
+    // Galería de dibujos + ganador más reciente (30 dic 2026)
+    const g = d.ganador;
+    if (g && g.img && /^https:\/\//.test(g.img) && galerias.length){
+      const padKey = g.temporada === 'Calentamiento' ? 'padletCalentamiento' : 'padlet';
+      const votosTxt = [g.votos ? g.votos + ' votos' : '', g.meGusta ? g.meGusta + ' «Me gusta» en el Padlet' : ''].filter(Boolean).join(' · ');
+      galerias.forEach(card => {
+        const win = card.querySelector('.gg-win');
+        if (!win) return;
+        win.setAttribute('data-link', padKey);
+        win.innerHTML = `<span class="gg-badge">${icoCorona}1.ER LUGAR · SEMANA ${esc(g.semana)}</span>
+          <div class="gg-art"><img src="${esc(g.img)}" alt="Dibujo ganador de ${esc(g.titulo || 'la semana')}" loading="lazy" decoding="async"></div>
+          <div class="gg-who">${esc(g.titulo || 'Ganador de la semana')}</div>
+          ${g.tema ? `<div class="gg-meta">Reto: ${esc(g.tema)}</div>` : ''}`;
+        const im = win.querySelector('img');
+        if (im) im.addEventListener('error', () => card.classList.add('sin-win'));
+        const meta = card.querySelector('.gg-auto');
+        if (meta && votosTxt){ meta.innerHTML = icoStar + esc(votosTxt); meta.hidden = false; }
+        card.classList.remove('sin-win');
+      });
+    }
     const ahora = Date.parse(d.ahora) || Date.now(), r = d.reto;
     let html = '';
     const cal = r && r.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman puntos)
@@ -530,17 +552,18 @@ function wireRetoWeb(){
       html = `<span class="pill p-yellow">#RetoMenteMilenial · Temporada 2027</span><h2>El primer reto sale el ${cuandoW(d.proximo)}</h2>
         <p class="reto-desc">Descarga la app, crea tu cuenta y prepárate: desde ahí ves cada reto, subes tu dibujo y empiezas tu racha.</p><div class="ctas">${appBtn}</div>`;
     }
-    if (!html) return;
-    const al = d.aliados || [];
-    const franja = al.length ? `<div class="aliados-web"><div class="aw-t"><b>🏷️ Descuentos para la comunidad</b><span>Los códigos están en la app del reto. Descárgala gratis para usarlos.</span></div><ul>${al.map(x => `<li>${x.logo ? `<img src="${esc(x.logo)}" alt="" height="40">` : ''}<span><b>${esc(x.nombre)}</b>${x.descuento ? ': ' + esc(x.descuento) : ''}</span></li>`).join('')}</ul><a class="btn b-yellow" href="la-app.html">Descargar la app</a></div>` : '';
-    cajas.forEach(c => {
-      const sec = c.closest('.reto-sec');
-      if (sec && sec.hasAttribute('data-solo-post') && !POST_EVENTO) return;   // en el inicio, solo después del festival
-      if (sec && sec.dataset.retoDesde && Date.now() < Date.parse(sec.dataset.retoDesde)) return;   // en Reto semanal, cuando termina la temporada actual
-      c.innerHTML = html; c.hidden = false; if (sec) sec.hidden = false;
-      c.classList.toggle('con-logo', !!(r && r.marca && r.marca.logo && html.indexOf('reto-logo') >= 0));
-      if (franja && !c.nextElementSibling) c.insertAdjacentHTML('afterend', franja);
-    });
+    if (html && cajas.length){
+      const al = d.aliados || [];
+      const franja = al.length ? `<div class="aliados-web"><div class="aw-t"><b>🏷️ Descuentos para la comunidad</b><span>Los códigos están en la app del reto. Descárgala gratis para usarlos.</span></div><ul>${al.map(x => `<li>${x.logo ? `<img src="${esc(x.logo)}" alt="" height="40">` : ''}<span><b>${esc(x.nombre)}</b>${x.descuento ? ': ' + esc(x.descuento) : ''}</span></li>`).join('')}</ul><a class="btn b-yellow" href="la-app.html">Descargar la app</a></div>` : '';
+      cajas.forEach(c => {
+        const sec = c.closest('.reto-sec');
+        if (sec && sec.hasAttribute('data-solo-post') && !POST_EVENTO) return;   // en el inicio, solo después del festival
+        if (sec && sec.dataset.retoDesde && Date.now() < Date.parse(sec.dataset.retoDesde)) return;   // en Reto semanal, cuando termina la temporada actual
+        c.innerHTML = html; c.hidden = false; if (sec) sec.hidden = false;
+        c.classList.toggle('con-logo', !!(r && r.marca && r.marca.logo && html.indexOf('reto-logo') >= 0));
+        if (franja && !c.nextElementSibling) c.insertAdjacentHTML('afterend', franja);
+      });
+    }
     wireLinks();
   }).catch(() => {});
 }
