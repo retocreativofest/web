@@ -379,6 +379,47 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--safe-t)
 .ban-ini-card img{width:100%;height:100%;object-fit:cover;display:block}
 .ban-ini-card .ban-x{top:12px;right:12px;width:40px;height:40px;font-size:18px;border-width:2.5px}
 .ban-ini-btn{width:100%;background:var(--morado);color:var(--white)}
+/* 30 dic 2026: pop-up alternativo «¡Sé la estrella del reto!» (sin banner patrocinado, nunca en Play ni a menores) */
+.ban-ini-wrap.ban-est-wrap{max-width:360px}
+.ban-ini-card.ban-est-card{aspect-ratio:auto;max-height:calc(100dvh - 108px - var(--safe-t) - var(--safe-b));overflow-y:auto;padding:20px 16px 16px;border:2.5px solid rgba(255,214,10,.6);background:radial-gradient(circle at 86% 14%,rgba(255,214,10,.26) 0%,rgba(255,214,10,0) 46%),radial-gradient(circle at 12% 74%,rgba(240,71,155,.24) 0%,rgba(240,71,155,0) 52%),linear-gradient(170deg,#2B1354 0%,#170B2E 58%,#0E071D 100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.ban-est-sp{position:absolute;pointer-events:none;z-index:1}
+.ban-est-sp.s1{top:44px;left:18px;width:18px;height:18px}
+.ban-est-sp.s2{top:96px;right:20px;width:14px;height:14px}
+.ban-est-stars{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:4px}
+.ban-est-stars img{display:block;filter:drop-shadow(0 6px 12px rgba(255,214,10,.35))}
+.ban-est-stars img.mid{height:58px;width:auto;transform:translateY(-4px)}
+.ban-est-stars img.side{height:42px;width:auto}
+.ban-est-pill{position:relative;z-index:2;margin-top:8px;display:inline-flex;align-items:center;gap:6px;background:var(--amarillo);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:4px 15px;font-family:var(--display);font-weight:800;font-size:11.5px;letter-spacing:.05em;box-shadow:3px 3px 0 #F0479B}
+.ban-est-h{position:relative;z-index:2;margin:10px 0 0;font-family:var(--display);font-weight:900;font-size:29px;line-height:1.06;color:var(--white);text-wrap:balance}
+.ban-est-h span{color:var(--amarillo)}
+.ban-est-sub{position:relative;z-index:2;margin:7px auto 0;font-size:13.5px;font-weight:700;line-height:1.35;color:#EDE4FF;max-width:290px;text-wrap:balance}
+.ban-est-grid{position:relative;z-index:2;width:100%;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ban-est-item{background:rgba(255,255,255,.96);border:2px solid var(--ink);border-radius:14px;padding:12px 9px 11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.ban-est-item b{font-family:var(--display);font-weight:800;font-size:12.5px;line-height:1.18;color:var(--ink);text-wrap:balance}
+.ban-est-ico{width:36px;height:36px;border-radius:11px;border:2px solid var(--ink);display:grid;place-items:center;flex:none}
+.ban-est-ico.y{background:var(--amarillo)}
+.ban-est-ico.c{background:var(--cian)}
+.ban-est-ico.p{background:#F0479B}
+.ban-est-ico.l{background:var(--lila)}
+.ban-est-price{position:relative;z-index:2;width:100%;margin-top:12px;background:rgba(255,243,196,.12);border:1.8px dashed rgba(255,214,10,.6);border-radius:14px;padding:9px 10px}
+.ban-est-price strong{display:block;font-family:var(--display);font-weight:900;font-size:21px;line-height:1.1;color:var(--amarillo)}
+.ban-est-price span{display:block;font-size:11.5px;font-weight:700;color:#F2ECFF;margin-top:2px}
+.ban-est-cta{position:relative;z-index:2;width:100%;margin-top:11px;min-height:50px;border-radius:14px;background:var(--amarillo);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 #F0479B;font-family:var(--display);font-weight:900;font-size:13.5px;letter-spacing:.01em;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;padding:8px 10px}
+.ban-est-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #F0479B}
+.ban-est-note{position:relative;z-index:2;margin:9px 0 0;font-size:11px;font-weight:700;color:rgba(255,255,255,.74)}
+.ban-est-cont{background:rgba(255,255,255,.14);color:var(--white);border:2px solid rgba(255,255,255,.55);box-shadow:none;min-height:46px}
+@media (max-height:700px){
+  .ban-ini-card.ban-est-card{padding:15px 13px 13px}
+  .ban-est-stars img.mid{height:48px}.ban-est-stars img.side{height:36px}
+  .ban-est-h{font-size:24px;margin-top:8px}
+  .ban-est-sub{font-size:12.5px;margin-top:5px}
+  .ban-est-grid{margin-top:10px;gap:7px}
+  .ban-est-item{padding:9px 7px 8px;gap:5px}
+  .ban-est-ico{width:32px;height:32px}
+  .ban-est-price{margin-top:9px;padding:7px 8px}.ban-est-price strong{font-size:18px}
+  .ban-est-cta{margin-top:9px;min-height:46px;font-size:13px}
+  .ban-est-note{margin-top:6px}
+}
 .club-modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(11,11,15,.6);animation:ch-entra .2s ease-out}
 .club-modal-caja{position:relative;width:100%;max-width:360px}
 .club-modal .club-ban{margin:0}

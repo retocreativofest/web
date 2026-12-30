@@ -72,7 +72,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '136 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '137 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -386,16 +386,83 @@ function mostrarBannerInicio(b) {
   document.addEventListener('keydown', onKey);
   ov.querySelector('.ban-ini-btn').focus();
 }
+/* Pop-up alternativo «¡Sé la estrella del reto!» cuando la semana NO tiene banner patrocinado.
+   Nunca se muestra en Google Play, ni a la cuenta revisora de Play, ni a menores, ni a miembros activos. */
+function mostrarBannerEstrella() {
+  const starIco = (fill, sw) => `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5-4.8-4.6 6.6-.9z" fill="${fill}" stroke="#0B0B0F" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
+  const icoReloj = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.2"/><path d="M12 9.2V13l2.6 1.8" stroke="#0B0B0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 6.8L7.2 4.2M19.8 6.8l-3-2.6" stroke="#0B0B0F" stroke-width="2.3" stroke-linecap="round"/><path d="M7.5 19.5l-1.5 1.8M16.5 19.5l1.5 1.8" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>';
+  const icoEscudo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8L4.5 5.8v5.9c0 4.8 3.2 8.4 7.5 9.7 4.3-1.3 7.5-4.9 7.5-9.7V5.8L12 2.8z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 12.2l2.1 2.2 4.1-4.3" stroke="#0B0B0F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const icoChispa = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 3l2.1 5.8 5.8 2.1-5.8 2.1-2.1 5.8-2.1-5.8-5.8-2.1 5.8-2.1z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2" stroke-linejoin="round"/><path d="M18.6 14.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const icoCorona = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 17.5L5 7.5l4.4 4.2L12 5.5l2.6 6.2L19 7.5l1.5 10H3.5z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><rect x="4" y="17.5" width="16" height="2.6" rx="1.2" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="1.9"/></svg>';
+  const sparkDec = (cls, fill) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C54 34 66 46 98 50 C66 54 54 66 50 98 C46 66 34 54 2 50 C34 46 46 34 50 2Z" fill="${fill}"/></svg>`;
+  const ov = document.createElement('div');
+  ov.className = 'ban-ini-ov';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-labelledby', 'ban-est-t');
+  ov.innerHTML = `<div class="ban-ini-wrap ban-est-wrap">
+      <div class="ban-ini-card ban-est-card">
+        <button type="button" class="ban-x" aria-label="Cerrar">✕</button>
+        ${sparkDec('ban-est-sp s1', '#FFD60A')}${sparkDec('ban-est-sp s2', '#84D7DF')}
+        <div class="ban-est-stars" aria-hidden="true">
+          <img class="side" src="img/estrella-1.webp" alt="" width="44" height="38">
+          <img class="mid" src="img/estrella-3.webp" alt="" width="58" height="58">
+          <img class="side" src="img/estrella-6.webp" alt="" width="44" height="42">
+        </div>
+        <span class="ban-est-pill">${starIco('#0B0B0F', 1.6)}ESTRELLA DEL RETO</span>
+        <h2 class="ban-est-h" id="ban-est-t">¡Sé la estrella <span>del reto!</span></h2>
+        <p class="ban-est-sub">Disfruta más ventajas cada semana y apoya el crecimiento del reto.</p>
+        <div class="ban-est-grid">
+          <div class="ban-est-item"><span class="ban-est-ico y">${icoReloj}</span><b>Reto 24 h antes</b></div>
+          <div class="ban-est-item"><span class="ban-est-ico c">${icoEscudo}</span><b>2 protectores al mes</b></div>
+          <div class="ban-est-item"><span class="ban-est-ico p">${icoChispa}</span><b>Chispa del día Pro</b></div>
+          <div class="ban-est-item"><span class="ban-est-ico l">${icoCorona}</span><b>Exclusivos Estrella</b></div>
+        </div>
+        <div class="ban-est-price">
+          <strong>$3 al mes</strong>
+          <span>Patreon, Pago Móvil, Binance o Zinli</span>
+        </div>
+        <button type="button" class="ban-est-cta" id="ban-est-ir">${starIco('#FFFFFF', 2.1)}QUIERO SER ESTRELLA DEL RETO</button>
+        <p class="ban-est-note">Participar en el reto semanal es gratis siempre.</p>
+      </div>
+      <button type="button" class="btn ban-ini-btn ban-est-cont">CONTINUAR</button>
+    </div>`;
+  document.body.appendChild(ov);
+  let cerrado = false;
+  const onKey = ev => { if (ev.key === 'Escape') cerrar(); };
+  const cerrar = () => {
+    if (cerrado) return;
+    cerrado = true;
+    document.removeEventListener('keydown', onKey);
+    ov.remove();
+  };
+  ov.querySelector('.ban-x').addEventListener('click', cerrar);
+  ov.querySelector('.ban-est-cont').addEventListener('click', cerrar);
+  ov.querySelector('#ban-est-ir').addEventListener('click', () => { cerrar(); ir('club'); });
+  ov.addEventListener('click', ev => { if (ev.target === ov) cerrar(); });
+  document.addEventListener('keydown', onKey);
+  ov.querySelector('#ban-est-ir').focus();
+}
 function ventanaBannerInicio(a) {
   if (ventanaAuto || PLAY || estaEn !== 'hoy' || !a || yaSubio() || bloqueado() || document.querySelector('.velo, .ban-ov, .ban-ini-ov')) return false;
-  const b = bannerListo(a);
-  if (!b) return false;
   const dia = new Date(ahora() - 4 * 36e5).toISOString().slice(0, 10);
   const clave = dia + ':' + semanaId(a);
   if (leer('bannerInicio') === clave) return false;
+  const b = bannerListo(a);
+  if (b) {
+    guardar('bannerInicio', clave);
+    ventanaAuto = true;
+    mostrarBannerInicio(b);
+    return true;
+  }
+  if (PLAY) return false;   // nunca en Google Play / prueba cerrada Alpha
+  if (String(E.correo || '').trim().toLowerCase() === 'inforetocreativofest@gmail.com') return false;   // nunca a la cuenta revisora de Google Play
+  if (!esMayor() || (E.club && E.club.activo)) return false;   // nunca a menores ni a quienes ya son Estrella del reto
+  if (leer('promoClub') === dia) return false;
   guardar('bannerInicio', clave);
+  guardar('promoClub', dia);
   ventanaAuto = true;
-  mostrarBannerInicio(b);
+  mostrarBannerEstrella();
   return true;
 }
 /* 8 nov 2026: pantalla «Subiendo tu dibujo…» cuando la semana NO tiene banner de marca.
