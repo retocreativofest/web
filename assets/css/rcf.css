@@ -866,3 +866,60 @@ html,body{overflow-x:clip}
 .aut-ayuda{font-size:13px !important;margin:-8px 0 0;color:var(--muted)}
 .aut-sug{margin:-8px 0 0;font-size:14px;font-weight:700;color:#B3261E}
 .aut-sug-b{background:none;border:0;padding:0;color:var(--violet);font-weight:800;text-decoration:underline;cursor:pointer}
+
+/* 30 dic 2026 · bazar-creativo.html: franja compacta de aliados desplegable y mockups reales */
+.aliados-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(18px,3vw,36px);max-width:1100px;margin:0 auto}
+.aliados-item{display:inline-flex;align-items:center;justify-content:center;height:84px;padding:6px 10px;transition:transform .15s}
+a.aliados-item:hover{transform:scale(1.04)}
+.aliados-item img{max-height:76px;max-width:190px;width:auto;height:auto;object-fit:contain;display:block}
+.aliados-item.ivl img{max-height:82px}
+.aliados-mas{background:var(--ink);color:var(--white);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--pink);padding:12px 22px 12px 16px;display:inline-flex;align-items:center;gap:14px;cursor:pointer;font:inherit;text-align:left;transition:transform .15s,box-shadow .15s}
+.aliados-mas:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--pink)}
+.aliados-mas:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--pink)}
+.aliados-plus{width:44px;height:44px;flex:none;border-radius:50%;background:var(--yellow);color:var(--ink);border:2.5px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+.aliados-mas-txt strong{display:block;font-family:var(--display);font-weight:800;font-size:17px;color:var(--yellow);line-height:1.12}
+.aliados-mas-txt span{display:block;font-size:13px;font-weight:700;color:#EFE8FF;margin-top:2px}
+.aliados-panel{margin-top:28px;padding-top:26px;border-top:2px dashed var(--line)}
+.aliados-extra-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px 36px;max-width:960px;margin:0 auto}
+.aliados-extra-row .patro-card{border:0;box-shadow:none;background:transparent;border-radius:0;width:150px;height:86px;aspect-ratio:auto;display:inline-flex;align-items:center;justify-content:center;--pad:0px}
+.aliados-extra-row .patro-card:hover,.aliados-extra-row .patro-card:active{transform:scale(1.05);box-shadow:none}
+.aliados-extra-row .patro-card img{position:static;width:100%;height:100%;object-fit:contain}
+
+.plan-h-center{justify-content:center;text-align:center}
+.mk-web-sec{margin-top:46px}
+.mk-web-sub{text-align:center;color:var(--ink);font-size:16px;font-weight:700;max-width:680px;margin:8px auto 0;line-height:1.45;text-wrap:balance}
+.mk-web-grid{display:grid;grid-template-columns:1.18fr 1fr;gap:22px;margin-top:22px;align-items:stretch}
+.mk-card{border:3px solid var(--ink);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:0}
+.mk-cream{background:#f5f2df;box-shadow:7px 7px 0 var(--yellow)}
+.mk-lav{background:#eee6fa;box-shadow:7px 7px 0 var(--cyan)}
+.mk-chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.mk-chead h4{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(16px,1.5vw,19px);color:var(--ink);line-height:1.2}
+.mk-tag{display:inline-block;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;font-family:var(--display);font-weight:800;font-size:12px;white-space:nowrap}
+.mk-tag-c{background:var(--cyan)}
+.mk-phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;justify-items:center;flex:1}
+.mk-ph{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:210px}
+.mk-img-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:0;max-width:100%}
+.mk-img-wrap img{width:100%;height:auto;max-height:360px;object-fit:contain;display:block}
+.mk-tu-logo{position:absolute;top:7.8%;left:6.5%;right:6.5%;height:14.2%;background:#FFFFFF;border:2.4px dashed #7B4CE2;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:clamp(10px,1vw,14px);letter-spacing:.03em;color:#7B4CE2;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.mk-cap{text-align:center;line-height:1.25}
+.mk-cap b{display:block;font-family:var(--display);font-weight:800;font-size:13px;color:var(--ink)}
+.mk-cap span{display:block;font-size:12px;font-weight:700;color:#483c63;margin-top:2px}
+.mk-lap-stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.mk-lap-stage img{width:100%;height:auto;max-height:340px;object-fit:contain;display:block}
+.mk-lap-cap{text-align:center;background:var(--white);border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px}
+.mk-lap-cap b{display:block;font-family:var(--display);font-weight:800;font-size:14px;color:var(--violet);line-height:1.2}
+.mk-lap-cap span{display:block;font-size:13px;font-weight:700;color:#2e2640;line-height:1.35;margin-top:3px}
+.mk-web-note{margin:18px auto 0;text-align:center;font-size:14px;font-weight:700;color:var(--ink);max-width:860px;line-height:1.45;text-wrap:balance}
+
+@media (max-width:960px){
+  .mk-web-grid{grid-template-columns:1fr}
+  .mk-chead{justify-content:center;text-align:center}
+}
+@media (max-width:580px){
+  .aliados-item{height:68px;padding:4px 6px}
+  .aliados-item img{max-height:58px;max-width:140px}
+  .aliados-item.ivl img{max-height:66px}
+  .mk-phones{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .mk-ph:last-child{grid-column:1 / -1;max-width:190px}
+  .mk-tu-logo{font-size:12px}
+}

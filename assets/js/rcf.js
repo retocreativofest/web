@@ -336,6 +336,24 @@ function wirePremDesplegable(){
   abrir(); window.addEventListener('hashchange', abrir);
 }
 
+/* ---------- Patrocinio: desplegar las demás marcas aliadas ---------- */
+function wireMasMarcas(){
+  $$('[data-mas-marcas]').forEach(btn => {
+    const panel = document.getElementById(btn.dataset.masMarcas);
+    if (!panel) return;
+    const plus = btn.querySelector('.aliados-plus');
+    const tit = btn.querySelector('.aliados-mas-txt strong');
+    const titOrig = tit ? tit.textContent : '';
+    btn.addEventListener('click', () => {
+      const abrir = panel.hidden;
+      panel.hidden = !abrir;
+      btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      if (plus) plus.textContent = abrir ? '−' : '+';
+      if (tit) tit.textContent = abrir ? 'Ocultar marcas' : titOrig;
+    });
+  });
+}
+
 /* ---------- formularios de captación ----------
    Envían los datos a CONFIG.formularios (Apps Script → Google Sheets).
    Mientras no exista esa URL, el envío abre WhatsApp con los datos escritos. */
@@ -538,4 +556,4 @@ function wireTienda(){
   $$('.nav a[href="tienda.html"], .foot a[href="tienda.html"], .cartbtn, section[aria-label="Tienda"]').forEach(el => (el.closest('.foot li') || el).remove());
 }
 
-wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireDescargas(); wirePremDesplegable(); wireRedes(); renderAll();
+wirePlay(); wireTienda(); wirePostEvento(); wireAppAbierta(); wireMenu(); wireLinks(); wireFechas(); wireRetoWeb(); wireCuenta(); wireClics(); wireApp(); wireForms(); wireCart(); wireInventario(); wireBcv(); wireFloat(); wireCanal(); wireDescargas(); wirePremDesplegable(); wireMasMarcas(); wireRedes(); renderAll();
