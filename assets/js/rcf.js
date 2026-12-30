@@ -512,27 +512,30 @@ function wireRetoWeb(){
   const cajas = $$('[data-reto-web]'), galerias = $$('[data-galeria-ganador]');
   if ((!cajas.length && !galerias.length) || !CONFIG.retoWeb) return;
   const appBtn = '<a class="btn b-yellow" href="la-app.html">Participa desde la app</a>';
+  const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
   const icoCorona = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 17.5L5 7.5l4.4 4.2L12 5.5l2.6 6.2L19 7.5l1.5 10H3.5z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><rect x="4" y="17.5" width="16" height="2.4" rx="1.1" fill="#0B0B0F"/></svg>';
-  const icoStar = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.5 5.4 5.9.7-4.3 4.1 1.1 5.8L12 15.6l-5.2 2.9 1.1-5.8-4.3-4.1 5.9-.7z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const icoReloj = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.2"/><path d="M12 9.2V13l2.6 1.8" stroke="#0B0B0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 6.8L7.2 4.2M19.8 6.8l-3-2.6" stroke="#0B0B0F" stroke-width="2.3" stroke-linecap="round"/><path d="M7.5 19.5l-1.5 1.8M16.5 19.5l1.5 1.8" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>';
+  const icoChispa = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 3l2.1 5.8 5.8 2.1-5.8 2.1-2.1 5.8-2.1-5.8-5.8-2.1 5.8-2.1z" fill="#FFD60A" stroke="#0B0B0F" stroke-width="2" stroke-linejoin="round"/><path d="M18.6 14.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const spDuo = '<svg class="duo-sp" style="top:20px;left:22px;width:22px;height:22px" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C54 34 66 46 98 50 C66 54 54 66 50 98 C46 66 34 54 2 50 C34 46 46 34 50 2Z" fill="#FFD60A"/></svg><svg class="duo-sp" style="bottom:68px;right:24px;width:16px;height:16px" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 C54 34 66 46 98 50 C66 54 54 66 50 98 C46 66 34 54 2 50 C34 46 46 34 50 2Z" fill="#84D7DF"/></svg>';
   fetch(CONFIG.retoWeb, {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
     if (!d || !d.ok) return;
-    // Galería de dibujos + ganador más reciente (30 dic 2026)
+    // Galería de dibujos + ganador del reto pasado (30 dic 2026)
     const g = d.ganador;
     if (g && g.img && /^https:\/\//.test(g.img) && galerias.length){
       const padKey = g.temporada === 'Calentamiento' ? 'padletCalentamiento' : 'padlet';
       const votosTxt = [g.votos ? g.votos + ' votos' : '', g.meGusta ? g.meGusta + ' «Me gusta» en el Padlet' : ''].filter(Boolean).join(' · ');
       galerias.forEach(card => {
-        const win = card.querySelector('.gg-win');
+        const win = card.querySelector('.duo-win-box');
         if (!win) return;
         win.setAttribute('data-link', padKey);
-        win.innerHTML = `<span class="gg-badge">${icoCorona}1.ER LUGAR · SEMANA ${esc(g.semana)}</span>
-          <div class="gg-art"><img src="${esc(g.img)}" alt="Dibujo ganador de ${esc(g.titulo || 'la semana')}" loading="lazy" decoding="async"></div>
-          <div class="gg-who">${esc(g.titulo || 'Ganador de la semana')}</div>
-          ${g.tema ? `<div class="gg-meta">Reto: ${esc(g.tema)}</div>` : ''}`;
+        const pillCls = card.closest('.reto-sec') ? 'duo-pill c' : 'duo-pill';
+        win.innerHTML = `<span class="${pillCls}">${icoCorona}Ganador del reto pasado · Semana ${esc(g.semana)}</span>
+          <div class="duo-art"><img src="${esc(g.img)}" alt="Dibujo ganador de ${esc(g.titulo || 'la semana')}" loading="lazy" decoding="async"></div>
+          <div><div class="duo-who">${esc(g.titulo || 'Ganador del reto pasado')}</div>${g.tema ? `<div class="duo-sub">Reto pasado: ${esc(g.tema)}</div>` : ''}</div>`;
         const im = win.querySelector('img');
         if (im) im.addEventListener('error', () => card.classList.add('sin-win'));
-        const meta = card.querySelector('.gg-auto');
-        if (meta && votosTxt){ meta.innerHTML = icoStar + esc(votosTxt); meta.hidden = false; }
+        const meta = card.querySelector('.duo-note');
+        if (meta && votosTxt){ meta.textContent = votosTxt; meta.hidden = false; }
         card.classList.remove('sin-win');
       });
     }
@@ -541,31 +544,35 @@ function wireRetoWeb(){
     const cal = r && r.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman puntos)
     const padActivo = cal ? 'padletCalentamiento' : 'padlet';
     $$('a[data-link="padlet"], a[data-link="padletCalentamiento"]').forEach(a => {
-      if (!a.classList.contains('gg-win')) a.setAttribute('data-link', padActivo);
+      if (!a.classList.contains('duo-win-box')) a.setAttribute('data-link', padActivo);
     });
     if (r && ahora < Date.parse(r.cierre)){
       const m = r.marca;
-      html = `${m && m.logo ? `<img class="reto-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="110" height="110">` : ''}<span class="pill p-yellow">${cal ? 'Reto de calentamiento ' + esc(r.semana) + ' · no suma puntos' : 'Reto de la semana ' + esc(r.semana)}</span><h2>${esc(r.tema)}</h2><p class="reto-desc">${esc(r.descripcion)}</p>
-        ${m && m.nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(m.nombre)}</b>${m.premio ? ': ' + esc(m.premio) : ''} al dibujo que elija la marca</p>` : '<p class="reto-premio">🎁 El 1.er lugar gana 7 días gratis de Estrella del reto</p>'}
-        <p class="reto-cierre">Sube tu dibujo desde la app antes del <b>${cuandoW(r.cierre)}</b>.</p>
-        <div class="ctas">${appBtn}<a class="btn b-ghost" data-link="${cal ? 'padletCalentamiento' : 'padlet'}" href="#">Ver los dibujos en el Padlet</a></div>`;
-    } else if (r && d.proximo){
-      html = `<span class="pill p-yellow">${cal ? 'Calentamiento ' + esc(r.semana) + ' cerrado' : 'Semana ' + esc(r.semana) + ' cerrada'}</span><h2>El próximo reto sale el ${cuandoW(d.proximo)}</h2>
-        <p class="reto-desc">Instala la app para enterarte primero. Quienes son Estrella del reto lo ven 24 horas antes.</p><div class="ctas">${appBtn}</div>`;
-    } else if (!r && d.proximo){
-      html = `<span class="pill p-yellow">#RetoMenteMilenial · Temporada 2027</span><h2>El primer reto sale el ${cuandoW(d.proximo)}</h2>
-        <p class="reto-desc">Descarga la app, crea tu cuenta y prepárate: desde ahí ves cada reto, subes tu dibujo y empiezas tu racha.</p><div class="ctas">${appBtn}</div>`;
+      const topIco = m && m.logo ? `<img class="duo-logo" src="${esc(m.logo)}" alt="${esc(m.nombre || 'Marca aliada')}" width="76" height="76">` : `<span class="duo-ico c">${icoChispa}</span>`;
+      const premioTxt = m && m.nombre ? (m.premio || m.nombre) : '7 días Estrella del reto';
+      html = `${spDuo}<div class="duo-top">${topIco}<span class="duo-pill c">${cal ? 'Reto de calentamiento ' + esc(r.semana) : 'Reto activo · Semana ' + esc(r.semana)}</span>
+        <h2>${esc(r.tema)}</h2><p>${esc(r.descripcion)}</p>
+        <div class="duo-date">Cierra el ${esc(cuandoW(r.cierre))}</div>
+        <div class="duo-chips"><div class="duo-chip"><b>Premio semanal</b><span>${esc(premioTxt)}</span></div><div class="duo-chip"><b>100 % original</b><span>Digital o tradicional</span></div></div></div>
+        <div class="duo-bot">${appBtn}<span class="duo-note">${m && m.nombre ? 'Patrocinado por ' + esc(m.nombre) : 'Sube tu dibujo desde la app oficial'}</span></div>`;
+    } else if (d.proximo){
+      html = `${spDuo}<div class="duo-top"><span class="duo-ico">${icoReloj}</span><span class="duo-pill">Próximo reto</span>
+        <h2>${r ? 'Muy pronto sale el nuevo reto semanal' : 'Muy pronto empieza la Edición 2027'}</h2>
+        <div class="duo-date">${esc(cap(cuandoW(d.proximo)))}</div>
+        <p>Instala la app para enterarte primero y recibe el aviso en cuanto abra.</p>
+        <div class="duo-chips"><div class="duo-chip"><b>Cada miércoles</b><span>8:00 p. m. hora VE</span></div><div class="duo-chip"><b>Estrella del reto</b><span>Acceso 24 h antes</span></div></div></div>
+        <div class="duo-bot">${appBtn}<span class="duo-note">Participar en el reto semanal es gratis siempre</span></div>`;
     }
     if (html && cajas.length){
       const al = d.aliados || [];
-      const franja = al.length ? `<div class="aliados-web"><div class="aw-t"><b>🏷️ Descuentos para la comunidad</b><span>Los códigos están en la app del reto. Descárgala gratis para usarlos.</span></div><ul>${al.map(x => `<li>${x.logo ? `<img src="${esc(x.logo)}" alt="" height="40">` : ''}<span><b>${esc(x.nombre)}</b>${x.descuento ? ': ' + esc(x.descuento) : ''}</span></li>`).join('')}</ul><a class="btn b-yellow" href="la-app.html">Descargar la app</a></div>` : '';
+      const franja = al.length ? `<div class="aliados-web duo-al"><div class="aw-t"><b>Descuentos para la comunidad</b><span>Los códigos están en la app del reto. Descárgala gratis para usarlos.</span></div><ul>${al.map(x => `<li>${x.logo ? `<img src="${esc(x.logo)}" alt="" height="40">` : ''}<span><b>${esc(x.nombre)}</b>${x.descuento ? ': ' + esc(x.descuento) : ''}</span></li>`).join('')}</ul><a class="btn b-yellow" href="la-app.html">Descargar la app</a></div>` : '';
       cajas.forEach(c => {
         const sec = c.closest('.reto-sec');
         if (sec && sec.hasAttribute('data-solo-post') && !POST_EVENTO) return;   // en el inicio, solo después del festival
-        if (sec && sec.dataset.retoDesde && Date.now() < Date.parse(sec.dataset.retoDesde)) return;   // en Reto semanal, cuando termina la temporada actual
+        if (sec && sec.dataset.retoDesde && Date.now() < Date.parse(sec.dataset.retoDesde)) return;
         c.innerHTML = html; c.hidden = false; if (sec) sec.hidden = false;
-        c.classList.toggle('con-logo', !!(r && r.marca && r.marca.logo && html.indexOf('reto-logo') >= 0));
-        if (franja && !c.nextElementSibling) c.insertAdjacentHTML('afterend', franja);
+        const duo = c.closest('.reto-duo');
+        if (franja && duo && !duo.nextElementSibling) duo.insertAdjacentHTML('afterend', franja);
       });
     }
     wireLinks();
