@@ -626,6 +626,13 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .splash.fuera{opacity:0;pointer-events:none}
 .fin .pie small.mg-padlet{display:block;margin-top:2px}
 .cat-app li.relampago{background:var(--amarillo);border:2px solid var(--ink)}
+.fin.podio-1,.fin.relampago-card{box-shadow:6px 6px 0 var(--amarillo)}
+.fin.podio-1.elegido,.fin.relampago-card.elegido{border-color:var(--violeta);box-shadow:6px 6px 0 var(--violeta)}
+.fin .art b.p1{background:#E11D48;color:var(--white);border:2px solid var(--ink)}
+.fin .art b.p2,.fin .art b.p3{background:#2563EB;color:var(--white);border:2px solid var(--ink)}
+.fin .art b.rel{background:var(--amarillo);color:var(--ink);border:2px solid var(--ink)}
+.fin .art .rel-badge{position:absolute;top:8px;right:8px;background:var(--amarillo);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:2px 9px;font-size:12px;font-family:var(--display);font-weight:800}
+.podio-sep{text-align:center;font-family:var(--display);font-weight:800;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 -4px}
 
 /* 12 nov 2026: candado dibujado (reemplaza al emoji) y botones del final de la Chispa con el mismo orden que «Compartir en redes». */
 .ico-candado{display:inline-block;vertical-align:-2px;flex:none}

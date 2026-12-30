@@ -72,7 +72,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '134 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '135 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1650,40 +1650,121 @@ async function vistaVotar() {
 
 function dibujarVotar(v, error) {
   let cuerpo = error ? `<div class="error" role="alert">${esc(error)}</div>` : '';
+  const listaVer = [];
   if (!v) cuerpo += error ? '' : '<div class="cargando" role="status"><span class="spin" aria-hidden="true"></span>Buscando la votación…</div>';
   else if (v.estado === 'nada') cuerpo += '<div class="caja agua"><strong class="t">No hay ninguna votación abierta</strong>La votación abre los lunes a las 9:00 p. m., cuando cierra el reto, y dura 24 horas.</div>';
   else if (v.estado === 'pronto') cuerpo += `<div class="caja agua"><strong class="t">Semana ${v.semana}</strong>Las finalistas salen el ${fecha(v.abre)} a las ${hora(v.abre)}.</div>`;
   else {
     const abierta = v.estado === 'abierta', fins = v.finalistas || [];
     const elegido = fins.find(f => f.id === v.miVoto);
+    const norm = s => String(s || '').trim().toLowerCase().replace(/^@+/, '');
+    const mismoDibujo = (a, b) => {
+      if (!a || !b) return false;
+      if (a.id && b.id) return String(a.id) === String(b.id);
+      if (a.img && b.img) return String(a.img) === String(b.img);
+      const ta = norm(a.titulo), tb = norm(b.titulo);
+      if (ta && tb) return ta === tb;
+      const ua = norm(a.usuario), ub = norm(b.usuario);
+      return !!(ua && ub && ua === ub);
+    };
+    const enriquecer = item => {
+      const f = fins.find(x => mismoDibujo(item, x)) || null;
+      return Object.assign({}, f || {}, item, {
+        id: item.id || (f ? f.id : ''),
+        img: item.img || (f ? f.img : ''),
+        usuario: item.usuario || (f ? f.usuario : ''),
+        tecnica: item.tecnica || (f ? f.tecnica : ''),
+        meGusta: item.meGusta != null ? item.meGusta : (f ? f.meGusta : undefined),
+        mio: item.mio != null ? item.mio : (f ? f.mio : false)
+      });
+    };
+    const renderCard = (f, opts) => {
+      opts = opts || {};
+      const idx = listaVer.length;
+      listaVer.push(f);
+      const esMio = !!f.mio, esMiVoto = !!(f.id && f.id === v.miVoto);
+      const puedeVotar = abierta && v.puede && !v.miVoto && !esMio;
+      const etiqueta = esMio ? '<span class="votar ok">Tu dibujo</span>' : esMiVoto ? '<span class="votar ok">✓ Tu voto</span>' : puedeVotar ? `<button type="button" class="votar" data-votar="${esc(f.id)}">VOTAR</button>` : '';
+      const titBase = String(f.titulo || '').split(' · ')[0].trim();
+      const mostrarUsr = !!(f.usuario && (!titBase || !titBase.startsWith('@')));
+      const meta = [mostrarUsr ? '@' + esc(f.usuario) : '', f.tecnica ? esc(f.tecnica) : ''].filter(Boolean).join(' · ');
+      const extraLine = opts.extra != null ? opts.extra : (f.meGusta != null ? `❤️ ${f.meGusta} «Me gusta» en el Padlet` : '');
+      const extraBadge = opts.extraBadge ? `<span class="rel-badge">${opts.extraBadge}</span>` : '';
+      const badgeCls = opts.badgeCls ? ` class="${opts.badgeCls}"` : '';
+      const cardCls = ['fin', opts.cardCls || '', esMiVoto ? 'elegido' : ''].filter(Boolean).join(' ');
+      return `<div class="${cardCls}"><button type="button" class="art" data-ver="${idx}" aria-label="Ver grande el dibujo de ${nombreFin(f)}"><img src="${esc(f.img)}" alt="" loading="lazy"><b${badgeCls}>${opts.badge}</b>${extraBadge}</button>
+        <div class="pie"><div><strong>${nombreFin(f)}</strong>${meta ? `<small>${meta}</small>` : ''}${extraLine ? `<small class="mg-padlet">${extraLine}</small>` : ''}</div>${etiqueta}</div></div>`;
+    };
     if (v.prueba) cuerpo += '<div class="prueba">VOTACIÓN DE PRUEBA</div>';
     if (abierta) {
       cuerpo += `<div class="caja agua"><strong class="t">Semana ${v.semana} · cierra el ${fecha(v.cierra)} a las ${hora(v.cierra)}</strong>Toca un dibujo para verlo grande. Tienes <b>un solo voto</b> y no se puede cambiar.${v.total ? ` Van <b>${v.total}</b> ${v.total === 1 ? 'voto' : 'votos'} en total.` : ''} Los votos de cada dibujo no se muestran: al cierre solo se publican los del podio. Si hay empate, gana quien tenga más «Me gusta» y, si siguen empatados, quien subió primero.</div>`;
       if (elegido) cuerpo += `<div class="caja crema" style="text-align:center">✓ Votaste por <b>${nombreFin(elegido)}</b>. El podio sale el ${fecha(v.cierra)} a las ${hora(v.cierra)}</div>`;
       else if (!v.puede) cuerpo += '<div class="caja rosa"><strong class="t">Para votar, participa primero</strong>Votan quienes ya subieron al menos un dibujo esta temporada. Sube tu dibujo de esta semana y la próxima votación es tuya.</div>';
+      cuerpo += fins.map((f, i) => renderCard(f, { badge: `Finalista ${i + 1}` })).join('') || '<div class="caja crema">Todavía no hay finalistas. Si la votación ya abrió, intenta en unos minutos.</div>';
     } else {
       const medalla = n => n === 1 ? '🔴 1.º' : '🔵 ' + n + '.º';
+      const podioOrden = (v.podio || []).slice().sort((a, b) => Number(a.puesto) - Number(b.puesto));
       cuerpo += `<section class="cat-app podio"><h2>🏆 Podio de la semana ${v.semana}</h2><p>${v.votantes ? 'Votaron ' + v.votantes + (v.votantes === 1 ? ' persona.' : ' personas.') : 'Nadie votó: decidieron los «Me gusta».'}</p><ol>
-        ${(v.podio || []).map(p => `<li class="${p.puesto === 1 ? 'gana' : ''}"><span><b>${medalla(p.puesto)} · ${esc(String(p.titulo).split(' · ')[0])}</b><small>${esc(p.titulo)} · ${p.votos} ${p.votos === 1 ? 'voto' : 'votos'}</small></span><em>${p.puesto === 1 ? '+3 puntos' : '+1 punto'}</em></li>`).join('')}
+        ${podioOrden.map(p => `<li class="${Number(p.puesto) === 1 ? 'gana' : ''}"><span><b>${medalla(Number(p.puesto))} · ${esc(String(p.titulo).split(' · ')[0])}</b><small>${esc(p.titulo)} · ${p.votos} ${p.votos === 1 ? 'voto' : 'votos'}</small></span><em>${Number(p.puesto) === 1 ? '+3 puntos' : '+1 punto'}</em></li>`).join('')}
         ${v.relampago ? `<li class="relampago"><span><b>⚡ Relámpago · ${esc(String(v.relampago.titulo).split(' · ')[0])}</b><small>${esc(v.relampago.titulo)} · primera en publicar esta semana</small></span></li>` : ''}</ol></section>
         <div class="caja agua">Los puntos ya cuentan para el ranking. El anuncio completo es en el stream del miércoles.</div>`;
+      if (podioOrden.length) {
+        const usados = [];
+        let relEnPodio = false;
+        const tarjetas = [];
+        const relDatos = v.relampago ? enriquecer(v.relampago) : null;
+        podioOrden.forEach(p => {
+          const n = Number(p.puesto);
+          const datos = enriquecer(p);
+          if (!datos.img) return;
+          usados.push(datos);
+          const esRel = !!(relDatos && mismoDibujo(datos, relDatos));
+          if (esRel) relEnPodio = true;
+          const badge = n === 1 ? '🔴 1.er lugar' : n === 2 ? '🔵 2.º lugar' : n === 3 ? '🔵 3.er lugar' : `🔵 ${n}.º lugar`;
+          const extra = [
+            p.votos !== '' && p.votos != null ? `🗳️ ${p.votos} ${p.votos === 1 ? 'voto' : 'votos'}` : '',
+            datos.meGusta != null ? `❤️ ${datos.meGusta} «Me gusta» en el Padlet` : ''
+          ].filter(Boolean).join(' · ');
+          tarjetas.push(renderCard(datos, {
+            badge,
+            badgeCls: n === 1 ? 'p1' : n === 2 ? 'p2' : 'p3',
+            cardCls: n === 1 ? 'podio-1' : '',
+            extraBadge: esRel ? '⚡ Relámpago' : '',
+            extra
+          }));
+        });
+        if (relDatos && !relEnPodio && relDatos.img) {
+          usados.push(relDatos);
+          const extraRel = '⚡ Primera publicación de la semana' + (relDatos.meGusta != null ? ` · ❤️ ${relDatos.meGusta} «Me gusta» en el Padlet` : '');
+          tarjetas.push(renderCard(relDatos, {
+            badge: '⚡ Relámpago creativo',
+            badgeCls: 'rel',
+            cardCls: 'relampago-card',
+            extra: extraRel
+          }));
+        }
+        const resto = fins.filter(f => !usados.some(u => mismoDibujo(f, u)));
+        if (resto.length) {
+          tarjetas.push('<div class="podio-sep">Otras finalistas</div>');
+          resto.forEach(f => tarjetas.push(renderCard(f, { badge: 'Finalista' })));
+        }
+        cuerpo += tarjetas.join('') || '<div class="caja crema">Todavía no hay finalistas. Si la votación ya abrió, intenta en unos minutos.</div>';
+      } else {
+        cuerpo += fins.map((f, i) => renderCard(f, { badge: `Finalista ${i + 1}` })).join('') || '<div class="caja crema">Todavía no hay finalistas. Si la votación ya abrió, intenta en unos minutos.</div>';
+      }
     }
-    cuerpo += fins.map((f, i) => {
-      const puedeVotar = abierta && v.puede && !v.miVoto && !f.mio;
-      const etiqueta = f.mio ? '<span class="votar ok">Tu dibujo</span>' : f.id === v.miVoto ? '<span class="votar ok">✓ Tu voto</span>' : puedeVotar ? `<button type="button" class="votar" data-votar="${esc(f.id)}">VOTAR</button>` : '';
-      return `<div class="fin ${f.id === v.miVoto ? 'elegido' : ''}"><button type="button" class="art" data-ver="${i}" aria-label="Ver grande el dibujo de ${nombreFin(f)}"><img src="${esc(f.img)}" alt="" loading="lazy"><b>Finalista ${i + 1}</b></button>
-        <div class="pie"><div><strong>${nombreFin(f)}</strong><small>@${esc(f.usuario)}${f.tecnica ? ' · ' + esc(f.tecnica) : ''}</small><small class="mg-padlet">❤️ ${f.meGusta} «Me gusta» en el Padlet</small></div>${etiqueta}</div></div>`;
-    }).join('') || '<div class="caja crema">Todavía no hay finalistas. Si la votación ya abrió, intenta en unos minutos.</div>';
   }
   conNav('hoy', cabecera('Votación') + `<main class="cont con-nav">${cuerpo}</main>`, root => {
-    if (!v || !v.finalistas) return;
+    if (!v || !listaVer.length) return;
     root.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
-      const f = v.finalistas[Number(b.dataset.ver)];
-      ventana(`<h2 id="v-h" tabindex="-1" style="margin:0;font-family:var(--display)">${nombreFin(f)}</h2><img class="grande" src="${esc(f.img)}" alt="Dibujo de ${nombreFin(f)}">${f.mio ? '' : '<button type="button" class="enlace" id="reportar" style="font-size:13px">🚩 Reportar este dibujo</button>'}`,
+      const f = listaVer[Number(b.dataset.ver)];
+      if (!f) return;
+      ventana(`<h2 id="v-h" tabindex="-1" style="margin:0;font-family:var(--display)">${nombreFin(f)}</h2><img class="grande" src="${esc(f.img)}" alt="Dibujo de ${nombreFin(f)}">${f.mio || !f.id ? '' : '<button type="button" class="enlace" id="reportar" style="font-size:13px">🚩 Reportar este dibujo</button>'}`,
         (velo, cerrar) => { const r = velo.querySelector('#reportar'); if (r) r.addEventListener('click', () => { cerrar(); ventanaReportar(f); }); });
     }));
     root.querySelectorAll('[data-votar]').forEach(b => b.addEventListener('click', () => {
-      const f = v.finalistas.find(x => x.id === b.dataset.votar);
+      const f = (v.finalistas || []).find(x => x.id === b.dataset.votar);
+      if (!f) return;
       ventana(`<h2 id="v-h" tabindex="-1" style="margin:0;font-family:var(--display)">¿Votar por ${nombreFin(f)}?</h2>
         <img class="grande chica" src="${esc(f.img)}" alt="">
         <p style="margin:0;font-size:14px">Tu voto es secreto: nadie del público ve por quién votaste. No se puede cambiar.</p>
