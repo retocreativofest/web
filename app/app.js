@@ -67,12 +67,14 @@ const ICO = {
   enlace: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)" fill="none" stroke-linecap="round"><rect x="1.8" y="8.4" width="11.4" height="7.2" rx="3.6" stroke="#0B0B0F" stroke-width="5.4"/><rect x="1.8" y="8.4" width="11.4" height="7.2" rx="3.6" stroke="#84D7DF" stroke-width="2"/><rect x="10.8" y="8.4" width="11.4" height="7.2" rx="3.6" stroke="#0B0B0F" stroke-width="5.4"/><rect x="10.8" y="8.4" width="11.4" height="7.2" rx="3.6" stroke="#84D7DF" stroke-width="2"/><path d="M12.6 8.4h-2" stroke="#84D7DF" stroke-width="2"/></g></svg>',
   mano: '<svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-12 12 13)"><g fill="#0B0B0F" stroke="#0B0B0F" stroke-width="2.6" stroke-linejoin="round"><rect x="6.8" y="10.5" width="11" height="10" rx="4"/><rect x="6.8" y="5" width="2.8" height="9" rx="1.4"/><rect x="9.6" y="3" width="2.8" height="10" rx="1.4"/><rect x="12.4" y="3.8" width="2.8" height="10" rx="1.4"/><rect x="15.2" y="6.2" width="2.6" height="8" rx="1.3"/><rect x="3.8" y="12.6" width="2.8" height="5.6" rx="1.4" transform="rotate(-48 6.2 15.4)"/></g><g fill="#FFD60A"><rect x="6.8" y="10.5" width="11" height="10" rx="4"/><rect x="6.8" y="5" width="2.8" height="9" rx="1.4"/><rect x="9.6" y="3" width="2.8" height="10" rx="1.4"/><rect x="12.4" y="3.8" width="2.8" height="10" rx="1.4"/><rect x="15.2" y="6.2" width="2.6" height="8" rx="1.3"/><rect x="3.8" y="12.6" width="2.8" height="5.6" rx="1.4" transform="rotate(-48 6.2 15.4)"/></g><path d="M9.6 6.5v6.3M12.4 5.5v7.3M15.2 7.5v5.3" stroke="#0B0B0F" stroke-width="1.1" stroke-linecap="round"/></g><path d="M3.4 4c-.9 1.3-.9 2.7 0 4M20.8 3c.9 1.3.9 2.7 0 4" fill="none" stroke="#0B0B0F" stroke-width="1.6" stroke-linecap="round"/></svg>',
   chispaDia: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3l2.1 5.8 5.8 2.1-5.8 2.1-2.1 5.8-2.1-5.8-5.8-2.1 5.8-2.1z" fill="#FFD60A" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M18.5 14.5l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#F0479B" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"/></svg>',
-  termometro: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 13.6V5a2.4 2.4 0 0 1 4.8 0v8.6a4.6 4.6 0 1 1-4.8 0z" fill="#FFFFFF" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M12 9.5v7" fill="none" stroke="#F0479B" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="2.3" fill="#F0479B" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M16.8 6h2M16.8 9h2" fill="none" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/></svg>'
+  termometro: '<svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 13.6V5a2.4 2.4 0 0 1 4.8 0v8.6a4.6 4.6 0 1 1-4.8 0z" fill="#FFFFFF" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/><path d="M12 9.5v7" fill="none" stroke="#F0479B" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="2.3" fill="#F0479B" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4"/><path d="M16.8 6h2M16.8 9h2" fill="none" stroke="#0B0B0F" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"/></svg>',
+  galeria: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="#84D7DF" stroke="#0B0B0F" stroke-width="2.1"/><circle cx="8.8" cy="9.5" r="1.9" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.6"/><path d="M4.5 17.5l4.8-4.8 3.2 3.2 3.2-3.4 4 5" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  flechaDiag: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" stroke="#0B0B0F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '137 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '138 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1574,6 +1576,7 @@ const yaSubio = () => !!(E.hoy && E.hoy.actual && E.semana && E.semana.id === se
 function dibujarHoy(h, error) {
   const nom = esc(nombreCorto());
   const votando = !!(h && h.votacion && (h.votacion.estado === 'abierta' || h.votacion.estado === 'pronto'));
+  const btnGal = url => `<a class="btn blanco chico btn-gal" href="${esc(url)}" target="_blank" rel="noopener">${ICO.galeria}<span>Ver galería de dibujos</span>${ICO.flechaDiag}</a>`;
   let cuerpo, avBtn = '';
   if (!h) {
     cuerpo = error
@@ -1587,6 +1590,7 @@ function dibujarHoy(h, error) {
       ${tarjetaVoto(h.votacion)}`;
   } else if (h.actual) {
     const a = h.actual, total = h.total || 1, cal = a.temporada === 'Calentamiento';   // 14 nov 2026: retos de calentamiento (no suman)
+    const padUrl = cal ? CONFIG.padletCalentamiento : CONFIG.padlet;
     const numFase = a.temporada === 'Fase II' && a.semana > total ? a.semana - total : a.semana;
     const pct = Math.max(4, Math.min(100, Math.round(numFase / total * 100)));
     const premio = a.temporada === 'Fase II' ? 'diciembre' : 'junio';
@@ -1603,8 +1607,9 @@ function dibujarHoy(h, error) {
         ${marcaReto(a) && marcaReto(a).nombre ? `<p class="reto-premio">🎁 Premio de <b>${esc(marcaReto(a).nombre)}</b>${marcaReto(a).premio ? ': ' + esc(marcaReto(a).premio) : ''} al dibujo que elija la marca</p>` : PLAY && E.patro && E.patro.r && E.patro.r.reto && E.patro.r.reto.marca && Number(E.patro.r.reto.semana) === Number(a.semana) && String(E.patro.r.reto.temporada) === String(a.temporada) ? '<p class="reto-premio">🎁 Esta semana hay un premio especial</p>' : ''}
         <div class="tiempo"><span id="cd">${cuenta(a.cierre)}</span><span>Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}</span></div>
         ${yaSubio()
-          ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || CONFIG.padlet)}`
+          ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || padUrl)}`
           : bloqueado() ? '<p class="nota">' + CANDADO + ' Para subir tu dibujo falta la autorización de tu representante (arriba).</p>' : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
+        ${!yaSubio() ? btnGal(padUrl) : ''}
         ${!yaSubio() && E.progreso && E.progreso.enRiesgo ? (E.club && E.club.cumple && E.club.cumple.disponible
           ? `<button type="button" class="btn blanco chico" id="proteger">🎂 Usar tu protector de cumpleaños (vence el ${fechaCorta(E.club.cumple.hasta)})</button>`
           : E.club && E.club.activo
@@ -1629,6 +1634,7 @@ function dibujarHoy(h, error) {
         <p>El primer reto sale el <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b> y no suma puntos: es para estrenar la app y calentar la&nbsp;mano.</p>
         <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el calentamiento</span>'}</div>
         ${club}
+        ${btnGal(CONFIG.padletCalentamiento)}
       </section>` : `
       <section class="reto espera" aria-labelledby="reto-h">
         <span class="pill">Reto de la semana${p ? ' · ' + esc(p.temporada) : ''}</span>
@@ -1636,7 +1642,7 @@ function dibujarHoy(h, error) {
         ${p ? `<p>Disponible a partir del <b>${fecha(p.publica)}</b> a las <b>${hora(p.publica)}</b></p>
         <div class="tiempo"><span id="cd">${cuenta(p.publica)}</span>${avBtn || '<span>para el próximo reto</span>'}</div>
         ${club}` : '<p>Pronto anunciamos la fecha de la próxima temporada.</p>'}
-        <a class="enlace" href="${CONFIG.padlet}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:13px">Mientras tanto, mira los dibujos de la comunidad en el Padlet ↗</a>
+        ${btnGal(CONFIG.padlet)}
       </section>`;
     cuerpo = `
       <div class="saludo"><img src="${imgGuia(E.guia)}" alt="" width="112" height="108"><div class="burbuja">¡Hola${nom ? ', ' + nom : ''}! ${ICO.chispaDia} ${calProx && !hecha ? '¡Falta poco para el <b>calentamiento</b>! Mientras, practica con ' + (adv ? 'el <b>Adviento de Chispas</b> ' + ARBOL : 'la <b>Chispa del día</b>') + '.' : hecha ? '¡Ya hiciste la chispa de hoy! Mañana sale otra.' : (adv ? 'Mientras llega el reto, calienta la mano con el <b>Adviento de Chispas</b> ' + ARBOL : 'Mientras llega el reto, calienta la mano con la <b>Chispa del día</b>.')}</div></div><!--trasSaludo-->

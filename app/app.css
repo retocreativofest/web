@@ -847,3 +847,6 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .ch-habito-pill{display:inline-flex;align-items:center;gap:5px;background:#AA57F7;color:#fff;font:800 10.5px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1.8px solid var(--ink);margin-bottom:6px}
 .ch-habito p{margin:0;font:700 12.5px/1.4 var(--texto);color:var(--ink);text-wrap:balance}
 .ch-habito p b{color:#6B21A8}
+/* 30 dic 2026: botón «Ver galería de dibujos» dentro de la tarjeta del reto (activo y en espera) */
+.btn-gal{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;letter-spacing:0}
+.btn-gal svg{flex:none;display:block}
