@@ -74,7 +74,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '138 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '139 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -172,7 +172,11 @@ const ERRORES = {
   perfil: 'Completa tu cuenta antes de subir tu dibujo.',
   tecnica: 'Elige si tu dibujo es tradicional o digital.',
   descripcion: 'Escribe una descripción corta de tu dibujo.',
-  propio: 'Confirma que el dibujo es 100 % tuyo.',
+  propio: 'Confirma que el dibujo es 100 % tuyo y no es fan art.',
+  tema: 'Confirma que tu dibujo corresponde al tema de esta semana.',
+  apelacion_corta: 'Cuéntanos brevemente por qué crees que es un error (mínimo 5 letras).',
+  apelacion_vencida: 'Ya pasaron los 7 días para pedir una nueva revisión desde la app.',
+  apelacion_ya: 'Ya enviaste una solicitud de revisión para este dibujo.',
   foto: 'Elige la foto de tu dibujo.',
   imagen: 'No pudimos leer esa foto. Prueba con otra (JPG o PNG).',
   cerrado: 'El reto de esta semana ya cerró. ¡Te esperamos en el próximo!',
@@ -182,7 +186,7 @@ const ERRORES = {
   padlet: 'El Padlet no recibió tu dibujo. Intenta otra vez en un minuto.',
   ya_subiste: 'Ya subiste tu dibujo de esta semana. ¡Solo se permite uno!',
   subiendo: 'Tu dibujo se está subiendo. Espera un minuto y revisa el Padlet.',
-  retirado: 'Los Guardianes retiraron tu dibujo de esta semana y ya no puedes subir otro. Te escribimos al correo con el motivo.',
+  retirado: 'Los Guardianes retiraron tu dibujo de esta semana y ya no puedes subir otro. Puedes ver el motivo en Hoy.',
   no_existe: 'No encontramos a nadie con ese usuario en la app. Pídele que se registre primero.',
   tu_mismo: 'Ese es tu propio usuario 😄',
   ya_amigos: 'Ya son amigos.',
@@ -1416,14 +1420,18 @@ async function vistaHoy() {
   if (estaEn === 'hoy') dibujarHoy(r);
   m = await m;
   if (m.ok) {
-    if (r.actual) { E.semana = { id: semanaId(r.actual), subido: !!m.subido, padlet: m.padlet || '' }; guardar('semana', E.semana); }
+    if (r.actual) { E.semana = { id: semanaId(r.actual), subido: !!m.subido, retirado: m.retirado || null, padlet: m.padlet || '' }; guardar('semana', E.semana); }
     if (m.progreso) { E.progreso = m.progreso; guardar('progreso', E.progreso); }
     E.novedades = m.novedades || null;
     if (m.club) { E.club = m.club; guardar('club', E.club); }
     if (estaEn === 'hoy') {
       dibujarHoy(E.hoy);
       if (toqueNuevo()) api('toques_vistos', { sesion: E.sesion });   // se muestra una vez; luego desaparece
-      if (r.actual && !yaSubio()) {
+      const hayRet = !!(E.novedades && E.novedades.retiros && E.novedades.retiros.length);
+      if (hayRet && !hayVentana()) {
+        ventanaAuto = true;
+        ventanaRetiro(E.novedades.retiros[0]);
+      } else if (r.actual && !yaSubio()) {
         cargarBanner(r.actual).then(() => {
           if (!ventanaBannerInicio(r.actual)) setTimeout(ventanaMolesto, 900);
         });
@@ -1608,6 +1616,8 @@ function dibujarHoy(h, error) {
         <div class="tiempo"><span id="cd">${cuenta(a.cierre)}</span><span>Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}</span></div>
         ${yaSubio()
           ? `<div class="caja" style="text-align:center;background:var(--white)">✓ Ya subiste tu dibujo de esta semana</div>${botonesCompartir(E.semana.padlet || padUrl)}`
+          : (E.semana && E.semana.id === semanaId(a) && E.semana.retirado)
+          ? `<div class="caja rosa ret-sem"><strong class="t">Los Guardianes retiraron tu dibujo de esta&nbsp;semana</strong><span>Ya no puedes subir otro esta semana, pero puedes ver el motivo y pedir una revisión si fue un&nbsp;error.</span><button type="button" class="btn blanco chico" id="ret-sem-ver">VER MOTIVO Y OPCIONES</button></div>`
           : bloqueado() ? '<p class="nota">' + CANDADO + ' Para subir tu dibujo falta la autorización de tu representante (arriba).</p>' : '<button type="button" class="btn amarillo" id="subir">SUBIR MI DIBUJO</button>'}
         ${!yaSubio() ? btnGal(padUrl) : ''}
         ${!yaSubio() && E.progreso && E.progreso.enRiesgo ? (E.club && E.club.cumple && E.club.cumple.disponible
@@ -1666,14 +1676,21 @@ function dibujarHoy(h, error) {
   /* 1 dic 2026 (pedido de Stefany): el recordatorio de la autorización va arriba en Hoy, también cuando no hay reto abierto
      (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
      (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
+  /* 31 dic 2026: aviso persistente de dibujos retirados (sin correos). */
+  const retPend = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros : [];
+  const retHtml = retPend.length
+    ? `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(retPend.length === 1 ? 'Los Guardianes retiraron tu dibujo' : 'Tienes ' + retPend.length + ' avisos sobre dibujos retirados')}</strong><span>${esc(retPend[0].etiqueta || ('Semana ' + retPend[0].semana))} · ${esc(retPend[0].motivo || '')}</span><button type="button" class="btn blanco chico" id="ret-ver">VER MOTIVO</button></div>`
+    : '';
   const autHtml = bloqueado() ? cajaAutorizacionCorta() : cajaCompletarDatos();
   const avHtml = avBtn ? '' : invitacionAvisos();
-  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml + avHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml + avHtml)}
+  conNav('hoy', cabecera('Hoy') + `<main class="cont con-nav">${cuerpo.indexOf('<!--trasSaludo-->') >= 0 ? '' : autHtml + avHtml}${retHtml}${solHtml}${recHtml}${cuerpo.replace('<!--trasSaludo-->', autHtml + avHtml)}
       ${chispaAbajo ? tarjetaChispa() : ''}
     </main>`, root => {
     on('#re', 'click', vistaHoy);
     on('#rc-hoy', 'click', abrirMiRecorrido);
     on('#subir', 'click', () => ir('subir'));
+    on('#ret-ver', 'click', () => { if (retPend.length) ventanaRetiro(retPend[0]); });
+    on('#ret-sem-ver', 'click', () => { if (E.semana && E.semana.retirado) ventanaRetiro(E.semana.retirado, true); });
     activarAvisosEn(root, vistaHoy);
     on('#av-no', 'click', () => { guardar('avisosNo', Date.now()); vistaHoy(); });
     on('#av-ios', 'click', () => aviso('En iPhone, primero instala la app: toca Compartir y luego «Agregar a inicio». Después actívalos en Yo.', 7000));
@@ -1692,6 +1709,103 @@ function dibujarHoy(h, error) {
       reloj = setInterval(() => { if (estaEn !== 'hoy') { clearInterval(reloj); return; } if (new Date(fin) <= ahora()) { clearInterval(reloj); vistaHoy(); } else cd.textContent = cuenta(fin); }, 30000);
     }
   });
+}
+
+/* 31 dic 2026: ventana de aviso de dibujo retirado + apelación de 7 días dentro de la app (0 correos). */
+function ventanaRetiro(ret, soloVer) {
+  if (!ret) return;
+  const esMasDeUna = /más de una cuenta/i.test(String(ret.motivo || ''));
+  const seguir = esMasDeUna
+    ? 'Este dibujo ya no cuenta para las finalistas, la votación ni los premios.'
+    : 'Este dibujo no cuenta para finalistas, votación ni premios y esta semana no puedes subir otro. Puedes seguir participando desde el próximo reto.';
+  const estadoHtml = ret.apelado
+    ? `<span class="ret-estado-rev">✓ Revisión solicitada · ${esc(ret.estadoRev || 'Pendiente')}</span>`
+    : '';
+  const apelarHtml = ret.puedeApelar
+    ? `<button type="button" class="enlace" id="ret-ap-toggle" style="font-size:13.5px">¿Crees que fue un error? Pedir revisión</button>
+       <div class="ret-apelar" id="ret-ap-box" hidden>
+         <label class="campo" for="ret-msg" style="text-align:center">Cuéntanos brevemente por qué deberíamos volver a revisarlo
+           <textarea id="ret-msg" rows="3" maxlength="400" placeholder="Por ejemplo: es un personaje propio que dibujé desde cero…"></textarea>
+           <span class="ayuda">No escribas tu correo, teléfono ni datos personales.</span>
+         </label>
+         <div class="error" role="alert" id="ret-err" hidden></div>
+         <button type="button" class="btn turquesa chico" id="ret-ap-ok">ENVIAR SOLICITUD DE REVISIÓN</button>
+       </div>`
+    : '';
+  const marcarLocal = (visto, apelado) => {
+    ret.visto = ret.visto || visto;
+    if (apelado) { ret.apelado = true; ret.puedeApelar = false; ret.estadoRev = 'Pendiente'; }
+    if (E.novedades && Array.isArray(E.novedades.retiros)) {
+      if (visto) E.novedades.retiros = E.novedades.retiros.filter(x => Number(x.fila) !== Number(ret.fila));
+    }
+    if (E.semana && E.semana.retirado && Number(E.semana.retirado.fila) === Number(ret.fila)) {
+      if (visto) E.semana.retirado.visto = true;
+      if (apelado) { E.semana.retirado.apelado = true; E.semana.retirado.puedeApelar = false; E.semana.retirado.estadoRev = 'Pendiente'; }
+      guardar('semana', E.semana);
+    }
+  };
+  ventana(`
+    <span class="pill">${esc(ret.etiqueta || ('Semana ' + ret.semana))}</span>
+    <h2 id="v-h" tabindex="-1">${sinViuda('Retiramos tu dibujo')}</h2>
+    <div class="ret-motivo">
+      <p><b>Motivo:</b> ${esc(ret.motivo || 'No especificado')}</p>
+      ${ret.detalle ? `<p><b>Detalle:</b> ${esc(ret.detalle)}</p>` : ''}
+    </div>
+    <a class="enlace" href="${web('../bases.html#originalidad')}" target="_blank" rel="noopener" style="font-size:13px">¿Qué cuenta como fan art, plagio, calco o IA?</a>
+    <p style="font-size:13.5px;color:var(--ink)">${sinViuda(seguir)}</p>
+    ${estadoHtml}
+    ${apelarHtml}
+    <button type="button" class="btn amarillo" id="ret-ok">ENTENDIDO</button>
+    <p class="ret-nota-alt">${sinViuda('También puedes escribir en los próximos 7 días al DM de @mentemilenial o a retocreativofest@gmail.com.')}</p>`, (velo, cerrar) => {
+    const win = velo.querySelector('.ventana');
+    if (win) win.classList.add('larga', 'ret-modal');
+    const toggle = velo.querySelector('#ret-ap-toggle');
+    const box = velo.querySelector('#ret-ap-box');
+    if (toggle && box) {
+      toggle.addEventListener('click', () => {
+        const abrir = box.hidden;
+        box.hidden = !abrir;
+        if (abrir) { const ta = box.querySelector('#ret-msg'); if (ta) ta.focus(); }
+      });
+    }
+    const apBtn = velo.querySelector('#ret-ap-ok');
+    if (apBtn) {
+      apBtn.addEventListener('click', async () => {
+        const err = velo.querySelector('#ret-err');
+        const msgEl = velo.querySelector('#ret-msg');
+        const mensaje = msgEl ? msgEl.value.trim() : '';
+        if (mensaje.length < 5) { err.textContent = ERRORES.apelacion_corta; err.hidden = false; return; }
+        err.hidden = true;
+        apBtn.disabled = true; apBtn.textContent = 'Enviando…';
+        const r = await api('retiro_apelar', { sesion: E.sesion, fila: ret.fila, mensaje });
+        if (!r.ok) {
+          apBtn.disabled = false; apBtn.textContent = 'ENVIAR SOLICITUD DE REVISIÓN';
+          err.textContent = textoError(r.error); err.hidden = false;
+          return;
+        }
+        marcarLocal(true, true);
+        cerrar();
+        aviso('Solicitud enviada. Los Guardianes del arte la revisarán.');
+        if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+      });
+    }
+    velo.querySelector('#ret-ok').addEventListener('click', async ev => {
+      const btn = ev.currentTarget;
+      if (soloVer && ret.visto) { cerrar(); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
+      if (!r.ok && r.error !== 'accion') {
+        btn.disabled = false; btn.textContent = 'ENTENDIDO';
+        aviso(textoError(r.error));
+        return;
+      }
+      marcarLocal(true, false);
+      cerrar();
+      if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+      const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
+      if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
+    });
+  }, true);
 }
 
 /* ---------- Votación (lunes 9:00 p. m. a martes 9:00 p. m.) ---------- */
@@ -1986,11 +2100,12 @@ function vistaSubir(error) {
   if (B && B.id === S.id && !S.vista && !S.restaurado) {
     if (B.tecnica) S.tecnica = B.tecnica;
     if (B.descripcion && !S.descripcion) S.descripcion = B.descripcion;
+    if (B.temaOk) S.temaOk = true;
     if (B.propio) S.propio = true;
     if (B.eligiendo && !error) { guardar('subidaBorrador', Object.assign(B, { eligiendo: false })); error = 'Tu teléfono cerró la app mientras elegías la foto. Lo que escribiste quedó guardado: toca el recuadro y elige la foto otra vez.'; }
   }
   S.restaurado = true;   // solo se mira al primer dibujo de la pantalla después de abrir la app
-  const guardarBorrador = eligiendo => guardar('subidaBorrador', { id: S.id, tecnica: S.tecnica || '', descripcion: S.descripcion || '', propio: !!S.propio, eligiendo: !!eligiendo });
+  const guardarBorrador = eligiendo => guardar('subidaBorrador', { id: S.id, tecnica: S.tecnica || '', descripcion: S.descripcion || '', temaOk: !!S.temaOk, propio: !!S.propio, eligiendo: !!eligiendo });
   const titulo = (p.nombre || '').split(' ')[0] + ' · @' + (p.usuario || '');
   cargarBanner(a);
   pintar(`
@@ -2001,6 +2116,7 @@ function vistaSubir(error) {
     </header>
     <form class="cont" id="f" novalidate>
       ${h.prueba ? '<div class="prueba">MODO PRUEBA · se publica de verdad en el Padlet</div>' : ''}
+      <div class="subir-tema"><span class="pill-mini">Tema de la semana</span><b>${esc(a.tema)}</b>${a.descripcion ? `<small>${esc(a.descripcion)}</small>` : ''}</div>
       <label class="foto ${S.vista ? 'lista' : ''}" for="archivo">
         ${S.vista ? `<img src="${S.vista}" alt="Vista previa de tu dibujo">` : `<span class="foto-ico" aria-hidden="true">📷</span><b>Toca para elegir la foto de tu dibujo</b><small>Desde tu galería o con la cámara</small>`}
         <input id="archivo" type="file" accept="image/*,.jpg,.jpeg,.png">
@@ -2013,7 +2129,8 @@ function vistaSubir(error) {
         <textarea id="des" rows="3" maxlength="500" placeholder="Cuéntanos por qué lo dibujaste así. ¡Una buena descripción consigue más me gusta!">${esc(S.descripcion || '')}</textarea>
         <span class="ayuda" id="cnt">${(S.descripcion || '').length} / 500</span>
       </label>
-      <label class="check" for="pro"><input id="pro" type="checkbox" ${S.propio ? 'checked' : ''}><span>Mi dibujo es 100 % mío y original: no es fan art, copia, calco ni plagio, y no usé IA para hacerlo ni para el boceto (como referencia sí se vale).</span></label>
+      <label class="check" for="tema-ok"><input id="tema-ok" type="checkbox" ${S.temaOk ? 'checked' : ''}><span>Mi dibujo corresponde al <b>tema de esta semana</b> y es <b>una sola obra</b> (no es la Chispa del día).</span></label>
+      <label class="check" for="pro"><input id="pro" type="checkbox" ${S.propio ? 'checked' : ''}><span>Es <b>100 % mío y original</b>: NO es fan art (ningún personaje de anime, serie, película o videojuego), ni copia, calco, plagio o IA.</span></label>
       <a class="nota izq" href="${web('../bases.html#originalidad')}" target="_blank" rel="noopener">¿Qué cuenta como fan art, plagio, calco o IA?</a>
       ${p.mayor === 'No' ? '<span class="nota izq">Puedes participar. Para quedar entre las finalistas, tu representante tiene que haber confirmado la autorización.</span>' : ''}
       <div class="muestra" aria-hidden="true"><i></i><span><b>${esc(titulo)}</b><small>Así saldrá el título en el Padlet</small></span></div>
@@ -2021,11 +2138,12 @@ function vistaSubir(error) {
       <button type="submit" class="btn amarillo" id="ok">PUBLICAR EN EL PADLET</button>
       <span class="nota">Cierra el ${fecha(a.cierre)}, ${hora(a.cierre)}. Una participación por semana.</span>
     </form>`, root => {
-    const des = root.querySelector('#des'), pro = root.querySelector('#pro'), cnt = root.querySelector('#cnt');
-    const leerCampos = () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(false); };
+    const des = root.querySelector('#des'), temaOk = root.querySelector('#tema-ok'), pro = root.querySelector('#pro'), cnt = root.querySelector('#cnt');
+    const leerCampos = () => { S.descripcion = des.value; S.temaOk = temaOk.checked; S.propio = pro.checked; guardarBorrador(false); };
     des.addEventListener('input', () => { cnt.textContent = des.value.length + ' / 500'; S.descripcion = des.value; guardarBorrador(false); });
+    temaOk.addEventListener('change', () => { S.temaOk = temaOk.checked; guardarBorrador(false); });
     pro.addEventListener('change', () => { S.propio = pro.checked; guardarBorrador(false); });
-    root.querySelector('#archivo').addEventListener('click', () => { S.descripcion = des.value; S.propio = pro.checked; guardarBorrador(true); });
+    root.querySelector('#archivo').addEventListener('click', () => { S.descripcion = des.value; S.temaOk = temaOk.checked; S.propio = pro.checked; guardarBorrador(true); });
     on('#v', 'click', () => { leerCampos(); ir('hoy'); });
     on('#cambiar', 'click', () => root.querySelector('#archivo').click());
     root.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { leerCampos(); S.tecnica = b.dataset.t; guardarBorrador(false); vistaSubir(); }));
@@ -2041,7 +2159,7 @@ function vistaSubir(error) {
     on('#f', 'submit', async ev => {
       ev.preventDefault();
       leerCampos();
-      const falta = !S.base64 ? 'foto' : !S.tecnica ? 'tecnica' : S.descripcion.trim().length < 3 ? 'descripcion' : !S.propio ? 'propio' : '';
+      const falta = !S.base64 ? 'foto' : !S.tecnica ? 'tecnica' : S.descripcion.trim().length < 3 ? 'descripcion' : !S.temaOk ? 'tema' : !S.propio ? 'propio' : '';
       if (falta) return vistaSubir(ERRORES[falta]);
       const confirmado = await new Promise(listo => ventana(`
         <h2 id="v-h" tabindex="-1">¿Así está bien?</h2>
