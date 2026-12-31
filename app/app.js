@@ -74,7 +74,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '139 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '140 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1677,9 +1677,12 @@ function dibujarHoy(h, error) {
      (antes solo salía dentro de la tarjeta del reto), y una invitación a activar los avisos para quien no los tiene
      (desde el 11 nov la del registro solo salía después del primer dibujo: el 1 dic solo 1 de 40 los activó). */
   /* 31 dic 2026: aviso persistente de dibujos retirados (sin correos). */
+  const nomGuia = E.guia === 'tradi' ? 'Tradi' : 'Digi';
   const retPend = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros : [];
+  const retUno = retPend.length === 1 ? retPend[0] : null;
+  const retUnoCal = retUno ? retiroEsCal_(retUno) : false;
   const retHtml = retPend.length
-    ? `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(retPend.length === 1 ? 'Los Guardianes retiraron tu dibujo' : 'Tienes ' + retPend.length + ' avisos sobre dibujos retirados')}</strong><span>${esc(retPend[0].etiqueta || ('Semana ' + retPend[0].semana))} · ${esc(retPend[0].motivo || '')}</span><button type="button" class="btn blanco chico" id="ret-ver">VER MOTIVO</button></div>`
+    ? `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(retUno ? (retUnoCal ? nomGuia + ' tiene un aviso sobre tu dibujo' : nomGuia + ' te explica por qué retiraron tu dibujo') : nomGuia + ' tiene ' + retPend.length + ' avisos sobre dibujos retirados')}</strong><span>${retUnoCal ? 'Solo advertencia · No suma faltas' : esc(retPend[0].etiqueta || ('Semana ' + retPend[0].semana))}${retPend[0].motivo ? ' · ' + esc(retPend[0].motivo) : ''}</span><button type="button" class="btn blanco chico" id="ret-ver">VER EXPLICACIÓN DE ${nomGuia.toUpperCase()}</button></div>`
     : '';
   const autHtml = bloqueado() ? cajaAutorizacionCorta() : cajaCompletarDatos();
   const avHtml = avBtn ? '' : invitacionAvisos();
@@ -1711,27 +1714,265 @@ function dibujarHoy(h, error) {
   });
 }
 
-/* 31 dic 2026: ventana de aviso de dibujo retirado + apelación de 7 días dentro de la app (0 correos). */
+/* 31 dic 2026: asistentes de retiro y apelación 100 % dentro de la app (0 IA, 0 correos). */
+function retiroEsCal_(ret) {
+  if (ret && typeof ret.esCalentamiento === 'boolean') return ret.esCalentamiento;
+  return /^calentamiento/i.test(String((ret && ret.semana) || '')) || /calentamiento/i.test(String((ret && ret.etiqueta) || ''));
+}
+
+function retiroTema_(ret, esCal) {
+  if (ret && ret.tema) return String(ret.tema).trim();
+  const a = E.hoy && E.hoy.actual;
+  if (!a || !a.tema) return '';
+  const semNum = String((ret && ret.semana) || '').replace(/^calentamiento\s+/i, '').trim();
+  const mismaTemp = esCal ? a.temporada === 'Calentamiento' : a.temporada !== 'Calentamiento';
+  return (mismaTemp && String(a.semana) === semNum) ? String(a.tema).trim() : '';
+}
+
+function retiroCriterios_(motivoStr, tema) {
+  const m = String(motivoStr || '');
+  const out = [];
+  if (/fan\s*art/i.test(m)) {
+    out.push({
+      id: 'fanart',
+      titulo: 'Criterio sobre fan art',
+      resumen: 'Cuenta como fan art incluso si cambias por completo el estilo (por ejemplo, de anime a realista) cuando:',
+      puntos: [
+        'Se reconoce por su silueta, uniforme, símbolos, colores o rasgos de un personaje de una serie, película, videojuego, cómic o libro.',
+        'Usa objetos, criaturas o elementos exclusivos de otra obra (como una Pokébola, un sable de luz o el escudo de una saga).',
+        'Su nombre, historia o estética dependen de un universo que ya existe.'
+      ],
+      consejo: 'Tus personajes originales (OC) y las leyendas o tradiciones venezolanas con diseño tuyo sí se valen.'
+    });
+  }
+  if (/no corresponde al reto/i.test(m)) {
+    out.push({
+      id: 'tema',
+      titulo: 'Criterio sobre el tema de la semana',
+      resumen: tema ? `El tema de ese reto era «${tema}». Para participar en la galería semanal:` : 'Cada semana tiene un tema propio. Para participar en la galería semanal:',
+      puntos: [
+        'El dibujo debe estar hecho específicamente para el tema de esa semana.',
+        'La Chispa del día es práctica rápida y no cuenta como dibujo del reto semanal.',
+        'Se sube un solo dibujo por reto semanal.'
+      ],
+      consejo: 'Antes de subir, revisa el título y la descripción del reto en Hoy para confirmar que coincide.'
+    });
+  }
+  if (/inteligencia artificial|\bia\b/i.test(m)) {
+    out.push({
+      id: 'ia',
+      titulo: 'Criterio sobre inteligencia artificial (IA)',
+      resumen: 'Los Guardianes analizan la lógica con la que está construido el dibujo:',
+      puntos: [
+        'Objetos o ropa sin lógica: correas que no se abrochan, botones sin ojal, mangos torcidos o mechones que nacen de la ropa.',
+        'Acabados que no combinan o texturas «derretidas» donde las líneas se funden sin criterio.',
+        'Errores estructurales que no son humanos: dedos fundidos, articulaciones de más, dientes sin forma o pupilas distintas.',
+        'Proceso que no se puede mostrar: sin boceto, capas ni video del avance.'
+      ],
+      consejo: 'Puedes usar IA solo como referencia (por ejemplo, para ver una pose), pero el dibujo es tuyo de principio a fin. Guarda siempre tus capas, timelapse o fotos del avance.'
+    });
+  }
+  if (/calco|copia|plagio/i.test(m)) {
+    out.push({
+      id: 'calco',
+      titulo: 'Criterio sobre referencias, calco o copia',
+      resumen: 'Usar referencias se vale si transformas la idea en una obra nueva. Los Guardianes revisan:',
+      puntos: [
+        'Calco: contornos que encajan exactos al superponer sobre una foto, modelo 3D u otro dibujo.',
+        'Copia o plagio: misma pose, composición, iluminación o diseño de OC de otro artista (aunque cambies el estilo).',
+        'Los «dibuja esto en tu estilo» (DTIYS) tampoco se aceptan, aunque des crédito.'
+      ],
+      consejo: 'Para usar una referencia, cambia la pose o la composición y añade elementos propios. Pasar en limpio tu propio boceto sí se vale.'
+    });
+  }
+  if (/edici[oó]n o reto anterior/i.test(m)) {
+    out.push({
+      id: 'anterior',
+      titulo: 'Criterio sobre obras anteriores',
+      resumen: 'Cada reto semanal invita a crear una ilustración nueva para la comunidad:',
+      puntos: [
+        'No se aceptan dibujos ya presentados en una edición o reto anterior, salvo que el propio tema indique lo contrario.'
+      ],
+      consejo: 'Guarda tus obras viejas para tu portafolio y regálanos una idea fresca en el próximo reto.'
+    });
+  }
+  if (/m[aá]s de una cuenta|m[aá]s de una participaci[oó]n/i.test(m)) {
+    out.push({
+      id: 'masdeuna',
+      titulo: 'Criterio sobre cuentas y participaciones',
+      resumen: 'Para que la galería, las finalistas y los premios sean justos:',
+      puntos: [
+        'Cada persona puede participar con una sola cuenta.',
+        'Solo se acepta un dibujo por reto semanal.'
+      ],
+      consejo: 'Elige tu mejor dibujo antes de subirlo y mantén siempre tu misma cuenta.'
+    });
+  }
+  if (/inapropiado/i.test(m)) {
+    out.push({
+      id: 'inapropiado',
+      titulo: 'Criterio de convivencia',
+      resumen: 'En el #RetoMenteMilenial participan artistas de todas las edades:',
+      puntos: [
+        'Todo dibujo publicado debe ser apto para todo público y mantener el respeto dentro de la comunidad.'
+      ],
+      consejo: 'Revisa las normas de la comunidad en las bases antes de subir tu próximo dibujo.'
+    });
+  }
+  if (!out.length) {
+    out.push({
+      id: 'general',
+      titulo: 'Criterios de originalidad y del reto',
+      resumen: 'Para cuidar un espacio justo para todos, los Guardianes verifican:',
+      puntos: [
+        'Que la obra sea 100 % original y hecha por ti (sin fan art, plagio, calco ni IA).',
+        'Que corresponda al tema indicado esa semana y sea apta para todo público.'
+      ],
+      consejo: 'Puedes ver todos los ejemplos en las bases y en las preguntas frecuentes.'
+    });
+  }
+  return out;
+}
+
+function retiroPasoGuia_(ids, tema) {
+  const tiene = id => ids.indexOf(id) >= 0;
+  if (tiene('fanart') && tiene('tema')) {
+    return {
+      pregunta: '¿Tu dibujo es un personaje 100 % inventado por ti (sin personajes de series, anime, juegos ni películas) y además fue hecho para el tema de esa semana?',
+      opOk: 'Tiene un personaje conocido o no era del tema',
+      opApelar: 'Sí, es 100 % original mío y sí cumple el tema',
+      resuelto: '¡Súper claro! En el #RetoMenteMilenial cuidamos que cada galería sea 100 % original y siga el tema de la semana, para que todos compitan en igualdad de condiciones.'
+    };
+  }
+  if (tiene('fanart')) {
+    return {
+      pregunta: '¿El personaje, criatura o universo de tu dibujo fue inventado 100 % por ti?',
+      opOk: 'Es de un anime, serie, película, juego u otro artista',
+      opApelar: 'Sí, es un personaje 100 % original mío',
+      resuelto: '¡Gracias por revisarlo! Aunque cambies el estilo, los personajes o elementos reconocibles de otras obras cuentan como fan art. Nos encantará ver tus personajes originales (OC) en el próximo reto.'
+    };
+  }
+  if (tiene('ia') || tiene('calco')) {
+    return {
+      pregunta: '¿Tienes pruebas de tu proceso para mostrar (archivo con capas, timelapse o 2–3 fotos del avance)?',
+      opOk: 'No tengo pruebas del proceso',
+      opApelar: 'Sí, tengo mis pruebas listas',
+      resuelto: 'Los Guardianes necesitan ver el proceso para poder reconsiderar un caso de originalidad. Para tus próximos dibujos, activa el timelapse o guarda 2–3 fotos del boceto y el avance.',
+      pistaForm: 'Explica brevemente tu caso y ten tus pruebas listas (capas, timelapse o fotos del avance) por si los Guardianes te las piden.'
+    };
+  }
+  if (tiene('tema')) {
+    return {
+      pregunta: tema ? `¿Tu dibujo fue hecho específicamente para el tema «${tema}»?` : '¿Tu dibujo fue hecho específicamente para el tema de esa semana?',
+      opOk: 'Subí otro dibujo o la Chispa del día',
+      opApelar: 'Sí, sí corresponde al tema',
+      resuelto: '¡Tranquilo, suele pasar! La Chispa del día es solo práctica rápida, mientras que el reto semanal tiene su propio tema. Revisa el título en Hoy antes de subir tu próximo dibujo.'
+    };
+  }
+  if (tiene('anterior')) {
+    return {
+      pregunta: '¿Este dibujo es una obra nueva que nunca habías publicado en un reto anterior?',
+      opOk: 'Ya lo había subido en un reto anterior',
+      opApelar: 'No, es un dibujo nuevo',
+      resuelto: 'Cada reto busca que crees algo nuevo esa semana (salvo cuando el tema indique lo contrario). ¡Te esperamos con una idea fresca en el próximo reto!'
+    };
+  }
+  if (tiene('masdeuna')) {
+    return {
+      pregunta: '¿Solo participaste con una cuenta y un solo dibujo en esa semana?',
+      opOk: 'Subí más de un dibujo o usé otra cuenta',
+      opApelar: 'Sí, solo tengo una cuenta y un dibujo',
+      resuelto: 'Para que el reto sea justo para toda la comunidad, cada persona participa con una sola cuenta y un solo dibujo por semana.'
+    };
+  }
+  return null;
+}
+
+/* 31 dic 2026: ventana guiada de aviso de dibujo retirado + criterios FAQ + filtro previo + apelación de 7 días (0 correos). */
 function ventanaRetiro(ret, soloVer) {
   if (!ret) return;
+  const guiaId = E.guia === 'tradi' ? 'tradi' : 'digi';
+  const guiaNom = guiaId === 'tradi' ? 'Tradi' : 'Digi';
+  const nom = nombreCorto();
+  const esCal = retiroEsCal_(ret);
+  const tema = retiroTema_(ret, esCal);
+  const maxFaltas = Number(ret.maxFaltas) || 3;
+  const faltas = esCal ? 0 : (Number(ret.faltas) > 0 ? Number(ret.faltas) : 0);
+  const enLimite = !esCal && faltas >= maxFaltas;
   const esMasDeUna = /más de una cuenta/i.test(String(ret.motivo || ''));
-  const seguir = esMasDeUna
-    ? 'Este dibujo ya no cuenta para las finalistas, la votación ni los premios.'
-    : 'Este dibujo no cuenta para finalistas, votación ni premios y esta semana no puedes subir otro. Puedes seguir participando desde el próximo reto.';
+  const criterios = retiroCriterios_(ret.motivo, tema);
+  const pasoGuia = retiroPasoGuia_(criterios.map(c => c.id), tema);
+
+  const saludoTit = (nom ? '¡Hola, ' + nom + '! ' : '¡Hola! ') + (esCal ? 'Te cuento por qué retiraron tu dibujo' : 'Hablemos sobre tu dibujo');
+  const faltaPill = esCal
+    ? '<span class="ret-falta-pill aviso">⚠️ Solo advertencia · No suma faltas</span>'
+    : enLimite
+      ? `<span class="ret-falta-pill limite">Falta ${faltas} de ${maxFaltas} · Límite de esta edición</span>`
+      : faltas > 0
+        ? `<span class="ret-falta-pill oficial">Falta ${faltas} de ${maxFaltas} en esta edición</span>`
+        : `<span class="ret-falta-pill oficial">Cuenta para las ${maxFaltas} faltas de esta edición</span>`;
+
+  const estadoTexto = esCal
+    ? `Este dibujo ya no cuenta en este reto de calentamiento y esta semana no puedes subir otro. Como es calentamiento, es solo una advertencia: no suma faltas y en la edición oficial empiezas en 0. ¡Te espero con tu dibujo en el próximo reto!`
+    : enLimite
+      ? `Llegaste a ${faltas} de ${maxFaltas} faltas en esta edición, por lo que ya no puedes seguir participando en los retos que quedan de esta edición. En la próxima edición empiezas de cero. Si crees que hubo un error, revísalo conmigo abajo.`
+      : esMasDeUna
+        ? `Este dibujo ya no cuenta para las finalistas, la votación ni los premios. Recuerda que puedes seguir participando en los retos con una sola cuenta mientras no llegues a ${maxFaltas} faltas en esta edición (en la siguiente empiezas de cero).`
+        : `Este dibujo no cuenta para finalistas, votación ni premios y esta semana no puedes subir otro. ¡Puedes seguir dibujando desde el próximo reto mientras no llegues a ${maxFaltas} faltas en esta edición (en la siguiente empiezas de cero)!`;
+
+  const criteriosHtml = criterios.map((c, idx) => `
+    <details class="ret-crit"${idx === 0 ? ' open' : ''}>
+      <summary>${esc(c.titulo)}</summary>
+      <div class="ret-crit-cuerpo">
+        <p>${esc(c.resumen)}</p>
+        <ul>${c.puntos.map(pt => `<li>${esc(pt)}</li>`).join('')}</ul>
+        ${c.consejo ? `<div class="ret-crit-tip">${esc(c.consejo)}</div>` : ''}
+      </div>
+    </details>`).join('');
+
   const estadoHtml = ret.apelado
     ? `<span class="ret-estado-rev">✓ Revisión solicitada · ${esc(ret.estadoRev || 'Pendiente')}</span>`
     : '';
+
+  const formPaso2Html = `
+    <div class="ret-paso-box" id="ret-paso-2"${pasoGuia ? ' hidden' : ''}>
+      <div class="ret-guia-mini"><img src="${caraGuia(guiaId)}" alt="" width="32" height="32"><span>Cuéntanos para revisarlo</span></div>
+      ${pasoGuia && pasoGuia.pistaForm ? `<p class="ret-mision">${sinViuda(pasoGuia.pistaForm)}</p>` : ''}
+      <label class="campo" for="ret-msg" style="text-align:center">Cuéntanos brevemente por qué deberíamos volver a revisarlo
+        <textarea id="ret-msg" rows="3" maxlength="400" placeholder="Por ejemplo: es un personaje propio que dibujé desde cero…"></textarea>
+        <span class="ayuda">No escribas tu correo, teléfono ni datos personales.</span>
+      </label>
+      <div class="error" role="alert" id="ret-err" hidden></div>
+      <button type="button" class="btn turquesa chico" id="ret-ap-ok">ENVIAR SOLICITUD DE REVISIÓN</button>
+      ${pasoGuia ? '<button type="button" class="enlace" id="ret-paso2-volver">← Volver</button>' : ''}
+    </div>`;
+
+  const guiaPaso1Html = pasoGuia ? `
+    <div class="ret-paso-box" id="ret-paso-1">
+      <div class="ret-guia-mini"><img src="${caraGuia(guiaId)}" alt="" width="32" height="32"><span>${guiaNom} te pregunta</span></div>
+      <p class="ret-guia-p">${sinViuda(pasoGuia.pregunta)}</p>
+      <div class="ret-guia-ops">
+        <button type="button" class="ret-guia-btn alt" id="ret-opt-ok">${esc(pasoGuia.opOk)}</button>
+        <button type="button" class="ret-guia-btn" id="ret-opt-apelar">${esc(pasoGuia.opApelar)}</button>
+      </div>
+    </div>
+    <div class="ret-resuelto" id="ret-paso-resuelto" hidden>
+      <img class="ret-guia-cara" src="${caraGuia(guiaId)}" alt="${guiaNom}" width="46" height="46">
+      <h3>${sinViuda('¡Gracias por revisarlo conmigo! 💜')}</h3>
+      <p>${sinViuda(pasoGuia.resuelto)}</p>
+      <p>${sinViuda(esCal ? 'Como es calentamiento, no suma faltas y puedes seguir dibujando con normalidad.' : enLimite ? 'En la próxima edición empiezas de cero y podrás volver a participar.' : 'Puedes seguir dibujando desde el próximo reto mientras no llegues a ' + maxFaltas + ' faltas en esta edición.')}</p>
+      <button type="button" class="btn amarillo chico" id="ret-ok-resuelto">¡ENTENDIDO, NOS VEMOS EN EL PRÓXIMO RETO!</button>
+      <button type="button" class="enlace" id="ret-paso-volver">Elegir otra opción</button>
+    </div>` : '';
+
   const apelarHtml = ret.puedeApelar
-    ? `<button type="button" class="enlace" id="ret-ap-toggle" style="font-size:13.5px">¿Crees que fue un error? Pedir revisión</button>
+    ? `<button type="button" class="enlace" id="ret-ap-toggle" style="font-size:13.5px">¿Crees que fue un error? Revísalo con ${guiaNom}</button>
        <div class="ret-apelar" id="ret-ap-box" hidden>
-         <label class="campo" for="ret-msg" style="text-align:center">Cuéntanos brevemente por qué deberíamos volver a revisarlo
-           <textarea id="ret-msg" rows="3" maxlength="400" placeholder="Por ejemplo: es un personaje propio que dibujé desde cero…"></textarea>
-           <span class="ayuda">No escribas tu correo, teléfono ni datos personales.</span>
-         </label>
-         <div class="error" role="alert" id="ret-err" hidden></div>
-         <button type="button" class="btn turquesa chico" id="ret-ap-ok">ENVIAR SOLICITUD DE REVISIÓN</button>
+         ${guiaPaso1Html}
+         ${formPaso2Html}
        </div>`
     : '';
+
   const marcarLocal = (visto, apelado) => {
     ret.visto = ret.visto || visto;
     if (apelado) { ret.apelado = true; ret.puedeApelar = false; ret.estadoRev = 'Pendiente'; }
@@ -1744,30 +1985,115 @@ function ventanaRetiro(ret, soloVer) {
       guardar('semana', E.semana);
     }
   };
+
   ventana(`
-    <span class="pill">${esc(ret.etiqueta || ('Semana ' + ret.semana))}</span>
-    <h2 id="v-h" tabindex="-1">${sinViuda('Retiramos tu dibujo')}</h2>
+    <div class="ret-pills">
+      <span class="pill">${esc(ret.etiqueta || ('Semana ' + ret.semana))}</span>
+      ${faltaPill}
+    </div>
+    <div class="ret-guia-hero">
+      <img class="ret-guia-img" src="${imgGuia(guiaId)}" alt="${guiaNom}" width="96" height="92">
+      <div class="ret-guia-burbuja">
+        <span class="ret-guia-tag">${guiaNom} te explica</span>
+        <h2 id="v-h" tabindex="-1">${esc(sinViuda(saludoTit))}</h2>
+        <p class="ret-mision">${sinViuda('Soy ' + guiaNom + '. Los Guardianes del arte tuvieron que retirar este dibujo y quiero explicarte con cariño por qué, para cuidar juntos un espacio 100 % original y justo para todos los artistas.')}</p>
+      </div>
+    </div>
     <div class="ret-motivo">
       <p><b>Motivo:</b> ${esc(ret.motivo || 'No especificado')}</p>
-      ${ret.detalle ? `<p><b>Detalle:</b> ${esc(ret.detalle)}</p>` : ''}
+      ${tema ? `<p><b>Tema del reto:</b> ${esc(tema)}</p>` : ''}
+      ${ret.detalle ? `<p><b>Nota de los Guardianes:</b> ${esc(ret.detalle)}</p>` : ''}
     </div>
-    <a class="enlace" href="${web('../bases.html#originalidad')}" target="_blank" rel="noopener" style="font-size:13px">¿Qué cuenta como fan art, plagio, calco o IA?</a>
-    <p style="font-size:13.5px;color:var(--ink)">${sinViuda(seguir)}</p>
+    <div class="ret-criterios">${criteriosHtml}</div>
+    <div class="ret-links">
+      <a class="enlace" href="${web('../bases.html#originalidad')}" target="_blank" rel="noopener">Ver criterios en las bases</a>
+      <a class="enlace" href="${web('../preguntas-frecuentes.html#reto')}" target="_blank" rel="noopener">Preguntas frecuentes</a>
+    </div>
+    <div class="ret-estado-box${esCal ? ' aviso' : enLimite ? ' limite' : ''}">
+      <p>${sinViuda(estadoTexto)}</p>
+    </div>
     ${estadoHtml}
     ${apelarHtml}
     <button type="button" class="btn amarillo" id="ret-ok">ENTENDIDO</button>
     <p class="ret-nota-alt">${sinViuda('También puedes escribir en los próximos 7 días al DM de @mentemilenial o a retocreativofest@gmail.com.')}</p>`, (velo, cerrar) => {
     const win = velo.querySelector('.ventana');
     if (win) win.classList.add('larga', 'ret-modal');
+
+    const marcarVistoYCerrar = async btn => {
+      const textoOrig = btn.textContent;
+      if (soloVer && ret.visto) { cerrar(); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
+      if (!r.ok && r.error !== 'accion') {
+        btn.disabled = false; btn.textContent = textoOrig;
+        aviso(textoError(r.error));
+        return;
+      }
+      marcarLocal(true, false);
+      cerrar();
+      if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+      const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
+      if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
+    };
+
     const toggle = velo.querySelector('#ret-ap-toggle');
     const box = velo.querySelector('#ret-ap-box');
+    const paso1 = velo.querySelector('#ret-paso-1');
+    const pasoResuelto = velo.querySelector('#ret-paso-resuelto');
+    const paso2 = velo.querySelector('#ret-paso-2');
+    const enfocarMsg = () => { const ta = box && box.querySelector('#ret-msg'); if (ta) ta.focus(); };
+
     if (toggle && box) {
       toggle.addEventListener('click', () => {
         const abrir = box.hidden;
         box.hidden = !abrir;
-        if (abrir) { const ta = box.querySelector('#ret-msg'); if (ta) ta.focus(); }
+        if (abrir) {
+          if (paso1) { paso1.hidden = false; if (pasoResuelto) pasoResuelto.hidden = true; if (paso2) paso2.hidden = true; }
+          else enfocarMsg();
+          try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
       });
     }
+
+    const optOk = velo.querySelector('#ret-opt-ok');
+    const optApelar = velo.querySelector('#ret-opt-apelar');
+    const pasoVolver = velo.querySelector('#ret-paso-volver');
+    const paso2Volver = velo.querySelector('#ret-paso2-volver');
+    const okResuelto = velo.querySelector('#ret-ok-resuelto');
+
+    if (optOk && paso1 && pasoResuelto) {
+      optOk.addEventListener('click', () => {
+        paso1.hidden = true;
+        pasoResuelto.hidden = false;
+        if (paso2) paso2.hidden = true;
+        try { pasoResuelto.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      });
+    }
+    if (optApelar && paso1 && paso2) {
+      optApelar.addEventListener('click', () => {
+        paso1.hidden = true;
+        if (pasoResuelto) pasoResuelto.hidden = true;
+        paso2.hidden = false;
+        enfocarMsg();
+        try { paso2.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      });
+    }
+    if (pasoVolver && paso1 && pasoResuelto) {
+      pasoVolver.addEventListener('click', () => {
+        pasoResuelto.hidden = true;
+        if (paso2) paso2.hidden = true;
+        paso1.hidden = false;
+      });
+    }
+    if (paso2Volver && paso1 && paso2) {
+      paso2Volver.addEventListener('click', () => {
+        paso2.hidden = true;
+        if (pasoResuelto) pasoResuelto.hidden = true;
+        paso1.hidden = false;
+      });
+    }
+    if (okResuelto) okResuelto.addEventListener('click', ev => marcarVistoYCerrar(ev.currentTarget));
+
     const apBtn = velo.querySelector('#ret-ap-ok');
     if (apBtn) {
       apBtn.addEventListener('click', async () => {
@@ -1789,22 +2115,8 @@ function ventanaRetiro(ret, soloVer) {
         if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
       });
     }
-    velo.querySelector('#ret-ok').addEventListener('click', async ev => {
-      const btn = ev.currentTarget;
-      if (soloVer && ret.visto) { cerrar(); return; }
-      btn.disabled = true; btn.textContent = 'Guardando…';
-      const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
-      if (!r.ok && r.error !== 'accion') {
-        btn.disabled = false; btn.textContent = 'ENTENDIDO';
-        aviso(textoError(r.error));
-        return;
-      }
-      marcarLocal(true, false);
-      cerrar();
-      if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
-      const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
-      if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
-    });
+
+    velo.querySelector('#ret-ok').addEventListener('click', ev => marcarVistoYCerrar(ev.currentTarget));
   }, true);
 }
 
