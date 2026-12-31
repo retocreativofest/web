@@ -854,13 +854,61 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .ret-aviso,.ret-sem{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .ret-aviso .btn,.ret-sem .btn{width:auto;min-width:190px;max-width:100%}
 .ret-modal{align-items:center;text-align:center}
+.ret-modal>*{flex-shrink:0}
 .ret-modal .pill{margin:0 auto}
 .ret-motivo{width:100%;background:var(--white);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;text-align:center;font-size:14.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
 .ret-motivo p{margin:0;text-wrap:pretty}
 .ret-apelar{width:100%;background:#F6F0FF;border:3px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.ret-apelar[hidden],.ret-paso-box[hidden],.ret-resuelto[hidden]{display:none!important}
 .ret-apelar textarea{width:100%;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font:600 14.5px var(--texto);background:var(--white);color:var(--ink);resize:vertical}
 .ret-nota-alt{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0;text-wrap:balance}
 .ret-estado-rev{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--agua);border:2.5px solid var(--ink);border-radius:999px;padding:5px 14px;font:800 13px/1.2 var(--display)}
+.ret-pills{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%}
+.ret-pills .pill{margin:0;display:inline-flex;align-items:center;justify-content:center;background:var(--lila-2);border:2.5px solid var(--ink);border-radius:999px;padding:4px 12px;font:800 12px/1.2 var(--display);color:var(--ink)}
+.ret-falta-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:2.5px solid var(--ink);border-radius:999px;padding:4px 12px;font:800 12px/1.2 var(--display);text-align:center}
+.ret-falta-pill.aviso{background:var(--amarillo);color:var(--ink)}
+.ret-falta-pill.oficial{background:var(--crema);color:var(--ink)}
+.ret-falta-pill.limite{background:var(--rosa);border-color:var(--rosa-osc);color:var(--rosa-osc)}
+.ret-mision{font-size:13.5px;line-height:1.4;color:var(--muted);margin:0;text-align:center;text-wrap:balance}
+.ret-criterios{width:100%;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.ret-crit{width:100%;background:var(--white);border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-align:center;flex-shrink:0}
+.ret-crit summary{cursor:pointer;list-style:none;padding:10px 14px;font:800 13.5px/1.3 var(--display);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center}
+.ret-crit summary::-webkit-details-marker{display:none}
+.ret-crit summary::after{content:"▾";font-size:14px;transition:transform .15s}
+.ret-crit[open] summary::after{transform:rotate(180deg)}
+.ret-crit[open] summary{border-bottom:2.5px solid var(--lila-2);background:var(--bg)}
+.ret-crit-cuerpo{padding:10px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13.5px;line-height:1.45;text-align:center}
+.ret-crit-cuerpo p{margin:0;text-wrap:pretty}
+.ret-crit-cuerpo ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;width:100%;text-align:center}
+.ret-crit-cuerpo li{background:var(--bg);border:2px solid var(--lila-2);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.38;text-wrap:pretty}
+.ret-crit-tip{width:100%;background:#F6F0FF;border:2px solid var(--lila);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.4;color:var(--ink);font-weight:700;text-wrap:pretty}
+.ret-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;width:100%}
+.ret-links a{font-size:13px;text-align:center}
+.ret-estado-box{width:100%;background:var(--crema);border:3px solid var(--ink);border-radius:16px;padding:11px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13.5px;line-height:1.42}
+.ret-estado-box.aviso{background:var(--agua)}
+.ret-estado-box.limite{background:var(--rosa);border-color:var(--rosa-osc)}
+.ret-estado-box p{margin:0;text-wrap:pretty}
+.ret-guia-p{font-family:var(--display);font-weight:800;font-size:14px;line-height:1.35;color:var(--ink);margin:0;text-wrap:balance}
+.ret-guia-ops{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+.ret-guia-btn{width:100%;min-height:46px;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);background:var(--white);color:var(--ink);font:800 13.5px/1.25 var(--display);cursor:pointer;text-align:center;white-space:normal}
+.ret-guia-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.ret-guia-btn.alt{background:var(--crema)}
+.ret-resuelto{width:100%;background:var(--agua);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.ret-resuelto h3{margin:0;font:800 16px/1.2 var(--display);color:var(--ink)}
+.ret-resuelto p{margin:0;font-size:13.5px;line-height:1.42;text-wrap:pretty}
+.ret-apelar .enlace{font-size:13px;align-self:center;min-height:36px}
+.ret-paso-box{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ret-guia-hero{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.ret-guia-img{width:96px;height:auto;display:block;animation:bob 2.6s ease-in-out infinite;margin-bottom:8px;position:relative;z-index:1}
+.ret-guia-burbuja{position:relative;width:100%;background:var(--white);border:3px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ret-guia-burbuja::before,.ret-guia-burbuja::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-style:solid;border-color:transparent;pointer-events:none}
+.ret-guia-burbuja::before{top:-13px;border-width:0 11px 12px 11px;border-bottom-color:var(--ink)}
+.ret-guia-burbuja::after{top:-9px;border-width:0 8px 9px 8px;border-bottom-color:var(--white)}
+.ret-guia-burbuja h2{margin:0;font-family:var(--display);font-size:19px;line-height:1.2;text-wrap:balance}
+.ret-guia-tag{display:inline-flex;align-items:center;justify-content:center;background:var(--lila-2);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
+.ret-guia-mini{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--white);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px 3px 4px;font:800 12px/1.2 var(--display);color:var(--ink)}
+.ret-guia-mini img{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;background:var(--crema);flex:none}
+.ret-guia-cara{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);object-fit:cover;background:var(--white)}
 .subir-tema{background:var(--crema);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .subir-tema .pill-mini{background:var(--cian);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em}
 .subir-tema b{font:800 17px/1.25 var(--display);color:var(--ink);text-wrap:balance}
