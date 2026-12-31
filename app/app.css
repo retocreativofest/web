@@ -850,3 +850,19 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 /* 30 dic 2026: botón «Ver galería de dibujos» dentro de la tarjeta del reto (activo y en espera) */
 .btn-gal{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;letter-spacing:0}
 .btn-gal svg{flex:none;display:block}
+/* 31 dic 2026: avisos de retiro dentro de la app, apelación de 7 días y recordatorio de tema al subir */
+.ret-aviso,.ret-sem{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ret-aviso .btn,.ret-sem .btn{width:auto;min-width:190px;max-width:100%}
+.ret-modal{align-items:center;text-align:center}
+.ret-modal .pill{margin:0 auto}
+.ret-motivo{width:100%;background:var(--white);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;text-align:center;font-size:14.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+.ret-motivo p{margin:0;text-wrap:pretty}
+.ret-apelar{width:100%;background:#F6F0FF;border:3px solid var(--ink);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.ret-apelar textarea{width:100%;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font:600 14.5px var(--texto);background:var(--white);color:var(--ink);resize:vertical}
+.ret-nota-alt{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0;text-wrap:balance}
+.ret-estado-rev{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--agua);border:2.5px solid var(--ink);border-radius:999px;padding:5px 14px;font:800 13px/1.2 var(--display)}
+.subir-tema{background:var(--crema);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.subir-tema .pill-mini{background:var(--cian);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.subir-tema b{font:800 17px/1.25 var(--display);color:var(--ink);text-wrap:balance}
+.subir-tema small{font-size:13px;font-weight:600;line-height:1.35;color:var(--muted);text-wrap:pretty}
+
