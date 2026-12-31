@@ -506,7 +506,7 @@ const DIAS_W = ['domingo','lunes','martes','miércoles','jueves','viernes','sáb
 function cuandoW(iso){
   const d = new Date(new Date(iso).getTime() - 4 * 36e5);   // hora de Caracas (UTC−4), sin depender del teléfono
   let h = d.getUTCHours(); const m = String(d.getUTCMinutes()).padStart(2, '0'), pm = h >= 12; h = h % 12 || 12;
-  return `${DIAS_W[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES_W[d.getUTCMonth()]} a las ${h}:${m} ${pm ? 'p. m.' : 'a. m.'}`;
+  return `${DIAS_W[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES_W[d.getUTCMonth()]} a las ${h}:${m}\u00a0${pm ? 'p.\u00a0m.' : 'a.\u00a0m.'}`;
 }
 function wireRetoWeb(){
   const cajas = $$('[data-reto-web]'), galerias = $$('[data-galeria-ganador]');
@@ -523,7 +523,6 @@ function wireRetoWeb(){
     const g = d.ganador;
     if (g && g.img && /^https:\/\//.test(g.img) && galerias.length){
       const padKey = g.temporada === 'Calentamiento' ? 'padletCalentamiento' : 'padlet';
-      const votosTxt = [g.votos ? g.votos + ' votos' : '', g.meGusta ? g.meGusta + ' «Me gusta» en el Padlet' : ''].filter(Boolean).join(' · ');
       galerias.forEach(card => {
         const win = card.querySelector('.duo-win-box');
         if (!win) return;
@@ -531,11 +530,9 @@ function wireRetoWeb(){
         const pillCls = card.closest('.reto-sec') ? 'duo-pill c' : 'duo-pill';
         win.innerHTML = `<span class="${pillCls}">${icoCorona}Ganador del reto pasado · Semana ${esc(g.semana)}</span>
           <div class="duo-art"><img src="${esc(g.img)}" alt="Dibujo ganador de ${esc(g.titulo || 'la semana')}" loading="lazy" decoding="async"></div>
-          <div><div class="duo-who">${esc(g.titulo || 'Ganador del reto pasado')}</div>${g.tema ? `<div class="duo-sub">Reto pasado: ${esc(g.tema)}</div>` : ''}</div>`;
+          <div><div class="duo-who">${esc(g.titulo || 'Ganador del reto pasado')}</div>${g.tema ? `<div class="duo-sub">${esc(g.tema)}</div>` : ''}</div>`;
         const im = win.querySelector('img');
         if (im) im.addEventListener('error', () => card.classList.add('sin-win'));
-        const meta = card.querySelector('.duo-note');
-        if (meta && votosTxt){ meta.textContent = votosTxt; meta.hidden = false; }
         card.classList.remove('sin-win');
       });
     }
