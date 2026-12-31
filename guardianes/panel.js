@@ -122,17 +122,37 @@ function abrirModal(html, alMontar, sinCerrar) {
   return { velo, cerrar };
 }
 
+let installPrompt = null;
+const enApp = () => (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+
+async function instalarPwa() {
+  if (installPrompt) {
+    try {
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      return;
+    } catch (e) {}
+  }
+  toast('En iPhone: toca Compartir y elige «Agregar a inicio». En Android: toca el menú ⋮ de Chrome y «Agregar a pantalla de inicio».', 6500);
+}
+
 function renderLogin(errorMsg) {
   $root.innerHTML = `
     <main class="login-card">
-      <img src="../app/img/icon-lila-192.png" alt="#RetoMenteMilenial" width="76" height="76">
+      <img class="login-ico" src="img/icon-192.png" alt="Guardianes del arte" width="84" height="84">
       <span class="pill morado">Equipo · Moderación</span>
       <h1>${sinViuda('Panel de Guardianes del arte')}</h1>
       <p>${sinViuda('Revisa los dibujos de la semana, marca los motivos con un toque y retira en lote sin gastar correos.')}</p>
       ${errorMsg ? `<div class="error" role="alert">${esc(errorMsg)}</div>` : ''}
       <button type="button" class="btn amarillo login-google" id="btn-google">Entrar con Google</button>
+      ${enApp() ? '' : '<button type="button" class="enlace" id="btn-instalar">📲 Agregar a pantalla de inicio</button>'}
       <div class="nota-box">${sinViuda('Solo pueden entrar los correos autorizados en la pestaña «guardianes».')}</div>
     </main>`;
+  const btnInst = $root.querySelector('#btn-instalar');
+  if (btnInst) btnInst.addEventListener('click', instalarPwa);
   $root.querySelector('#btn-google').addEventListener('click', async ev => {
     const b = ev.currentTarget;
     b.disabled = true;
@@ -336,6 +356,7 @@ function renderPanel() {
       <h1>${sinViuda('Moderación en lote')}</h1>
       <div class="cuenta">
         <span>${esc(S.correo)}</span>
+        ${enApp() ? '' : '<button type="button" class="enlace" id="btn-instalar-panel">📲 Agregar a inicio</button>'}
         <button type="button" class="enlace" id="btn-salir">Cerrar sesión</button>
       </div>
     </header>
@@ -379,6 +400,8 @@ function renderPanel() {
     }, { once: true });
   });
 
+  const btnInstP = $root.querySelector('#btn-instalar-panel');
+  if (btnInstP) btnInstP.addEventListener('click', instalarPwa);
   $root.querySelector('#btn-salir').addEventListener('click', () => { guardarSesion('', ''); S.marcas = {}; renderLogin(''); });
   $root.querySelector('#btn-refrescar').addEventListener('click', () => cargarSubidas(S.selTemp, S.selSem));
   $root.querySelector('#sel-sem').addEventListener('change', ev => {

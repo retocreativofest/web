@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* Login */
 .login-card{width:100%;max-width:460px;background:var(--white);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:28px 22px;margin:28px auto 0;display:flex;flex-direction:column;align-items:center;gap:14px}
-.login-card img{width:76px;height:76px;border-radius:20px;border:3px solid var(--ink)}
+.login-card img,.login-ico{width:84px;height:84px;border-radius:20px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);object-fit:cover}
 .login-card h1{margin:0;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.15;text-wrap:balance}
 .login-card p{margin:0;font-size:14.5px;line-height:1.45;color:var(--muted);text-wrap:balance}
 .login-google{width:100%;max-width:320px}
