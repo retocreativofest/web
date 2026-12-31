@@ -255,6 +255,9 @@ function renderPanel() {
           <h3 class="card-user">@${esc(r.usuario)}</h3>
           <div class="ret-info"><b>Motivo original:</b> ${esc(r.motivo)}${r.detalle ? `<br><b>Detalle:</b> ${esc(r.detalle)}` : ''}</div>
           <div class="rev-quote"><b>Comentario de la persona:</b><br>${esc(r.revision)}</div>
+          ${Array.isArray(r.pruebas) && r.pruebas.length ? `<div class="rev-pruebas">${r.pruebas.map((pid, idx) =>
+            `<button type="button" class="btn blanco chico" data-ver-prueba="${r.fila}" data-prueba-id="${esc(pid)}" data-prueba-u="@${esc(r.usuario)}" data-prueba-n="${idx + 1}">📷 Ver prueba ${idx + 1}</button>`
+          ).join('')}</div>` : ''}
           ${hecha ? '' : `<input type="text" class="rev-nota" data-rev-nota="${r.fila}" maxlength="200" placeholder="Nota opcional (ej. Se confirmó originalidad)">
             <button type="button" class="btn turquesa chico" data-rev-ok="${r.fila}">Marcar como revisada</button>`}
         </article>`;
@@ -426,6 +429,23 @@ function renderPanel() {
     actual.detalle = ta.value;
     if (actual.motivos.size === 0 && !actual.detalle.trim()) delete S.marcas[k];
     else S.marcas[k] = actual;
+  }));
+  $root.querySelectorAll('[data-ver-prueba]').forEach(b => b.addEventListener('click', async () => {
+    const fila = Number(b.dataset.verPrueba);
+    const verPrueba = b.dataset.pruebaId;
+    const u = b.dataset.pruebaU || '';
+    const n = b.dataset.pruebaN || '1';
+    const orig = b.textContent;
+    b.disabled = true; b.textContent = 'Cargando…';
+    const r = await api('guard_revision', { token: S.token, fila, verPrueba });
+    b.disabled = false; b.textContent = orig;
+    if (!r.ok || !r.dataUrl || !/^data:image\/(jpeg|png|webp);base64,/i.test(String(r.dataUrl))) {
+      if (r.error === 'guard_sesion') { guardarSesion('', ''); return renderLogin(ERRORES.guard_sesion); }
+      return toast(ERRORES[r.error] || 'No se pudo cargar la prueba.');
+    }
+    abrirModal(`<h2>Prueba ${esc(n)} · ${esc(u)}</h2><img src="${esc(r.dataUrl)}" alt="Prueba ${esc(n)} de ${esc(u)}">`, v => {
+      const m = v.querySelector('.modal'); if (m) m.classList.add('modal-zoom');
+    });
   }));
   $root.querySelectorAll('[data-rev-ok]').forEach(b => b.addEventListener('click', async () => {
     const fila = Number(b.dataset.revOk);
