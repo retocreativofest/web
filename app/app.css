@@ -909,6 +909,14 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .ret-guia-mini{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--white);border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px 3px 4px;font:800 12px/1.2 var(--display);color:var(--ink)}
 .ret-guia-mini img{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);object-fit:cover;background:var(--crema);flex:none}
 .ret-guia-cara{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);object-fit:cover;background:var(--white)}
+.ret-pruebas{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ret-pruebas-btn{width:auto;min-width:210px;max-width:100%;font-size:13px}
+.ret-pruebas-btn:disabled{opacity:.72;cursor:default}
+.ret-pruebas-lista{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:2px}
+.ret-pruebas-lista[hidden]{display:none!important}
+.ret-prueba-item{position:relative;width:68px;height:68px;border:3px solid var(--ink);border-radius:12px;overflow:visible;background:var(--white);box-shadow:3px 3px 0 var(--ink);flex:none}
+.ret-prueba-item img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
+.ret-prueba-x{position:absolute;top:-9px;right:-9px;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);background:var(--rosa);color:var(--rosa-osc);font:900 15px/1 var(--display);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 2px 0 var(--ink)}
 .subir-tema{background:var(--crema);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .subir-tema .pill-mini{background:var(--cian);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 11px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em}
 .subir-tema b{font:800 17px/1.25 var(--display);color:var(--ink);text-wrap:balance}

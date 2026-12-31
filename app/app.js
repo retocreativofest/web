@@ -74,7 +74,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '140 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '141 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -127,8 +127,9 @@ async function pedirJSON(url, opciones, ms) {
 }
 const pedirExtra = (cuerpo, ms) => pedirJSON(CONFIG.extra, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) }, ms);
 async function apiUnaVez(accion, datos, intento) {
+  const largo = accion === 'subir' || (accion === 'retiro_apelar' && datos && Array.isArray(datos.pruebas) && datos.pruebas.length);
   return pedirJSON(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion }, datos || {}, intento ? { reintento: intento } : {})) },
-    accion === 'subir' ? 60000 : 25000);
+    largo ? 60000 : 25000);
 }
 async function api(accion, datos) {
   let r;
@@ -1942,6 +1943,12 @@ function ventanaRetiro(ret, soloVer) {
         <textarea id="ret-msg" rows="3" maxlength="400" placeholder="Por ejemplo: es un personaje propio que dibujé desde cero…"></textarea>
         <span class="ayuda">No escribas tu correo, teléfono ni datos personales.</span>
       </label>
+      <div class="ret-pruebas">
+        <input type="file" id="ret-pruebas-inp" accept="image/*" multiple hidden>
+        <button type="button" class="btn blanco chico ret-pruebas-btn" id="ret-pruebas-btn">📷 Subir pruebas (opcional)</button>
+        <span class="ayuda">Opcional · hasta 3 imágenes (capas, boceto o avance). No subas cédula, rostro ni datos personales.</span>
+        <div class="ret-pruebas-lista" id="ret-pruebas-lista" hidden></div>
+      </div>
       <div class="error" role="alert" id="ret-err" hidden></div>
       <button type="button" class="btn turquesa chico" id="ret-ap-ok">ENVIAR SOLICITUD DE REVISIÓN</button>
       ${pasoGuia ? '<button type="button" class="enlace" id="ret-paso2-volver">← Volver</button>' : ''}
@@ -2019,9 +2026,17 @@ function ventanaRetiro(ret, soloVer) {
     const win = velo.querySelector('.ventana');
     if (win) win.classList.add('larga', 'ret-modal');
 
+    const RETIRO_MAX_PRUEBAS = 3;
+    let pruebasAdj = [];
+    const limpiarVistasPruebas = () => {
+      pruebasAdj.forEach(x => { if (x && x.vista) { try { URL.revokeObjectURL(x.vista); } catch (e) {} } });
+      pruebasAdj = [];
+    };
+    const cerrarSeguro = () => { limpiarVistasPruebas(); cerrar(); };
+
     const marcarVistoYCerrar = async btn => {
       const textoOrig = btn.textContent;
-      if (soloVer && ret.visto) { cerrar(); return; }
+      if (soloVer && ret.visto) { cerrarSeguro(); return; }
       btn.disabled = true; btn.textContent = 'Guardando…';
       const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
       if (!r.ok && r.error !== 'accion') {
@@ -2030,7 +2045,7 @@ function ventanaRetiro(ret, soloVer) {
         return;
       }
       marcarLocal(true, false);
-      cerrar();
+      cerrarSeguro();
       if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
       const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
       if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
@@ -2094,6 +2109,61 @@ function ventanaRetiro(ret, soloVer) {
     }
     if (okResuelto) okResuelto.addEventListener('click', ev => marcarVistoYCerrar(ev.currentTarget));
 
+    const pruebasBtn = velo.querySelector('#ret-pruebas-btn');
+    const pruebasInp = velo.querySelector('#ret-pruebas-inp');
+    const pruebasLista = velo.querySelector('#ret-pruebas-lista');
+    const errEl = velo.querySelector('#ret-err');
+    const pintarPruebas = () => {
+      if (!pruebasLista || !pruebasBtn) return;
+      pruebasLista.hidden = !pruebasAdj.length;
+      pruebasLista.innerHTML = pruebasAdj.map((x, i) =>
+        `<div class="ret-prueba-item"><img src="${x.vista}" alt="Prueba ${i + 1}"><button type="button" class="ret-prueba-x" data-quitar="${i}" aria-label="Quitar prueba ${i + 1}">×</button></div>`
+      ).join('');
+      pruebasLista.querySelectorAll('[data-quitar]').forEach(qb => qb.addEventListener('click', () => {
+        const idx = Number(qb.dataset.quitar);
+        const [quit] = pruebasAdj.splice(idx, 1);
+        if (quit && quit.vista) { try { URL.revokeObjectURL(quit.vista); } catch (e) {} }
+        pintarPruebas();
+      }));
+      if (pruebasAdj.length === 0) {
+        pruebasBtn.textContent = '📷 Subir pruebas (opcional)';
+        pruebasBtn.disabled = false;
+      } else if (pruebasAdj.length < RETIRO_MAX_PRUEBAS) {
+        pruebasBtn.textContent = '📷 Agregar otra prueba (' + pruebasAdj.length + '/' + RETIRO_MAX_PRUEBAS + ')';
+        pruebasBtn.disabled = false;
+      } else {
+        pruebasBtn.textContent = '✓ ' + RETIRO_MAX_PRUEBAS + ' de ' + RETIRO_MAX_PRUEBAS + ' pruebas listas';
+        pruebasBtn.disabled = true;
+      }
+    };
+    if (pruebasBtn && pruebasInp) {
+      pruebasBtn.addEventListener('click', () => { if (!pruebasBtn.disabled) pruebasInp.click(); });
+      pruebasInp.addEventListener('change', async () => {
+        const files = Array.from(pruebasInp.files || []);
+        pruebasInp.value = '';
+        if (!files.length) return;
+        const cupo = RETIRO_MAX_PRUEBAS - pruebasAdj.length;
+        const elegidos = files.slice(0, cupo);
+        if (!elegidos.length) return;
+        pruebasBtn.disabled = true;
+        pruebasBtn.textContent = 'Preparando imagen…';
+        let huboError = false;
+        for (let i = 0; i < elegidos.length; i++) {
+          try {
+            const comp = await comprimir(elegidos[i], 1000);
+            pruebasAdj.push(comp);
+          } catch (e) {
+            huboError = true;
+          }
+        }
+        if (errEl) {
+          if (huboError) { errEl.textContent = ERRORES.imagen || 'Una de las imágenes no se pudo cargar. Prueba con JPG o PNG.'; errEl.hidden = false; }
+          else errEl.hidden = true;
+        }
+        pintarPruebas();
+      });
+    }
+
     const apBtn = velo.querySelector('#ret-ap-ok');
     if (apBtn) {
       apBtn.addEventListener('click', async () => {
@@ -2102,16 +2172,19 @@ function ventanaRetiro(ret, soloVer) {
         const mensaje = msgEl ? msgEl.value.trim() : '';
         if (mensaje.length < 5) { err.textContent = ERRORES.apelacion_corta; err.hidden = false; return; }
         err.hidden = true;
-        apBtn.disabled = true; apBtn.textContent = 'Enviando…';
-        const r = await api('retiro_apelar', { sesion: E.sesion, fila: ret.fila, mensaje });
+        const tienePruebas = pruebasAdj.length > 0;
+        apBtn.disabled = true; apBtn.textContent = tienePruebas ? 'Subiendo pruebas…' : 'Enviando…';
+        const payload = { sesion: E.sesion, fila: ret.fila, mensaje };
+        if (tienePruebas) payload.pruebas = pruebasAdj.map(x => x.base64);
+        const r = await api('retiro_apelar', payload);
         if (!r.ok) {
           apBtn.disabled = false; apBtn.textContent = 'ENVIAR SOLICITUD DE REVISIÓN';
           err.textContent = textoError(r.error); err.hidden = false;
           return;
         }
         marcarLocal(true, true);
-        cerrar();
-        aviso('Solicitud enviada. Los Guardianes del arte la revisarán.');
+        cerrarSeguro();
+        aviso(tienePruebas ? 'Solicitud enviada con tus pruebas. Los Guardianes del arte la revisarán.' : 'Solicitud enviada. Los Guardianes del arte la revisarán.');
         if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
       });
     }
@@ -2366,7 +2439,7 @@ async function abrirFoto(archivo) {
   catch (e) { const i = await cargarImg(await leerDataUrl(archivo)); return { fuente: i, ancho: i.naturalWidth, alto: i.naturalHeight }; }
   finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
-async function comprimir(archivo) {
+async function comprimir(archivo, maxPx) {
   if (!archivo) throw new Error('imagen');
   const nombre = String(archivo.name || '').toLowerCase();
   if (archivo.type && !/^image\//.test(archivo.type) && !/\.(jpe?g|png|webp)$/.test(nombre)) throw new Error('imagen');
@@ -2382,7 +2455,7 @@ async function comprimir(archivo) {
     throw e;
   }
   {
-    const max = 1200, esc_ = Math.min(1, max / Math.max(foto.ancho, foto.alto));   // 11 nov: 1200 px (antes 1600) para que el Padlet cargue más rápido
+    const max = Number(maxPx) || 1200, esc_ = Math.min(1, max / Math.max(foto.ancho, foto.alto));   // 11 nov: 1200 px (antes 1600) para que el Padlet cargue más rápido
     if (!foto.ancho || !foto.alto) throw new Error('imagen');
     const c = document.createElement('canvas');
     c.width = Math.round(foto.ancho * esc_); c.height = Math.round(foto.alto * esc_);
