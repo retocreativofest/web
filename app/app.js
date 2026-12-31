@@ -74,7 +74,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '138 · 30 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '139 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -959,6 +959,7 @@ function onbRepresentante() {
     <a class="onb-b cian" id="mandar" data-aut-wa href="https://wa.me/?text=${MSJ_AUTORIZACION()}" target="_blank" rel="noopener">${ICO_ONB.enviar} MANDÁRSELO</a>
     <p class="onb-s">Elige el chat de tu mamá, papá o&nbsp;representante.</p>
     <button type="button" class="onb-lk" id="seguir">Seguir a la app</button>`, () => {
+    autPedirEnlace();
     on('#mandar', 'click', () => guardar('autEnviada', Date.now()));
     on('#seguir', 'click', () => ir('hoy'));
   }, 'onb-representante');
@@ -1162,6 +1163,7 @@ function vistaEdad(error) {
       ${E.perfil && E.perfil.completo && !E.completando ? '' : '<span class="pasos" aria-label="Paso 2 de 2"><i></i><i class="on"></i></span>'}
       <button type="button" class="btn" id="ok">${E.perfil && E.perfil.completo && !E.completando ? 'GUARDAR' : 'SIGUIENTE'}</button>
     </div>`, root => {
+    if (menor && bloqueado()) autPedirEnlace();
     const leerCampos = () => {
       const t = root.querySelector('#tel'), o = root.querySelector('#ofe');
       if (t) b.whatsapp = (b.venezuela === 'No' ? '' : '+58') + t.value.trim();
