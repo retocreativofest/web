@@ -287,11 +287,15 @@
 
               <div class="pay-details" id="r-pay-details"></div>
 
+              <label>Últimos 4 dígitos de la referencia *
+                <input type="text" id="r-ref" inputmode="text" maxlength="4" minlength="4" pattern="[A-Za-z0-9]{4}" placeholder="Ej. 4829 (últimos 4 dígitos o caracteres del pago)" autocomplete="off" required>
+              </label>
+
               <div class="upload-box" id="r-comprobante-box">
                 <label class="upload-label" for="r-comprobante">
                   <span>Comprobante de pago *</span>
                   <input type="file" id="r-comprobante" accept="image/*,application/pdf" required>
-                  <span class="upload-hint" id="r-comprobante-hint">Sube la captura o PDF de tu pago (JPG, PNG o PDF · máx. 5 MB)</span>
+                  <span class="upload-hint" id="r-comprobante-hint">Sube la captura o PDF de tu pago (JPG, PNG o PDF · máx. 5 MB). Si estás en Instagram o TikTok y no te deja adjuntar, abre este enlace en Chrome o Safari.</span>
                 </label>
                 <div class="upload-preview" id="r-comprobante-preview" hidden></div>
               </div>
@@ -749,7 +753,7 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=26" defer></script>
+<script src="/club/club.js?v=27" defer></script>
 <script src="/club/club-patch.js?v=6" defer></script>
 </body>
 </html>
