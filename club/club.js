@@ -164,20 +164,78 @@
         var max = d.cupo_max || 12;
         var sel = document.getElementById('r-fecha');
         var minDisp = max;
+        var maxDisp = 0;
+        var fechasDisp = 0;
+        var ahoraMs = Date.now();
         if (sel) {
           Array.from(sel.options).forEach(function (opt) {
-            if (opt.hidden) return;
+            if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent.replace(/\s*\(Agotado\)\s*$/, '');
+            var fMs = new Date(opt.value + 'T17:30:00-04:00').getTime();
+            var pasada = !isNaN(fMs) && ahoraMs > fMs;
+            if (pasada || opt.hidden) {
+              opt.disabled = true;
+              opt.hidden = true;
+              return;
+            }
             var oc = Number(d.ocupados[opt.value] || 0);
             var rest = Math.max(0, max - oc);
             if (rest < minDisp) minDisp = rest;
+            if (rest > maxDisp) maxDisp = rest;
             if (rest <= 0) {
               opt.disabled = true;
-              if (opt.textContent.indexOf('Agotado') === -1) opt.textContent += ' (Agotado)';
+              opt.textContent = opt.dataset.baseLabel + ' (Agotado)';
+            } else {
+              opt.disabled = false;
+              opt.textContent = opt.dataset.baseLabel;
+              fechasDisp++;
             }
           });
+          var curOpt = sel.options[sel.selectedIndex];
+          var firstAvail = Array.from(sel.options).find(function (o) { return !o.disabled && !o.hidden; });
+          if ((!curOpt || curOpt.disabled || curOpt.hidden) && firstAvail) {
+            sel.value = firstAvail.value;
+          }
         }
+
+        // Si alguna de las fechas está agotada, el Pase Mensual (3 sesiones) se cierra y cambia a Una Sesión
+        var pkPaseEl = document.getElementById('pk-pase');
+        var pkPaseRadio = document.querySelector('input[name="r-plan"][value="pase_mensual"]');
+        var pkUnRadio = document.querySelector('input[name="r-plan"][value="un_encuentro"]');
+        var pkPaseSubEl = document.getElementById('pk-pase-sub');
+        var planPaseBtnEl = document.getElementById('plan-pase-btn');
+        if (minDisp <= 0 && pkPaseEl && pkPaseRadio) {
+          pkPaseEl.classList.add('off');
+          pkPaseRadio.disabled = true;
+          if (pkPaseRadio.checked) {
+            pkPaseRadio.checked = false;
+            if (pkUnRadio) pkUnRadio.checked = true;
+          }
+          if (pkPaseSubEl && paseDisponible) pkPaseSubEl.textContent = 'Agotado (una fecha ya se llenó)';
+          if (planPaseBtnEl && paseDisponible) {
+            planPaseBtnEl.textContent = 'Agotado este mes';
+            planPaseBtnEl.setAttribute('href', '#espera');
+          }
+          if (typeof actTotal === 'function') actTotal();
+        }
+
+        var subBtnEl = document.getElementById('r-submit-btn');
+        if (fechasDisp === 0 && subBtnEl) {
+          subBtnEl.disabled = true;
+          subBtnEl.textContent = 'Sin cupos disponibles';
+        }
+
         var cEl = document.getElementById('cupo-counter-card');
-        if (cEl) cEl.textContent = minDisp + ' de ' + max + ' cupos disponibles';
+        if (cEl) {
+          if (fechasDisp === 0) {
+            cEl.textContent = 'Cupos agotados este mes';
+          } else if (minDisp <= 0) {
+            cEl.textContent = 'Cupos disponibles en ' + fechasDisp + (fechasDisp === 1 ? ' fecha' : ' fechas');
+          } else if (minDisp === maxDisp) {
+            cEl.textContent = minDisp + ' de ' + max + ' cupos disponibles';
+          } else {
+            cEl.textContent = 'Hasta ' + maxDisp + ' de ' + max + ' cupos disponibles';
+          }
+        }
       })
       .catch(function () {});
   }
