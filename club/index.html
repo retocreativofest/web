@@ -118,22 +118,6 @@
       <p class="lead">El formato y los precios son iguales en todo el Club. El día, la hora y el local los eliges abajo al escoger a tu embajador.</p>
 
       <div class="plans">
-        <article class="plan" style="--c:var(--cyan)">
-          <div class="ph">
-            <h3>Sesión + consumo</h3>
-            <div class="amt">$15</div>
-            <small style="font-weight:700">1 encuentro presencial</small>
-          </div>
-          <ul>
-            <li>1 sesión de 2 horas en la fecha que elijas</li>
-            <li>Incluye <b>$5 de consumo</b> en el local</li>
-            <li>Guía digital de la semana + mesa de revisión</li>
-            <li>QR personal de asistencia</li>
-          </ul>
-          <div class="sp"></div>
-          <div class="ctas"><a class="btn b-ink" href="#sedes" data-pick-plan="un_encuentro">Elegir sede</a></div>
-        </article>
-
         <article class="plan" style="--c:var(--yellow)">
           <div class="ph">
             <h3>Pase mensual</h3>
@@ -148,6 +132,22 @@
           </ul>
           <div class="sp"></div>
           <div class="ctas"><a class="btn b-ink" href="#sedes" data-pick-plan="pase_mensual" id="plan-pase-btn">Elegir sede</a></div>
+        </article>
+
+        <article class="plan" style="--c:var(--cyan)">
+          <div class="ph">
+            <h3>Sesión + consumo</h3>
+            <div class="amt">$15</div>
+            <small style="font-weight:700">1 encuentro presencial</small>
+          </div>
+          <ul>
+            <li>1 sesión de 2 horas en la fecha que elijas</li>
+            <li>Incluye <b>$5 de consumo</b> en el local</li>
+            <li>Guía digital de la semana + mesa de revisión</li>
+            <li>QR personal de asistencia</li>
+          </ul>
+          <div class="sp"></div>
+          <div class="ctas"><a class="btn b-ink" href="#sedes" data-pick-plan="un_encuentro">Elegir sede</a></div>
         </article>
       </div>
 
@@ -216,17 +216,17 @@
           <div class="amb-form-cols">
             <div class="amb-col">
               <div class="picks" role="radiogroup" aria-label="Tipo de ticket">
-                <label class="pk" style="--rc:var(--cyan)">
-                  <input type="radio" name="r-plan" value="un_encuentro" checked>
-                  <span class="pk-title">UNA SESIÓN</span>
-                  <b class="pk-price">$15 USD</b>
-                  <small>Incluye $5 de consumo en el local</small>
-                </label>
                 <label class="pk" id="pk-pase" style="--rc:var(--yellow)">
-                  <input type="radio" name="r-plan" value="pase_mensual">
+                  <input type="radio" name="r-plan" value="pase_mensual" checked>
                   <span class="pk-title">PASE MENSUAL</span>
                   <b class="pk-price">$30 USD</b>
                   <small id="pk-pase-sub">Incluye tres sesiones y un consumo de $2,50 en el local en cada una.</small>
+                </label>
+                <label class="pk" style="--rc:var(--cyan)">
+                  <input type="radio" name="r-plan" value="un_encuentro">
+                  <span class="pk-title">UNA SESIÓN</span>
+                  <b class="pk-price">$15 USD</b>
+                  <small>Incluye $5 de consumo en el local</small>
                 </label>
               </div>
 
@@ -749,7 +749,7 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=25" defer></script>
+<script src="/club/club.js?v=26" defer></script>
 <script src="/club/club-patch.js?v=6" defer></script>
 </body>
 </html>
