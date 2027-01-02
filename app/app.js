@@ -74,7 +74,7 @@ const ICO = {
 /* Arriba a la derecha de las pantallas con barra (7 nov 2026): el personaje armado por la persona; si todavía no tiene, la cara de su guía. */
 const caraBarra = () => E.pj ? `<span class="cara pj" aria-hidden="true">${PJ.svg(E.pj)}</span>` : `<img class="cara" src="${caraGuia(E.guia)}" alt="">`;
 /* Versión visible en Yo (7 nov 2026): para saber si un teléfono ya tiene la app nueva. Cambiarla junto con la de sw.js. */
-const VERSION_APP = '141 · 31 dic';   // súbela junto con app.js?v (se ve al final de «Yo»)
+const VERSION_APP = '142 · 1 ene';   // súbela junto con app.js?v (se ve al final de «Yo»)
 /* Une las dos últimas palabras con un espacio que no se corta: nunca queda una palabra sola en la última línea. */
 const sinViuda = t => { const p = String(t).trim().split(' '); return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t); };
 
@@ -1682,8 +1682,15 @@ function dibujarHoy(h, error) {
   const retPend = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros : [];
   const retUno = retPend.length === 1 ? retPend[0] : null;
   const retUnoCal = retUno ? retiroEsCal_(retUno) : false;
+  const retDec = retUno
+    ? (retUno.decision || (/^(?:revisada\s*·\s*)?(aceptad|anulad|restaurad|aprob)/i.test(String(retUno.estadoRev || '')) ? 'aceptada' : /^(?:revisada\s*·\s*)?(mantenid|rechazad|confirmad)/i.test(String(retUno.estadoRev || '')) ? 'mantenida' : ''))
+    : '';
   const retHtml = retPend.length
-    ? `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(retUno ? (retUnoCal ? nomGuia + ' tiene un aviso sobre tu dibujo' : nomGuia + ' te explica por qué retiraron tu dibujo') : nomGuia + ' tiene ' + retPend.length + ' avisos sobre dibujos retirados')}</strong><span>${retUnoCal ? 'Solo advertencia · No suma faltas' : esc(retPend[0].etiqueta || ('Semana ' + retPend[0].semana))}${retPend[0].motivo ? ' · ' + esc(retPend[0].motivo) : ''}</span><button type="button" class="btn blanco chico" id="ret-ver">VER EXPLICACIÓN DE ${nomGuia.toUpperCase()}</button></div>`
+    ? retDec === 'aceptada'
+      ? `<div class="caja agua ret-aviso" role="status"><strong class="t">${sinViuda('🎉 ¡' + nomGuia + ' tiene buenas noticias!')}</strong><span>Aprobaron tu revisión (${esc(retUno.etiqueta || ('Semana ' + retUno.semana))}) · Sin falta</span><button type="button" class="btn blanco chico" id="ret-ver">VER RESPUESTA DE ${nomGuia.toUpperCase()}</button></div>`
+      : retDec === 'mantenida'
+        ? `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(nomGuia + ' trae la respuesta a tu revisión')}</strong><span>${esc(retUno.etiqueta || ('Semana ' + retUno.semana))} · Retiro mantenido</span><button type="button" class="btn blanco chico" id="ret-ver">VER RESPUESTA DE ${nomGuia.toUpperCase()}</button></div>`
+        : `<div class="caja rosa ret-aviso" role="status"><strong class="t">${sinViuda(retUno ? (retUnoCal ? nomGuia + ' tiene un aviso sobre tu dibujo' : nomGuia + ' te explica por qué retiraron tu dibujo') : nomGuia + ' tiene ' + retPend.length + ' avisos sobre dibujos retirados')}</strong><span>${retUnoCal ? 'Solo advertencia · No suma faltas' : esc(retPend[0].etiqueta || ('Semana ' + retPend[0].semana))}${retPend[0].motivo ? ' · ' + esc(retPend[0].motivo) : ''}</span><button type="button" class="btn blanco chico" id="ret-ver">VER EXPLICACIÓN DE ${nomGuia.toUpperCase()}</button></div>`
     : '';
   const autHtml = bloqueado() ? cajaAutorizacionCorta() : cajaCompletarDatos();
   const avHtml = avBtn ? '' : invitacionAvisos();
@@ -1903,6 +1910,115 @@ function ventanaRetiro(ret, soloVer) {
   const esMasDeUna = /más de una cuenta/i.test(String(ret.motivo || ''));
   const criterios = retiroCriterios_(ret.motivo, tema);
   const pasoGuia = retiroPasoGuia_(criterios.map(c => c.id), tema);
+  const dec = ret.decision || (/^(?:revisada\s*·\s*)?(aceptad|anulad|restaurad|aprob)/i.test(String(ret.estadoRev || '')) ? 'aceptada' : /^(?:revisada\s*·\s*)?(mantenid|rechazad|confirmad)/i.test(String(ret.estadoRev || '')) ? 'mantenida' : '');
+  const notaRev = String(ret.notaRev || '').trim() || (String(ret.estadoRev || '').indexOf('·') >= 0 ? String(ret.estadoRev).slice(String(ret.estadoRev).indexOf('·') + 1).trim() : '');
+  const marcarLocalDec = visto => {
+    ret.visto = ret.visto || visto;
+    if (E.novedades && Array.isArray(E.novedades.retiros) && visto) {
+      E.novedades.retiros = E.novedades.retiros.filter(x => Number(x.fila) !== Number(ret.fila));
+    }
+    if (E.semana && E.semana.retirado && Number(E.semana.retirado.fila) === Number(ret.fila)) {
+      if (dec === 'aceptada') E.semana.retirado = null;
+      else if (visto) E.semana.retirado.visto = true;
+      guardar('semana', E.semana);
+    }
+  };
+
+  if (dec === 'aceptada') {
+    const a = E.hoy && E.hoy.actual;
+    const semNum = String((ret && ret.semana) || '').replace(/^calentamiento\s+/i, '').trim();
+    const mismaTemp = a ? (esCal ? a.temporada === 'Calentamiento' : a.temporada !== 'Calentamiento') : false;
+    const mismaSemAbierta = !!(a && mismaTemp && String(a.semana) === semNum && !yaSubio() && !bloqueado());
+    const titOk = nom ? `¡${nom}, aprobaron tu revisión!` : '¡Aprobaron tu revisión!';
+    const estOk = mismaSemAbierta
+      ? 'Tu espacio de esta semana vuelve a estar habilitado. Toca el botón de abajo para subir tu dibujo.'
+      : esCal
+        ? 'No queda ninguna advertencia registrada en este reto de calentamiento. ¡Gracias por tu paciencia!'
+        : 'Tu falta fue eliminada del conteo de esta edición. ¡Gracias por tu paciencia y sigue creando!';
+    ventana(`
+      <div class="ret-pills">
+        <span class="pill">${esc(ret.etiqueta || ('Semana ' + ret.semana))}</span>
+        <span class="ret-falta-pill aprobada">✅ Revisión aprobada · Sin falta</span>
+      </div>
+      <div class="ret-guia-hero">
+        <img class="ret-guia-img" src="${imgGuia(guiaId)}" alt="${guiaNom}" width="96" height="92">
+        <div class="ret-guia-burbuja">
+          <span class="ret-guia-tag">${guiaNom} tiene buenas noticias</span>
+          <h2 id="v-h" tabindex="-1">${esc(sinViuda(titOk))}</h2>
+          <p class="ret-mision">${sinViuda('Los Guardianes del arte revisaron tu caso y confirmaron que todo está bien. ' + (esCal ? 'La advertencia fue retirada' : 'Tu falta fue retirada') + (mismaSemAbierta ? ' y ya puedes volver a subir tu dibujo de esta semana.' : '.'))}</p>
+        </div>
+      </div>
+      ${notaRev ? `<div class="ret-motivo"><p><b>Respuesta de los Guardianes:</b> ${esc(notaRev)}</p></div>` : ''}
+      <div class="ret-estado-box aviso"><p>${sinViuda(estOk)}</p></div>
+      ${mismaSemAbierta ? `<button type="button" class="btn amarillo" id="ret-subir-ahora">SUBIR MI DIBUJO AHORA</button>
+      <button type="button" class="btn blanco chico" id="ret-ok">ENTENDIDO</button>` : `<button type="button" class="btn amarillo" id="ret-ok">¡GENIAL, ENTENDIDO!</button>`}`, (velo, cerrar) => {
+      const win = velo.querySelector('.ventana');
+      if (win) win.classList.add('larga', 'ret-modal');
+      const cerrarOk = async (btn, irSubir) => {
+        const orig = btn.textContent;
+        if (!(soloVer && ret.visto)) {
+          btn.disabled = true; btn.textContent = 'Guardando…';
+          const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
+          if (!r.ok && r.error !== 'accion') { btn.disabled = false; btn.textContent = orig; return aviso(textoError(r.error)); }
+        }
+        marcarLocalDec(true);
+        if (mismaSemAbierta && E.semana && E.semana.retirado) { E.semana.retirado = null; guardar('semana', E.semana); }
+        cerrar();
+        if (irSubir) { ir('subir'); return; }
+        if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+        const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
+        if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
+      };
+      const bSubir = velo.querySelector('#ret-subir-ahora');
+      if (bSubir) bSubir.addEventListener('click', ev => cerrarOk(ev.currentTarget, true));
+      velo.querySelector('#ret-ok').addEventListener('click', ev => cerrarOk(ev.currentTarget, false));
+    }, true);
+    return;
+  }
+
+  if (dec === 'mantenida') {
+    const estNo = esCal
+      ? 'Como es reto de calentamiento, es solo una advertencia: no suma faltas y en la edición oficial empiezas en 0. ¡Te espero en el próximo reto!'
+      : enLimite
+        ? `Con este retiro llegaste a ${faltas} de ${maxFaltas} faltas en esta edición. En la próxima edición empiezas de cero.`
+        : `Este dibujo no cuenta para la galería de esta semana, pero puedes seguir dibujando desde el próximo reto mientras no llegues a ${maxFaltas} faltas en esta edición.`;
+    ventana(`
+      <div class="ret-pills">
+        <span class="pill">${esc(ret.etiqueta || ('Semana ' + ret.semana))}</span>
+        <span class="ret-falta-pill limite">Revisión cerrada · Retiro mantenido</span>
+      </div>
+      <div class="ret-guia-hero">
+        <img class="ret-guia-img" src="${imgGuia(guiaId)}" alt="${guiaNom}" width="96" height="92">
+        <div class="ret-guia-burbuja">
+          <span class="ret-guia-tag">${guiaNom} te trae la respuesta</span>
+          <h2 id="v-h" tabindex="-1">${sinViuda('Los Guardianes revisaron tu caso')}</h2>
+          <p class="ret-mision">${sinViuda('Revisaron tu solicitud y decidieron mantener el retiro de este dibujo para cuidar que la galería sea 100 % original y justa para toda la comunidad.')}</p>
+        </div>
+      </div>
+      <div class="ret-motivo">
+        <p><b>Motivo:</b> ${esc(ret.motivo || 'No especificado')}</p>
+        ${notaRev ? `<p><b>Respuesta de los Guardianes:</b> ${esc(notaRev)}</p>` : ''}
+      </div>
+      <div class="ret-estado-box${esCal ? ' aviso' : enLimite ? ' limite' : ''}"><p>${sinViuda(estNo)}</p></div>
+      <button type="button" class="btn amarillo" id="ret-ok">ENTENDIDO</button>`, (velo, cerrar) => {
+      const win = velo.querySelector('.ventana');
+      if (win) win.classList.add('larga', 'ret-modal');
+      velo.querySelector('#ret-ok').addEventListener('click', async ev => {
+        const btn = ev.currentTarget, orig = btn.textContent;
+        if (!(soloVer && ret.visto)) {
+          btn.disabled = true; btn.textContent = 'Guardando…';
+          const r = await api('retiro_visto', { sesion: E.sesion, fila: ret.fila });
+          if (!r.ok && r.error !== 'accion') { btn.disabled = false; btn.textContent = orig; return aviso(textoError(r.error)); }
+        }
+        marcarLocalDec(true);
+        cerrar();
+        if (estaEn === 'hoy' && E.hoy) dibujarHoy(E.hoy);
+        const rest = E.novedades && E.novedades.retiros && E.novedades.retiros.length ? E.novedades.retiros[0] : null;
+        if (rest && estaEn === 'hoy' && !hayVentana()) setTimeout(() => ventanaRetiro(rest), 200);
+      });
+    }, true);
+    return;
+  }
 
   const saludoTit = (nom ? '¡Hola, ' + nom + '! ' : '¡Hola! ') + (esCal ? 'Te cuento por qué retiraron tu dibujo' : 'Hablemos sobre tu dibujo');
   const faltaPill = esCal
