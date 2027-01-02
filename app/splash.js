@@ -4,18 +4,35 @@
 (function () {
   var el = document.getElementById('splash');
   if (!el) return;
+  var v = el.querySelector('video');
+  var off = false, pend = false;
+  try {
+    off = localStorage.getItem('rcf.splash.v2.off') === '1';
+    pend = localStorage.getItem('rcf.splash.v2.pend') === '1';
+    if (pend) {
+      localStorage.setItem('rcf.splash.v2.off', '1');
+      localStorage.removeItem('rcf.splash.v2.pend');
+      off = true;
+    }
+  } catch (e) {}
+  if (off) { el.parentNode.removeChild(el); return; }
+
   var quitar = function () {
+    try { localStorage.removeItem('rcf.splash.v2.pend'); } catch (e) {}
     if (!el.parentNode || el.classList.contains('fuera')) return;
     el.classList.add('fuera');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+    setTimeout(function () {
+      try { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e) {}
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 320);
   };
   var visto = false;
   try { visto = sessionStorage.getItem('rcf.splash') === '1'; sessionStorage.setItem('rcf.splash', '1'); } catch (e) {}
   var reducir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (visto || reducir) { el.parentNode.removeChild(el); return; }
 
-  var v = el.querySelector('video');
-  v.src = window.innerWidth >= 700 ? 'vid/inicio-tablet.mp4' : 'vid/inicio-telefono.mp4';
+  try { localStorage.setItem('rcf.splash.v2.pend', '1'); } catch (e) {}
+  v.src = window.innerWidth >= 700 ? 'vid/inicio-tablet.mp4?v=2' : 'vid/inicio-telefono.mp4';
   v.addEventListener('ended', quitar);
   v.addEventListener('error', quitar);
   el.addEventListener('click', quitar);

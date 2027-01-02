@@ -869,6 +869,7 @@ p,li,.caja,.nota,.club-ban p,.sub,small,.sem-ch{text-wrap:pretty}
 .ret-falta-pill.aviso{background:var(--amarillo);color:var(--ink)}
 .ret-falta-pill.oficial{background:var(--crema);color:var(--ink)}
 .ret-falta-pill.limite{background:var(--rosa);border-color:var(--rosa-osc);color:var(--rosa-osc)}
+.ret-falta-pill.aprobada{background:var(--agua);color:var(--ink)}
 .ret-mision{font-size:13.5px;line-height:1.4;color:var(--muted);margin:0;text-align:center;text-wrap:balance}
 .ret-criterios{width:100%;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .ret-crit{width:100%;background:var(--white);border:3px solid var(--ink);border-radius:16px;overflow:hidden;text-align:center;flex-shrink:0}

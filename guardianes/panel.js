@@ -57,6 +57,7 @@ const S = {
   selSem: '',
   marcas: {},      // fila -> { motivos: Set<string>, detalle: string }
   abiertos: {},    // fila -> true si está abierto "+ Más motivos / detalle"
+  revEdit: {},     // fila -> true si se reabrió una revisión para cambiar decisión
   cargando: false
 };
 
@@ -266,10 +267,16 @@ function renderPanel() {
       cuerpo = `<div class="vacio">${sinViuda('No hay solicitudes de revisión pendientes.')}</div>`;
     } else {
       cuerpo = `<section class="grid" aria-label="Solicitudes de revisión">${revVis.map(r => {
-        const hecha = !/^pendiente$/i.test(r.estado);
-        return `<article class="rev-card${hecha ? ' hecha' : ''}">
+        const est = String(r.estado || 'Pendiente').trim();
+        const hecha = !/^pendiente$/i.test(est);
+        const esAcep = /^(?:revisada\s*·\s*)?(aceptad|anulad|restaurad|aprob)/i.test(est);
+        const esMant = /^(?:revisada\s*·\s*)?(mantenid|rechazad|confirmad)/i.test(est);
+        const pillCls = esAcep ? 'agua' : esMant ? 'rosa' : hecha ? 'blanco' : 'amarillo';
+        const pillTxt = esAcep ? `✅ ${est}` : esMant ? `❌ ${est}` : est;
+        const editando = !hecha || !!S.revEdit[r.fila];
+        return `<article class="rev-card${hecha && !editando ? ' hecha' : ''}">
           <div class="meta">
-            <span class="pill ${hecha ? 'blanco' : 'amarillo'}">${esc(r.estado || 'Pendiente')}</span>
+            <span class="pill ${pillCls}">${esc(pillTxt)}</span>
             <span class="pill morado">${esc(r.semana)}</span>
           </div>
           <h3 class="card-user">@${esc(r.usuario)}</h3>
@@ -278,8 +285,13 @@ function renderPanel() {
           ${Array.isArray(r.pruebas) && r.pruebas.length ? `<div class="rev-pruebas">${r.pruebas.map((pid, idx) =>
             `<button type="button" class="btn blanco chico" data-ver-prueba="${r.fila}" data-prueba-id="${esc(pid)}" data-prueba-u="@${esc(r.usuario)}" data-prueba-n="${idx + 1}">📷 Ver prueba ${idx + 1}</button>`
           ).join('')}</div>` : ''}
-          ${hecha ? '' : `<input type="text" class="rev-nota" data-rev-nota="${r.fila}" maxlength="200" placeholder="Nota opcional (ej. Se confirmó originalidad)">
-            <button type="button" class="btn turquesa chico" data-rev-ok="${r.fila}">Marcar como revisada</button>`}
+          ${editando ? `<input type="text" class="rev-nota" data-rev-nota="${r.fila}" maxlength="200" placeholder="Nota opcional para la persona (ej. Capas verificadas)">
+            <div class="rev-acciones">
+              <button type="button" class="btn turquesa chico" data-rev-dec="aprobar" data-rev-fila="${r.fila}" data-rev-u="@${esc(r.usuario)}" data-rev-sem="${esc(r.semana)}">✅ Aprobar y habilitar resubida</button>
+              <button type="button" class="btn rosa chico" data-rev-dec="rechazar" data-rev-fila="${r.fila}" data-rev-u="@${esc(r.usuario)}" data-rev-sem="${esc(r.semana)}">❌ Mantener retiro</button>
+            </div>
+            ${hecha ? `<button type="button" class="enlace" data-rev-cancel="${r.fila}">Cancelar</button>` : ''}`
+          : `<button type="button" class="enlace" data-rev-edit="${r.fila}">Cambiar decisión</button>`}
         </article>`;
       }).join('')}</section>`;
     }
@@ -470,19 +482,52 @@ function renderPanel() {
       const m = v.querySelector('.modal'); if (m) m.classList.add('modal-zoom');
     });
   }));
-  $root.querySelectorAll('[data-rev-ok]').forEach(b => b.addEventListener('click', async () => {
-    const fila = Number(b.dataset.revOk);
+  $root.querySelectorAll('[data-rev-edit]').forEach(b => b.addEventListener('click', () => {
+    S.revEdit[b.dataset.revEdit] = true;
+    renderPanel();
+  }));
+  $root.querySelectorAll('[data-rev-cancel]').forEach(b => b.addEventListener('click', () => {
+    delete S.revEdit[b.dataset.revCancel];
+    renderPanel();
+  }));
+  $root.querySelectorAll('[data-rev-dec]').forEach(b => b.addEventListener('click', () => {
+    const decision = b.dataset.revDec;
+    const fila = Number(b.dataset.revFila);
+    const u = b.dataset.revU || '';
+    const sem = b.dataset.revSem || '';
     const notaEl = $root.querySelector(`[data-rev-nota="${fila}"]`);
     const nota = notaEl ? notaEl.value.trim() : '';
-    b.disabled = true; b.textContent = 'Guardando…';
-    const r = await api('guard_revision', { token: S.token, fila, nota });
-    if (!r.ok) {
-      b.disabled = false; b.textContent = 'Marcar como revisada';
-      if (r.error === 'guard_sesion') { guardarSesion('', ''); return renderLogin(ERRORES.guard_sesion); }
-      return toast(ERRORES[r.error] || ERRORES.servidor);
-    }
-    toast('Revisión marcada como atendida ✓');
-    await cargarSubidas(S.selTemp, S.selSem);
+    const esAprob = decision === 'aprobar';
+    abrirModal(`
+      <span class="pill ${esAprob ? 'agua' : 'rosa'}">${esAprob ? 'Aprobar revisión' : 'Mantener retiro'}</span>
+      <h2>${sinViuda(esAprob ? `¿Aprobar revisión de ${u}?` : `¿Mantener el retiro de ${u}?`)}</h2>
+      <p>${sinViuda(esAprob
+        ? `Se quitará la advertencia o falta de ${sem}, se habilitará que vuelva a subir su dibujo y Digi/Tradi le avisará en la app (y por push si lo tiene activo). 0 correos.`
+        : `El retiro de ${sem} quedará confirmado (no podrá volver a subir esta semana) y Digi/Tradi le mostrará la respuesta final en la app (y por push si lo tiene activo). 0 correos.`)}</p>
+      ${nota ? `<div class="nota-box"><b>Nota para la persona:</b> ${esc(nota)}</div>` : ''}
+      <button type="button" class="btn ${esAprob ? 'turquesa' : 'rosa'}" id="rev-conf-go">${esAprob ? 'Sí, aprobar y habilitar' : 'Sí, mantener retiro'}</button>`, (velo, cerrar) => {
+      const go = velo.querySelector('#rev-conf-go');
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        go.textContent = 'Guardando…';
+        const r = await api('guard_revision', { token: S.token, fila, decision, nota });
+        if (!r.ok) {
+          go.disabled = false;
+          go.textContent = esAprob ? 'Sí, aprobar y habilitar' : 'Sí, mantener retiro';
+          if (r.error === 'guard_sesion') { cerrar(); guardarSesion('', ''); return renderLogin(ERRORES.guard_sesion); }
+          return toast(ERRORES[r.error] || ERRORES.servidor);
+        }
+        delete S.revEdit[String(fila)];
+        cerrar();
+        const pushTxt = r.push > 0 ? ' · push enviado' : '';
+        if (esAprob) {
+          toast((r.habilitado ? 'Revisión aprobada: resubida habilitada ✓' : 'Revisión aprobada: falta quitada ✓') + pushTxt);
+        } else {
+          toast('Respuesta guardada: retiro mantenido ✓' + pushTxt);
+        }
+        await cargarSubidas(S.selTemp, S.selSem);
+      });
+    });
   }));
 
   const limpiar = $root.querySelector('#btn-limpiar');
