@@ -1,6 +1,6 @@
 /* Panel de Guardianes · caché liviana de la interfaz. Las acciones y datos siempre van en línea. */
-const VERSION = 'rcf-guard-v2';
-const BASE = ['./', 'index.html', 'panel.css?v=4', 'panel.js?v=4', 'manifest.webmanifest?v=1', 'img/icon-192.png'];
+const VERSION = 'rcf-guard-v3';
+const BASE = ['./', 'index.html', 'panel.css?v=5', 'panel.js?v=5', 'manifest.webmanifest?v=1', 'img/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
