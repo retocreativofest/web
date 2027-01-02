@@ -204,6 +204,9 @@
   if (!paseDisponible && pkPase && pkPaseInp) {
     pkPase.classList.add('off');
     pkPaseInp.disabled = true;
+    pkPaseInp.checked = false;
+    var pkUnInp = document.querySelector('input[name="r-plan"][value="un_encuentro"]');
+    if (pkUnInp) pkUnInp.checked = true;
     if (pkPaseSub) pkPaseSub.textContent = 'Cerrado (<72 h del inicio)';
     var planPaseBtn = document.getElementById('plan-pase-btn');
     if (planPaseBtn) { planPaseBtn.textContent = 'Próximo mes pronto'; planPaseBtn.setAttribute('href', '#espera'); }
