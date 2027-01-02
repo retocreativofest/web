@@ -27,14 +27,21 @@ const PRESETS_DETALLE = [
   ['Más de un dibujo en la foto', 'Además, publicaste más de un dibujo en una sola participación: va uno solo.']
 ];
 
+const VERSION_PANEL = 'v5 · 1 ene';
+
 const ERRORES = {
   red: 'No hay conexión. Revisa tu internet e intenta otra vez.',
   lento: 'El servidor está tardando demasiado. Intenta en unos segundos.',
   ocupado: 'Hay otra operación en curso. Espera unos segundos.',
   servidor: 'Algo falló del servidor. Intenta otra vez.',
-  google: 'Google no confirmó tu cuenta. Intenta de nuevo.',
+  google: 'Google no confirmó tu cuenta en esta app. Prueba «Entrar con código a mi correo» abajo.',
+  google_lento: 'Google tardó demasiado en responder en la app instalada. Usa «Entrar con código a mi correo» abajo (funciona directo aquí).',
+  correo: 'Escribe un correo válido.',
+  codigo: 'Ese código no coincide. Revisa los 6 números e intenta otra vez.',
+  vencido: 'El código venció o tuvo demasiados intentos. Pide uno nuevo.',
+  espera: 'Pediste varios códigos seguidos. Espera unos minutos e intenta de nuevo.',
   no_guardian: 'Ese correo no está en la pestaña «guardianes». Entra con tu correo autorizado.',
-  guard_sesion: 'Tu sesión de Guardián venció. Entra de nuevo con Google.'
+  guard_sesion: 'Tu sesión de Guardián venció. Entra de nuevo.'
 };
 
 const $root = document.getElementById('root');
@@ -46,9 +53,24 @@ const sinViuda = t => {
   return p.length > 2 ? p.slice(0, -1).join(' ') + '\u00a0' + p[p.length - 1] : String(t);
 };
 
+function leerGuardStorage(k) {
+  try { const v = localStorage.getItem(k); if (v) return v; } catch (e) {}
+  try { const v = sessionStorage.getItem(k); if (v) return v; } catch (e) {}
+  return '';
+}
+
+function appSesionGuardada() {
+  try {
+    const raw = localStorage.getItem('rcf.sesion');
+    if (!raw) return '';
+    const v = JSON.parse(raw);
+    return typeof v === 'string' && v.length >= 40 ? v : '';
+  } catch (e) { return ''; }
+}
+
 const S = {
-  token: (() => { try { return sessionStorage.getItem('rcf.guard.token') || ''; } catch (e) { return ''; } })(),
-  correo: (() => { try { return sessionStorage.getItem('rcf.guard.correo') || ''; } catch (e) { return ''; } })(),
+  token: leerGuardStorage('rcf.guard.token'),
+  correo: leerGuardStorage('rcf.guard.correo'),
   motivos: MOTIVOS_DEFAULT.slice(),
   data: null,
   tab: 'publicados',
@@ -58,6 +80,8 @@ const S = {
   marcas: {},      // fila -> { motivos: Set<string>, detalle: string }
   abiertos: {},    // fila -> true si está abierto "+ Más motivos / detalle"
   revEdit: {},     // fila -> true si se reabrió una revisión para cambiar decisión
+  loginModo: '',   // '' | 'correo' | 'codigo'
+  loginCorreo: leerGuardStorage('rcf.guard.ultimo'),
   cargando: false
 };
 
@@ -74,9 +98,14 @@ function guardarSesion(token, correo) {
   S.correo = correo || '';
   try {
     if (S.token) {
+      localStorage.setItem('rcf.guard.token', S.token);
+      localStorage.setItem('rcf.guard.correo', S.correo);
+      if (S.correo) localStorage.setItem('rcf.guard.ultimo', S.correo);
       sessionStorage.setItem('rcf.guard.token', S.token);
       sessionStorage.setItem('rcf.guard.correo', S.correo);
     } else {
+      localStorage.removeItem('rcf.guard.token');
+      localStorage.removeItem('rcf.guard.correo');
       sessionStorage.removeItem('rcf.guard.token');
       sessionStorage.removeItem('rcf.guard.correo');
     }
@@ -126,7 +155,26 @@ function abrirModal(html, alMontar, sinCerrar) {
 let installPrompt = null;
 const enApp = () => (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) || navigator.standalone === true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+if ('serviceWorker' in navigator) {
+  const habiaSw = !!navigator.serviceWorker.controller;
+  let recargandoSw = false;
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaSw || recargandoSw) return;
+    if (!document.querySelector('.velo')) { recargandoSw = true; location.reload(); }
+  });
+}
+
+let googleFn = null;
+let googleModProm = null;
+function precargarGoogle() {
+  if (googleFn || googleModProm) return;
+  googleModProm = import('../app/google.js?v=2').then(m => { googleFn = m.googleIdToken; return m; }).catch(() => { googleModProm = null; });
+}
 
 async function instalarPwa() {
   if (installPrompt) {
@@ -141,6 +189,10 @@ async function instalarPwa() {
 }
 
 function renderLogin(errorMsg) {
+  precargarGoogle();
+  const sesApp = appSesionGuardada();
+  const mostrarCodigo = S.loginModo === 'codigo';
+  const mostrarCorreo = S.loginModo === 'correo' || (!S.loginModo && enApp());
   $root.innerHTML = `
     <main class="login-card">
       <img class="login-ico" src="img/icon-192.png" alt="Guardianes del arte" width="84" height="84">
@@ -148,19 +200,94 @@ function renderLogin(errorMsg) {
       <h1>${sinViuda('Panel de Guardianes del arte')}</h1>
       <p>${sinViuda('Revisa los dibujos de la semana, marca los motivos con un toque y retira en lote sin gastar correos.')}</p>
       ${errorMsg ? `<div class="error" role="alert">${esc(errorMsg)}</div>` : ''}
-      <button type="button" class="btn amarillo login-google" id="btn-google">Entrar con Google</button>
+      ${sesApp ? `<button type="button" class="btn turquesa login-google" id="btn-ses-app">Entrar con tu sesión de la app</button>` : ''}
+      ${mostrarCodigo ? `
+        <form class="login-form" id="f-cod">
+          <p>${sinViuda('Enviamos un código de 6 dígitos a ' + S.loginCorreo + '. Escríbelo aquí:')}</p>
+          <input type="text" class="login-inp login-cod" id="inp-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+          <button type="submit" class="btn amarillo login-google" id="btn-cod-ok">Entrar</button>
+          <button type="button" class="enlace" id="btn-cod-otro">Cambiar correo</button>
+        </form>` : `
+        ${mostrarCorreo ? `
+          <form class="login-form" id="f-correo">
+            <input type="email" class="login-inp" id="inp-correo" autocomplete="email" placeholder="tu-correo@gmail.com" value="${esc(S.loginCorreo)}" required>
+            <button type="submit" class="btn amarillo login-google" id="btn-pedir-cod">Enviar código a mi correo</button>
+          </form>
+          <div class="login-sep">o si prefieres</div>
+          <button type="button" class="btn blanco login-google" id="btn-google">Entrar con Google</button>` : `
+          <button type="button" class="btn amarillo login-google" id="btn-google">Entrar con Google</button>
+          <button type="button" class="enlace" id="btn-ir-correo">¿Google se queda cargando? Entra con código a tu correo</button>`}
+      `}
       ${enApp() ? '' : '<button type="button" class="enlace" id="btn-instalar">📲 Agregar a pantalla de inicio</button>'}
-      <div class="nota-box">${sinViuda('Solo pueden entrar los correos autorizados en la pestaña «guardianes».')}</div>
+      <div class="nota-box">${sinViuda('Solo pueden entrar los correos autorizados en la pestaña «guardianes». La sesión queda guardada 14 días.')}</div>
+      <span class="ver-pie">Panel ${VERSION_PANEL}</span>
     </main>`;
+
   const btnInst = $root.querySelector('#btn-instalar');
   if (btnInst) btnInst.addEventListener('click', instalarPwa);
-  $root.querySelector('#btn-google').addEventListener('click', async ev => {
+
+  const btnSes = $root.querySelector('#btn-ses-app');
+  if (btnSes) btnSes.addEventListener('click', async () => {
+    btnSes.disabled = true; btnSes.textContent = 'Verificando sesión…';
+    const r = await api('guard_entrar', { sesion: sesApp });
+    if (!r.ok) return renderLogin(ERRORES[r.error] || ERRORES.servidor);
+    guardarSesion(r.token, r.correo);
+    if (Array.isArray(r.motivos) && r.motivos.length) S.motivos = r.motivos;
+    await cargarSubidas();
+  });
+
+  const btnIrCorreo = $root.querySelector('#btn-ir-correo');
+  if (btnIrCorreo) btnIrCorreo.addEventListener('click', () => { S.loginModo = 'correo'; renderLogin(''); });
+
+  const fCorreo = $root.querySelector('#f-correo');
+  if (fCorreo) fCorreo.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const inp = $root.querySelector('#inp-correo');
+    const b = $root.querySelector('#btn-pedir-cod');
+    const correo = String(inp ? inp.value : '').trim().toLowerCase();
+    if (!correo || correo.indexOf('@') < 1) return renderLogin(ERRORES.correo);
+    S.loginCorreo = correo;
+    try { localStorage.setItem('rcf.guard.ultimo', correo); } catch (e) {}
+    b.disabled = true; b.textContent = 'Enviando código…';
+    const r = await api('guard_entrar', { pedirCodigo: true, correo });
+    if (!r.ok) return renderLogin(ERRORES[r.error] || ERRORES.servidor);
+    S.loginModo = 'codigo';
+    renderLogin('');
+    const ic = $root.querySelector('#inp-cod');
+    if (ic) ic.focus();
+  });
+
+  const fCod = $root.querySelector('#f-cod');
+  if (fCod) fCod.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const inp = $root.querySelector('#inp-cod');
+    const b = $root.querySelector('#btn-cod-ok');
+    const codigo = String(inp ? inp.value : '').replace(/\D/g, '');
+    if (codigo.length !== 6) return renderLogin(ERRORES.codigo);
+    b.disabled = true; b.textContent = 'Verificando…';
+    const r = await api('guard_entrar', { correo: S.loginCorreo, codigo });
+    if (!r.ok) return renderLogin(ERRORES[r.error] || ERRORES.servidor);
+    S.loginModo = '';
+    guardarSesion(r.token, r.correo);
+    if (Array.isArray(r.motivos) && r.motivos.length) S.motivos = r.motivos;
+    await cargarSubidas();
+  });
+  const btnOtro = $root.querySelector('#btn-cod-otro');
+  if (btnOtro) btnOtro.addEventListener('click', () => { S.loginModo = 'correo'; renderLogin(''); });
+
+  const btnG = $root.querySelector('#btn-google');
+  if (btnG) btnG.addEventListener('click', async ev => {
     const b = ev.currentTarget;
     b.disabled = true;
     b.textContent = 'Abriendo Google…';
+    let timer = null;
     try {
-      const { googleIdToken } = await import('../app/google.js?v=2');
-      const g = await googleIdToken();
+      const fn = googleFn || (await (googleModProm || import('../app/google.js?v=2'))).googleIdToken;
+      const g = await Promise.race([
+        fn(),
+        new Promise((_, rej) => { timer = setTimeout(() => rej({ code: 'rcf/google-timeout' }), 20000); })
+      ]);
+      clearTimeout(timer);
       b.textContent = 'Verificando acceso…';
       const r = await api('guard_entrar', { idToken: g.idToken });
       if (!r.ok) return renderLogin(ERRORES[r.error] || ERRORES.servidor);
@@ -168,8 +295,10 @@ function renderLogin(errorMsg) {
       if (Array.isArray(r.motivos) && r.motivos.length) S.motivos = r.motivos;
       await cargarSubidas();
     } catch (e) {
-      if (e && e.code === 'auth/popup-closed-by-user') return renderLogin('');
-      renderLogin(ERRORES.google);
+      clearTimeout(timer);
+      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return renderLogin('');
+      S.loginModo = 'correo';
+      renderLogin(e && e.code === 'rcf/google-timeout' ? ERRORES.google_lento : ERRORES.google);
     }
   });
 }
@@ -309,9 +438,11 @@ function renderPanel() {
         ? `<button type="button" class="thumb-btn" data-zoom="${esc(x.img)}" data-zoom-t="@${esc(x.usuario)}" aria-label="Ver dibujo de @${esc(x.usuario)} en grande"><img src="${esc(x.img)}" alt="Dibujo de @${esc(x.usuario)}" loading="lazy"></button>`
         : `<div class="thumb-btn"><span class="thumb-empty">Sin vista previa</span></div>`;
       const badges = [
+        x.soloPadlet ? `<span class="pill amarillo">📌 Solo en Padlet</span>` : '',
+        x.recuperado ? `<span class="pill amarillo">✨ Recuperado del Padlet</span>` : '',
         x.tecnica ? `<span class="pill blanco">${esc(x.tecnica)}</span>` : '',
         x.meGusta !== null && x.meGusta !== undefined ? `<span class="pill agua">❤️ ${Number(x.meGusta)}</span>` : '',
-        x.tieneAvisos ? `<span class="pill agua">🔔 Push activo</span>` : `<span class="pill morado">📱 Aviso en app</span>`
+        x.soloPadlet ? '' : (x.tieneAvisos ? `<span class="pill agua">🔔 Push activo</span>` : `<span class="pill morado">📱 Aviso en app</span>`)
       ].join('');
       const descHtml = x.descripcion
         ? `<p class="desc">${esc(x.descripcion)}</p>`
@@ -323,6 +454,11 @@ function renderPanel() {
         controlesCard = `<div class="ret-info">
           <b>Retirado</b>
           ${ri ? `<span>${esc(ri.motivo)}</span>${ri.detalle ? `<small>${esc(ri.detalle)}</small>` : ''}<span>${ri.visto ? '✓ Visto en la app' : '⏳ Aún no visto en la app'}${ri.apelado ? ` · Revisión: ${esc(ri.estadoRev || 'Pendiente')}` : ''}</span>` : '<span>Registrado en la hoja</span>'}
+        </div>`;
+      } else if (x.soloPadlet || !x.fila) {
+        controlesCard = `<div class="ret-info">
+          <b>Solo en Padlet</b>
+          <span>No está registrada en la hoja «subidas». Bórrala directo en Padlet con el botón de abajo.</span>
         </div>`;
       } else {
         const chipsHtml = CHIPS_RAPIDOS.map(([lbl, full]) => {
@@ -364,6 +500,7 @@ function renderPanel() {
       <div class="cab-top">
         <span class="pill morado">Guardianes del arte</span>
         <span class="pill agua">0 correos</span>
+        <span class="pill blanco">${VERSION_PANEL}</span>
       </div>
       <h1>${sinViuda('Moderación en lote')}</h1>
       <div class="cuenta">
@@ -625,6 +762,19 @@ function abrirConfirmacionLote() {
   });
 }
 
-// Arranque
-if (S.token) cargarSubidas();
-else renderLogin('');
+// Arranque: si ya hay sesión de Guardián entra directo; si no, intenta con la sesión de /app/ (0 popups, 0 correos)
+async function arrancar() {
+  if (S.token) return cargarSubidas();
+  const sesApp = appSesionGuardada();
+  if (sesApp) {
+    $root.innerHTML = `<div class="cargando" role="status"><span class="spin" aria-hidden="true"></span>Verificando tu sesión…</div>`;
+    const r = await api('guard_entrar', { sesion: sesApp }, 12000);
+    if (r.ok && r.token) {
+      guardarSesion(r.token, r.correo);
+      if (Array.isArray(r.motivos) && r.motivos.length) S.motivos = r.motivos;
+      return cargarSubidas();
+    }
+  }
+  renderLogin('');
+}
+arrancar();
