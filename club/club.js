@@ -837,15 +837,26 @@
           im.onload = function () { URL.revokeObjectURL(previewUrl); };
           rCompPreview.appendChild(im);
         }
+        var icoDoc = '<svg class="hb-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M6 3h8l4 4v14H6z" fill="#FFF3C4" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h4.5" fill="none" stroke="#0B0B0F" stroke-width="2" stroke-linecap="round"/></svg>';
+        var icoCheck = '<svg class="hb-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="9.5" fill="#84D7DF" stroke="#0B0B0F" stroke-width="2.2"/><path d="M7.5 12.2l3 3.1 6-6.2" fill="none" stroke="#0B0B0F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         var meta = document.createElement('div');
         meta.className = 'upload-preview-meta';
-        meta.innerHTML = '<b>' + (isPdf ? '📄 ' : '✅ ') + escHtml(file.name) + '</b><span>' + escHtml(formatFileSize(file.size)) + (isImg ? ' · Se optimizará al enviar' : ' · PDF listo para subir') + '</span>';
+        meta.innerHTML = '<b>' + (isPdf ? icoDoc : icoCheck) + escHtml(file.name) + '</b><span>' + escHtml(formatFileSize(file.size)) + (isImg ? ' · Se optimizará al enviar' : ' · PDF listo para subir') + '</span>';
         rCompPreview.appendChild(meta);
         rCompPreview.hidden = false;
       }
       if (rCompHint) {
         rCompHint.textContent = 'Comprobante listo. Si necesitas cambiarlo, elige otro archivo.';
       }
+    });
+  }
+
+  var rRef = document.getElementById('r-ref');
+  if (rRef) {
+    rRef.addEventListener('input', function () {
+      var clean = String(rRef.value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4);
+      if (rRef.value !== clean) rRef.value = clean;
+      rRef.setCustomValidity('');
     });
   }
 
@@ -1010,6 +1021,7 @@
       var nombre = document.getElementById('r-nombre').value.trim();
       var correo = document.getElementById('r-correo').value.trim();
       var fechaPago = (document.getElementById('r-fecha-pago') || {}).value || '';
+      var ref4 = rRef ? String(rRef.value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4) : '';
       var receiptFile = rComprobante && rComprobante.files ? rComprobante.files[0] : null;
       var consumible = c.plan === 'pase_mensual' ? '$2.50 USD' : '$5 USD';
       var montoTxt = c.metodo === 'Pago Móvil' ? ('$' + c.base + ' USD (Bs. ' + c.bs + ')') : ('$' + c.total.toFixed(2) + ' USD (' + c.comNota + ')');
@@ -1019,6 +1031,14 @@
         if (rEdad && rEdad.reportValidity) rEdad.reportValidity();
         return;
       }
+      if (!/^[A-Z0-9]{4}$/.test(ref4)) {
+        if (rRef) {
+          rRef.setCustomValidity('Escribe los últimos 4 dígitos o caracteres de la referencia de tu pago.');
+          if (rRef.reportValidity) rRef.reportValidity();
+        }
+        return;
+      }
+      if (rRef) rRef.setCustomValidity('');
       if (!receiptFile) {
         if (rComprobante) {
           rComprobante.setCustomValidity('Adjunta la captura o PDF de tu comprobante de pago.');
@@ -1057,7 +1077,7 @@
               '<span class="hb-chip">Fucsia Creativa · Neo Café</span>' +
               '<span class="hb-chip">' + escHtml(fechaTxt) + '</span>' +
               '<span class="hb-chip">' + escHtml(ticketTxt) + ' · ' + escHtml(montoTxt) + '</span>' +
-              '<span class="hb-chip">' + icoOk + '<span>' + escHtml(c.metodo) + ' · Comprobante adjunto</span></span>' +
+              '<span class="hb-chip">' + icoOk + '<span>' + escHtml(c.metodo) + ' · Ref. ' + escHtml(ref4) + ' · Comprobante adjunto</span></span>' +
             '</div>' +
             '<p class="hb-resumen-meta">' + escHtml(nombre) + ' · ' + escHtml(correo) + (fechaPago ? ' · ' + escHtml(formatFechaPago(fechaPago)) : '') + '</p>';
         }
@@ -1098,6 +1118,7 @@
               montoUsd: c.total,
               tasaBcv: bcv.tasa,
               metodoPago: c.metodo,
+              referencia4: ref4,
               fechaPago: fechaPago,
               notas: '',
               comprobanteDataUrl: receipt.dataUrl,
@@ -1115,7 +1136,7 @@
       }).catch(function (err) {
         alert((err && err.message && /PDF|Formato/.test(err.message))
           ? err.message
-          : 'No pudimos registrar tu inscripción. Verifica tu conexión o intenta con una imagen más liviana.');
+          : 'No pudimos subir tu comprobante. Si abriste este enlace desde Instagram o TikTok, ábrelo en Chrome o Safari e intenta de nuevo (o usa una captura más liviana).');
       }).finally(function () {
         if (subBtn) { subBtn.disabled = false; subBtn.textContent = 'Confirmar inscripción'; }
       });
