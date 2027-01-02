@@ -456,6 +456,16 @@
     });
     rEdad.addEventListener('blur', actualizarFechaNac);
   }
+  var rTecnica = document.getElementById('r-tecnica');
+  var rDigitalNote = document.getElementById('r-digital-note');
+  function actualizarNotaTecnica() {
+    if (!rTecnica || !rDigitalNote) return;
+    rDigitalNote.hidden = !/digital/i.test(String(rTecnica.value || ''));
+  }
+  if (rTecnica) {
+    rTecnica.addEventListener('change', actualizarNotaTecnica);
+    actualizarNotaTecnica();
+  }
   actTotal();
 
   var ticketData = { nombre: '', club: 'Fucsia Creativa · Neo Café', code: '', consumible: '$5 USD', guiaUrl: '' };
