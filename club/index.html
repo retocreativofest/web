@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="Encuentros de dibujo presenciales de 2 horas, cada semana, en grupos de hasta 12. Sede fundadora activa en Caracas.">
 <meta name="twitter:image" content="https://retocreativofest.com/assets/img/og-club.jpg?v=1">
 <link rel="icon" type="image/png" href="/assets/img/logo-rcf-64.png">
-<link rel="stylesheet" href="/club/club.css?v=13">
+<link rel="stylesheet" href="/club/club.css?v=14">
 </head>
 <body>
 
@@ -307,28 +307,60 @@
 
           <div class="hold-badge" id="r-ok" hidden role="status" aria-live="polite">
             <div class="hb-top">
-              <span class="hb-pill">Cupo reservado hasta por 24 horas</span>
+              <span class="hb-pill">
+                <svg class="hb-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3v4.2c0 2 2 3.6 4.5 4.8-2.5 1.2-4.5 2.8-4.5 4.8V21h9v-4.2c0-2-2-3.6-4.5-4.8 2.5-1.2 4.5-2.8 4.5-4.8V3z" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 6.5h5L12 9.8z" fill="#F0479B"/><path d="M9.2 19h5.6l-2.8-3z" fill="#84D7DF"/></svg>
+                <span>Cupo apartado · Revisión en hasta 24 h</span>
+              </span>
             </div>
-            <div style="background:var(--white);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:8px;margin:4px 0">
-              <div style="font-family:var(--display);font-size:12px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:var(--violet)">⚠️ Guarda este código de reserva</div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px">
-                <span class="hb-code" id="r-code" style="font-size:22px;padding:6px 14px;border-width:2px;background:var(--cream)">RCC-DEMO</span>
-                <button type="button" class="btn b-yellow" id="btn-copy-code" style="padding:8px 16px;font-size:13.5px;margin-top:0">Copiar código</button>
-                <button type="button" class="btn b-white" id="btn-dl-code-card" style="padding:8px 16px;font-size:13.5px;margin-top:0">Guardar tarjeta con mi código</button>
+
+            <h3 class="hb-title">¡Inscripción recibida! Falta verificar tu&nbsp;pago</h3>
+
+            <div class="hb-web">
+              <div class="hb-web-tit">
+                <svg class="hb-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#84D7DF" stroke="#0B0B0F" stroke-width="2.1"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5" fill="#FFFFFF" fill-opacity=".45" stroke="#0B0B0F" stroke-width="1.8"/><path d="M2.8 9.2h18.4M2.8 14.8h18.4" fill="none" stroke="#0B0B0F" stroke-width="1.8"/></svg>
+                <span>Toda tu confirmación se gestiona desde esta&nbsp;web</span>
               </div>
-              <p id="r-code-note" style="font-size:13px;font-weight:700;color:var(--ink);margin:0">
-                También enviamos este código a tu correo. Guárdalo o descarga tu tarjeta; si algún día lo pierdes, podrás recuperarlo con tu correo en «Revisar mi cupo».
-              </p>
+              <p>Tu código, el estado de tu pago y tu <b>pase QR</b> viven aquí mismo en <b>retocreativofest.com/club</b>. No necesitas esperar correo: vuelve a esta página y toca <b>«Revisar mi cupo»</b> para confirmar tu&nbsp;inscripción.</p>
             </div>
-            <p id="r-ok-summary" style="font-size:13.5px"></p>
-            <ul>
-              <li>Tu puesto queda apartado <b>hasta por 24 horas</b> para revisar el pago. Si no se procesó correctamente, el cupo se pondrá nuevamente disponible.</li>
-              <li>No dependes del correo: puedes ver el estado de tu pago, descargar tu <b>tarjeta QR</b>, tus guías y las tareas previas en <b>Mi espacio de participante</b>.</li>
-            </ul>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:4px">
-              <button type="button" class="btn b-ink" id="btn-open-portal" style="padding:10px 18px;font-size:14px">Revisar mi cupo →</button>
-              <button type="button" class="btn b-white" id="btn-dl-rules-pdf" style="padding:10px 18px;font-size:14px">Descargar reglas y políticas (PDF)</button>
+
+            <div class="hb-steps">
+              <div class="hb-step hb-step-dest">
+                <div class="hb-step-head"><span class="hb-num">1</span><span>Guarda tu código ahora mismo</span></div>
+                <span class="hb-code" id="r-code">RCC-DEMO</span>
+                <div class="hb-btn-row">
+                  <button type="button" class="btn b-yellow hb-btn-sm" id="btn-copy-code">
+                    <svg class="hb-ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="7" width="11" height="13.5" rx="2.4" fill="#FFFFFF" stroke="#0B0B0F" stroke-width="2.1"/><path d="M6 16.5H5.2A2.2 2.2 0 0 1 3 14.3V5.2A2.2 2.2 0 0 1 5.2 3h7.6A2.2 2.2 0 0 1 15 5.2V6" fill="none" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>
+                    <span class="btn-lbl">Copiar código</span>
+                  </button>
+                  <button type="button" class="btn b-white hb-btn-sm" id="btn-dl-code-card">
+                    <svg class="hb-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.8" fill="#E9DDF5" stroke="#0B0B0F" stroke-width="2.1"/><rect x="5.5" y="8.5" width="5" height="5" rx="1" fill="#FFD60A" stroke="#0B0B0F" stroke-width="1.6"/><path d="M13 9.5h5.5M13 13h4" stroke="#0B0B0F" stroke-width="2.1" stroke-linecap="round"/></svg>
+                    <span>Guardar tarjeta</span>
+                  </button>
+                </div>
+                <p id="r-code-note">Lo necesitarás junto con tu correo para consultar tu cupo. <i>(Si algún día lo pierdes, podrás recuperarlo en «Revisar mi&nbsp;cupo».)</i></p>
+              </div>
+
+              <div class="hb-step">
+                <div class="hb-step-head"><span class="hb-num">2</span><span>Validamos tu comprobante (hasta 24 h)</span></div>
+                <p>Tu puesto queda apartado hasta por <b>24 horas</b> mientras verificamos el pago. Si el pago no se procesó bien, el cupo vuelve a quedar&nbsp;disponible.</p>
+              </div>
+
+              <div class="hb-step">
+                <div class="hb-step-head"><span class="hb-num">3</span><span>Vuelve aquí a ver tu estatus y tu pase QR</span></div>
+                <p>Entra de nuevo a <b>retocreativofest.com/club</b> y consulta con tu código y tu correo. Allí se habilitará tu <b>tarjeta QR</b>, la guía y las tareas&nbsp;previas.</p>
+                <button type="button" class="btn b-ink hb-btn-cta" id="btn-open-portal">
+                  <span>REVISAR ESTATUS DE MI CUPO</span>
+                  <svg class="hb-ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="#FFD60A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
             </div>
+
+            <div class="hb-resumen" id="r-ok-summary"></div>
+
+            <button type="button" class="btn b-white hb-btn-sm" id="btn-dl-rules-pdf">
+              <svg class="hb-ico" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="#FFF3C4" stroke="#0B0B0F" stroke-width="2.1" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h4.5" fill="none" stroke="#0B0B0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Descargar reglas y políticas (PDF)</span>
+            </button>
           </div>
         </form>
       </article>
@@ -717,7 +749,7 @@
   </div>
 </footer>
 
-<script src="/club/club.js?v=24" defer></script>
+<script src="/club/club.js?v=25" defer></script>
 <script src="/club/club-patch.js?v=6" defer></script>
 </body>
 </html>
