@@ -164,7 +164,7 @@
         var max = d.cupo_max || 12;
         var sel = document.getElementById('r-fecha');
         var minDisp = max;
-        var maxDisp = 0;
+        var firstAvailRest = null;
         var fechasDisp = 0;
         var ahoraMs = Date.now();
         if (sel) {
@@ -180,13 +180,13 @@
             var oc = Number(d.ocupados[opt.value] || 0);
             var rest = Math.max(0, max - oc);
             if (rest < minDisp) minDisp = rest;
-            if (rest > maxDisp) maxDisp = rest;
             if (rest <= 0) {
               opt.disabled = true;
               opt.textContent = opt.dataset.baseLabel + ' (Agotado)';
             } else {
               opt.disabled = false;
               opt.textContent = opt.dataset.baseLabel;
+              if (firstAvailRest === null) firstAvailRest = rest;
               fechasDisp++;
             }
           });
@@ -227,13 +227,12 @@
         var cEl = document.getElementById('cupo-counter-card');
         if (cEl) {
           if (fechasDisp === 0) {
-            cEl.textContent = 'Cupos agotados este mes';
-          } else if (minDisp <= 0) {
-            cEl.textContent = 'Cupos disponibles en ' + fechasDisp + (fechasDisp === 1 ? ' fecha' : ' fechas');
-          } else if (minDisp === maxDisp) {
+            cEl.textContent = '0 de ' + max + ' cupos disponibles';
+          } else if (minDisp > 0) {
             cEl.textContent = minDisp + ' de ' + max + ' cupos disponibles';
           } else {
-            cEl.textContent = 'Hasta ' + maxDisp + ' de ' + max + ' cupos disponibles';
+            var proxDisp = firstAvailRest !== null ? firstAvailRest : 0;
+            cEl.textContent = proxDisp + ' de ' + max + ' cupos disponibles (próx. fecha)';
           }
         }
       })
