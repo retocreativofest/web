@@ -247,7 +247,8 @@
       try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
     }
-    var orig = btn.textContent; btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = orig; }, 1800);
+    var lbl = btn.querySelector('.btn-lbl') || btn;
+    var orig = lbl.textContent; lbl.textContent = 'Copiado'; setTimeout(function () { lbl.textContent = orig; }, 1800);
   }
 
   function renderPayDetails() {
@@ -1042,14 +1043,24 @@
         }
         var codeNote = document.getElementById('r-code-note');
         if (codeNote) {
-          codeNote.innerHTML = correoEnviado === false
-            ? 'Copia este código o descarga tu tarjeta ahora mismo: lo necesitarás junto con tu correo para revisar tu cupo y descargar tu pase QR.'
-            : 'También enviamos este código a tu correo (<b>' + escHtml(correo) + '</b>). Guárdalo o descarga tu tarjeta; si algún día lo pierdes, puedes recuperarlo con tu correo en «Revisar mi cupo».';
+          codeNote.innerHTML = 'Lo necesitarás junto con tu correo para consultar tu cupo. <i>(Si algún día lo pierdes, podrás recuperarlo en «Revisar mi&nbsp;cupo».)</i>';
         }
-        document.getElementById('r-ok-summary').innerHTML =
-          '<b>' + escHtml(nombre) + '</b> (' + escHtml(correo) + '), reservaste <b>' + escHtml(ticketTxt) + '</b> en <b>Fucsia Creativa · Neo Café</b> para <b>' + escHtml(fechaTxt) + '</b> por <b>' + escHtml(montoTxt) + '</b>. Pago reportado: <b>' + escHtml(c.metodo) + '</b>' + (fechaPago ? ' · Fecha del pago: <b>' + escHtml(formatFechaPago(fechaPago)) + '</b>' : '') + ' · <b>Comprobante adjunto ✔</b>.';
-        document.getElementById('r-ok').hidden = false;
-        document.getElementById('r-ok').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        var icoOk = '<svg class="hb-ico" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#84D7DF" stroke="#0B0B0F" stroke-width="2.2"/><path d="M7.5 12.2l3 3.1 6-6.2" fill="none" stroke="#0B0B0F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var sumEl = document.getElementById('r-ok-summary');
+        if (sumEl) {
+          sumEl.innerHTML =
+            '<span class="hb-resumen-tit">Resumen de tu reserva</span>' +
+            '<div class="hb-chips">' +
+              '<span class="hb-chip">Fucsia Creativa · Neo Café</span>' +
+              '<span class="hb-chip">' + escHtml(fechaTxt) + '</span>' +
+              '<span class="hb-chip">' + escHtml(ticketTxt) + ' · ' + escHtml(montoTxt) + '</span>' +
+              '<span class="hb-chip">' + icoOk + '<span>' + escHtml(c.metodo) + ' · Comprobante adjunto</span></span>' +
+            '</div>' +
+            '<p class="hb-resumen-meta">' + escHtml(nombre) + ' · ' + escHtml(correo) + (fechaPago ? ' · ' + escHtml(formatFechaPago(fechaPago)) : '') + '</p>';
+        }
+        var rOkEl = document.getElementById('r-ok');
+        rOkEl.hidden = false;
+        rOkEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         var pCode = document.getElementById('p-code'), pMail = document.getElementById('p-email');
         if (pCode) pCode.value = finalCode;
         if (pMail) pMail.value = correo;
